@@ -6,3 +6,10 @@ Main:
 Functions:
 
 Header:
+
+
+
+Domande:
+    gestione errori comando
+    se ci sono funzioni negli include
+    VALUTAZIONE

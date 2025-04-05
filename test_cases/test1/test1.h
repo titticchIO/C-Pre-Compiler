@@ -12,5 +12,7 @@
 #define CONST1 37
 #define PI 3.14
 
+int name(int arg1, float arg2);
+
 typedef float myFloat-t; //myFloat-t e' un identificatore che identifica un nuovo tipo di dato
 
