@@ -1,11 +1,37 @@
 Inserire qui eventuale pseudocodice:
 
 
+Main:
+
+Functions:
+
+Header:
+
+
+b
 
 
 
 
 
+b
+b
+b
+b
+b
+b
+b
+b
+b
+b
+b
+b
+b
+b
+b
+b
+b
+b
 
-bla bla bla
+
 
