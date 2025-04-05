@@ -31,3 +31,4 @@ int main(int argc, char *args[])
 	square_error = sqrt(average); 
   	return 0;
 }
+siummmm
