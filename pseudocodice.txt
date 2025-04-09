@@ -13,3 +13,23 @@ Domande:
     gestione errori comando
     se ci sono funzioni negli include
     VALUTAZIONE
+    errori variabili non dichiarate
+    errori variabili da aggiungere al conteggio totale?
+
+Flavio:
+bool gestisci_commento(riga)
+
+Daniele:
+char[] get_variabili(riga)
+
+bool check_variabile(variabile)
+
+Mattia:
+char[] gestisci_include(riga)
+
+int[righe, byte] dim_file(file)
+
+
+
+
+main()
