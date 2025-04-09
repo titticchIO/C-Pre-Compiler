@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <Flavio.c>
+#include <header.h>
 
 int main() {
     FILE *file;
@@ -13,7 +14,7 @@ int main() {
 
     // Legge il file riga per riga
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
-        if (detCommentsAllLine == true) continue;  //skippa solo questa linea
+        if (detCommentsAllLine(buffer) == true) continue;  //skippa solo questa linea
         else if (detCommentsMultiLine == true);  //skippa varie linee
         else if (detCommentsInLine == true){
             //modifica l'attuale linea eliminando il commento interlinea
