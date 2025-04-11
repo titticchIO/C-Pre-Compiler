@@ -18,16 +18,16 @@
 */
 
 // clang-format off
-char *keywords[] = {"auto", "else", "long", "switch", "break", "enum", "register", "typedef", "case", "extern", "return", "union",
-"char", "float", "short", "unsigned", "const", "for", "signed", "void", "continue", "goto", "sizeof", "volatile", "default",
-"if", "static", "while", "do", "int", "struct", "_Packed", "double"};
+char *keywords[] = {"auto", "else", "long", "switch", "break", "enum", "register", "typedef", "case", "extern", "return",
+"union", "char", "float", "short", "unsigned", "const", "for", "signed", "void", "continue", "goto", "sizeof", "volatile",
+"default", "if", "static", "while", "do", "int", "struct", "_Packed", "double"};
 // clang-format on
 int keywords_len = sizeof(keywords) / sizeof(keywords[0]);
 
 bool is_keyword(char variabile[])
 {
     for (int i = 0; i < keywords_len; i++)
-        if (strcmp(keywords[i], variabile))
+        if (strcmp(keywords[i], variabile) == 0)
             return true;
     return false;
 }
@@ -35,10 +35,12 @@ bool is_keyword(char variabile[])
 int is_valid(char variabile[])
 {
     if (isdigit(variabile[0]) || is_keyword(variabile))
+    {
         return 0;
-    
-        for (int i = 0; i < strlen(variabile); i++)
-        if (!isalnum(variabile[i]))
+    }
+
+    for (int i = 0; i < strlen(variabile); i++)
+        if (!(isalnum(variabile[i]) || variabile[i] == '_'))
             return 0;
 
     return 1;
@@ -46,7 +48,6 @@ int is_valid(char variabile[])
 
 int main()
 {
-    char variabile[]="prova";
-
-    printf("%d",is_valid(variabile));
+    char variabile[] = "int";
+    printf("%d", is_valid(variabile));
 }
