@@ -100,6 +100,14 @@ char **get_variabili(const char *riga, int *count)
     // Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
     const char *delim = ",";
     char *token = strtok(str, delim);
+    // Elimina eventuali keyword dal primo token
+    char *end = token + strlen(token);
+    while (end > token && *end != ' ')
+    {
+        end--;
+    }
+    if (*end == ' ')
+        token = end;
     while (token != NULL)
     {
         // Se lo spazio nell'array è finito allocane altro
@@ -155,7 +163,7 @@ int main()
     free_tokens(result, count);
 
     printf("\nTest 3:\n");
-    char riga3[] = "char x=1, y, z_1=\"ciao\", while, myVar, 123start";
+    char riga3[] = "unsigned char *x=1, y, z_1=\"ciao\", while, myVar, 123start";
     result = get_variabili(riga3, &count);
     for (int i = 0; i < count; i++)
     {
