@@ -74,6 +74,7 @@ char *trim(const char *str)
     return result;
 }
 
+// Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(const char *riga, int *count)
 {
     // Vai avanti finchè non trovi il primo spazio (per escludere il tipo della variabile) o finchè non raggiungi la fine
