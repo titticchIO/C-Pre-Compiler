@@ -26,7 +26,7 @@ bool is_keyword(char variabile[])
     return false;
 }
 
-int is_valid(char variabile[])
+int is_invalid(char variabile[])
 {
     if (isdigit(variabile[0]) || is_keyword(variabile) || strlen(variabile) > 31)
     {

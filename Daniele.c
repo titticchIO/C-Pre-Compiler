@@ -27,18 +27,18 @@ bool is_keyword(char variabile[])
 	return false;
 }
 
-int is_valid(char variabile[])
+int is_invalid(char variabile[])
 {
 	if (isdigit(variabile[0]) || is_keyword(variabile) || strlen(variabile) > 31)
 	{
-		return 0;
+		return 1;
 	}
 
 	for (int i = 0; i < strlen(variabile); i++)
 		if (!(isalnum(variabile[i]) || variabile[i] == '_'))
-			return 0;
+			return 1;
 
-	return 1;
+	return 0;
 }
 
 // Isola l'identificatore
@@ -59,7 +59,7 @@ char *trim(const char *str)
 		end = str + strlen(str);
 	}
 	// Imposta end al primo carattere diverso da spazio ; [ ]
-	while (end > str && (isspace((unsigned char)*(end - 1))) || strchr(";[]", *(end - 1)))
+	while (end > str && strchr(" ;[]{}", *(end - 1)))
 		end--;
 
 	// Copia la stringa iniziale in result fino ad end
@@ -77,11 +77,11 @@ char *trim(const char *str)
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(const char *riga, int *count)
 {
-	// Vai avanti finchè non trovi il primo spazio (per escludere il tipo della variabile) o finchè non raggiungi la fine
+	/* // Vai avanti finchè non trovi il primo spazio (per escludere il tipo della variabile) o finchè non raggiungi la fine
 	while (*riga != ' ' && *riga != '\0')
 	{
 		riga++;
-	}
+	} */
 	// Crea una copia della stringa (strtok modifica la stringa che gli viene passata)
 	char *str = strdup(riga);
 	if (!str)
@@ -97,9 +97,16 @@ char **get_variabili(const char *riga, int *count)
 		return NULL;
 	}
 
+	char *type = strtok(str, " ");
 	// Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
 	const char *delim = ",";
-	char *token = strtok(str, delim);
+	char *token = strtok(NULL, delim);
+	// se la riga contiene return o non finisce con ';' ritorna NULL
+	if (strcmp(type, "return") == 0 || riga[strlen(riga) - 1] != ';')
+	{
+		printf("caso 1");
+		return NULL;
+	}
 	// Elimina eventuali keyword dal primo token
 	char *end = token + strlen(token);
 	while (end > token && *end != ' ')
@@ -108,6 +115,14 @@ char **get_variabili(const char *riga, int *count)
 	}
 	if (*end == ' ')
 		token = end;
+	token=trim(token);
+	// Se il token contiene '(' e finisce con ')' ritorna NULL
+	char *open_parentesis = strchr(token, ')');
+	if (open_parentesis != NULL && token[strlen(token) - 1] == ')')
+	{
+		printf("found a function!");
+		return NULL;
+	}
 	while (token != NULL)
 	{
 		// Se lo spazio nell'array è finito allocane altro
@@ -142,15 +157,13 @@ void free_tokens(char **tokens, int count)
 
 int main()
 {
-
-	char riga[] = "unsigned long int *a[]=\"ciao=[]\",b,c=b";
-	int count;
+	char riga[] = "a=2;";
+	int count=0;
 	char **result = get_variabili(riga, &count);
 
 	for (int i = 0; i < count; i++)
 	{
-		printf("Variabile %d: %s, valida= %d\n", i, result[i], is_valid(result[i]));
+		printf("Variabile %d: %s, valida= %d\n", i, result[i], is_invalid(result[i]));
 	}
 	free_tokens(result, count);
-
 }
