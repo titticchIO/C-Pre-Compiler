@@ -74,8 +74,7 @@ char *leggi_file_include(const char *include_riga)
 int *dimensione_file(const char *nome_file)
 {
 	int *righe_dimensione = NULL; // array che contiene due elementi (righe file e dimensione in byte)
-	int size = 0, c = 0, linee = 0;
-	int size = 0, c = 0, linee = 0;
+	int size = 0, c = 0, linee = 1;
 	long dimensione = 0;
 	FILE *file = NULL;
 
