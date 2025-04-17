@@ -50,8 +50,8 @@ char *leggi_file_include(const char *include_riga)
 	// effettuo la lettura del file e e estraggo il contenuto
 	fseek(file, 0, SEEK_END);
 	size = ftell(file);
-	rewind(file);				  // riporto puntatore all'inizio del file
-	contenuto = malloc(size + 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
+	rewind(file);					 // riporto puntatore all'inizio del file
+	contenuto = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
 	if (!contenuto)
 	{
 		fclose(file);
@@ -110,12 +110,15 @@ int *dimensione_file(const char *nome_file)
 int main()
 {
 	const char *include_riga = NULL;
-	include_riga = "#include \"header.h\"";
+	include_riga = "#include <header.h>";
 	char *testo = leggi_file_include(include_riga);
 	if (testo)
 	{
 		printf("Contenuto del file: %s\n", testo);
+		FILE *f = fopen("ciao.txt", "w"); // problema con riga vuota in mezzo o alla fine
+		fputs(testo, f);
 		free(testo);
+		fclose(f);
 	}
 	else
 		printf("Errore: impossibile leggere il file incluso.\n");
