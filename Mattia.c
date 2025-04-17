@@ -24,11 +24,9 @@ char *leggi_file_include(const char *include_riga)
 	}
 	else
 	{
-		// se non trova né " né <, allora la riga non è valida.
 		printf("Errore: riga di inclusione non individuata.\n");
 		return NULL;
 	}
-
 	fine = strchr(inizio + 1, chiusura); // ritorna il puntatore alla prima occorrenza di chiusura
 	if (!fine)
 	{
@@ -42,6 +40,7 @@ char *leggi_file_include(const char *include_riga)
 	nome_file[lunghezza] = '\0';
 
 	file = fopen(nome_file, "r"); // apro file da includere e ne estraggo il contenuto
+
 	if (!file)
 	{
 		printf("Impossibile aprire il file incluso.\n");
@@ -53,6 +52,19 @@ char *leggi_file_include(const char *include_riga)
 	size = ftell(file);
 	rewind(file);				  // riporto puntatore all'inizio del file
 	contenuto = malloc(size + 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
+	fseek(file, 0, SEEK_END);	  // trova dimensione del file da includere
+	size = ftell(file);
+	rewind(file); // riporto puntatore all'inizio del file
+
+	// allocazione dinamica della memoria per il contenuto del file (+1 per il terminatore di riga)
+	contenuto = malloc(size + 1);
+	if (!contenuto)
+	{
+		fclose(file);
+		return NULL;
+	}
+
+	// leggo tutto il contenuto del file
 	fread(contenuto, 1, size, file);
 	contenuto[size] = '\0';
 	fclose(file);
@@ -63,6 +75,8 @@ int *dimensione_file(const char *nome_file)
 {
 	int *righe_dimensione = NULL; // array che contiene due elementi (righe file e dimensione in byte)
 	int size = 0, c = 0, linee = 0;
+	int size = 0, c = 0, linee = 0;
+	long dimensione = 0;
 	FILE *file = NULL;
 
 	file = fopen(nome_file, "r");
@@ -77,6 +91,7 @@ int *dimensione_file(const char *nome_file)
 		if (c == '\n')
 			linee++; // ogni riga termina con \n
 	}
+
 	righe_dimensione = malloc(sizeof(int)); // allocazione dinamica della memoria
 	righe_dimensione[size] = linee;			// aggiungo numero di righe
 	size++;									// dimensione incrementa
