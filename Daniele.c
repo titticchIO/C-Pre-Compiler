@@ -115,7 +115,7 @@ char **get_variabili(const char *riga, int *count)
 	}
 	if (*end == ' ')
 		token = end;
-	token=trim(token);
+	token = trim(token);
 	// Se il token contiene '(' e finisce con ')' ritorna NULL
 	char *open_parentesis = strchr(token, ')');
 	if (open_parentesis != NULL && token[strlen(token) - 1] == ')')
@@ -158,7 +158,7 @@ void free_tokens(char **tokens, int count)
 int main()
 {
 	char riga[] = "a=2;";
-	int count=0;
+	int count = 0;
 	char **result = get_variabili(riga, &count);
 
 	for (int i = 0; i < count; i++)
