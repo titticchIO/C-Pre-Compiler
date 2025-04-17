@@ -47,6 +47,7 @@ char *trim(const char *str)
 	// Salta spazi e * iniziali
 	while (isspace((unsigned char)*str) || *str == '*')
 		str++;
+
 	// Imposta end alla posizione di = se presente altrimenti alla fine
 	const char *assign = strchr(str, '=');
 	const char *end;
@@ -58,8 +59,9 @@ char *trim(const char *str)
 	{
 		end = str + strlen(str);
 	}
-	// Imposta end al primo carattere diverso da spazio ; [ ]
-	while (end > str && strchr(" ;[]{}", *(end - 1)))
+
+	// Imposta end al primo carattere diverso da spazio ; { }
+	while (end > str && strchr(" ;{}", *(end - 1)))
 		end--;
 
 	// Copia la stringa iniziale in result fino ad end
@@ -71,7 +73,55 @@ char *trim(const char *str)
 	strncpy(result, str, len);
 	result[len] = '\0';
 
+	// Cerca un pattern finale tipo [numeri] e rimuovilo
+	size_t rlen = strlen(result);
+	char *bracket_open = strrchr(result, '[');
+	char *bracket_close = strrchr(result, ']');
+
+	if (bracket_open && bracket_close && bracket_close > bracket_open)
+	{
+		// Controlla se tra le parentesi ci sono solo numeri
+		bool all_digits = true;
+		for (char *p = bracket_open + 1; p < bracket_close; p++)
+		{
+			if (!isdigit(*p))
+			{
+				all_digits = false;
+				break;
+			}
+		}
+
+		if (all_digits)
+		{
+			// Tronca la stringa prima della [
+			*bracket_open = '\0';
+		}
+	}
+
 	return result;
+}
+
+// Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
+void replace(char *s, int start, int end)
+{
+	for (int i = start; i <= end; i++)
+		s[i] = ' ';
+}
+
+int discard_array(char *s)
+{
+	char *start = strchr(s, '{');
+	char *end = strchr(s, '}');
+	char *equals = strchr(s, '=');
+
+	if (equals != NULL && start != NULL && end != NULL && start < end)
+	{
+		int start_idx = start - s;
+		int end_idx = end - s;
+		replace(s, start_idx, end_idx);
+		return 1;
+	}
+	return 0;
 }
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
@@ -96,19 +146,35 @@ char **get_variabili(const char *riga, int *count)
 		free(str);
 		return NULL;
 	}
-
+	while(discard_array(str));
 	char *type = strtok(str, " ");
-	// Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
 	const char *delim = ",";
 	char *token = strtok(NULL, delim);
-	// se la riga contiene return o non finisce con ';' ritorna NULL
-	if (strcmp(type, "return") == 0 || riga[strlen(riga) - 1] != ';')
+
+	/* Se la riga rientra nei seguenti casi non è una riga di dichiarazione di variabili, ritorna NULL:
+		- La riga non finisce con ";"
+		- La prima parola è "return", "enum", "union" o "typedef"
+		- La prima parola contiene "="
+		- La seconda parola è NULL
+		- La seconda parola inizia con "="
+	*/
+	if (
+		riga[strlen(riga) - 1] != ';' ||
+		strcmp(type, "return") == 0 ||
+		strcmp(type, "enum") == 0 ||
+		strcmp(type, "union") == 0 ||
+		strcmp(type, "typedef") == 0 ||
+		strchr(type, '=') != NULL ||
+		token == NULL ||
+		strcmp(trim(token), "") == 0)
 	{
-		printf("caso 1");
+		printf("caso 1\n");
 		return NULL;
 	}
+
 	// Elimina eventuali keyword dal primo token
 	char *end = token + strlen(token);
+	// Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
 	while (end > token && *end != ' ')
 	{
 		end--;
@@ -116,11 +182,12 @@ char **get_variabili(const char *riga, int *count)
 	if (*end == ' ')
 		token = end;
 	token = trim(token);
-	// Se il token contiene '(' e finisce con ')' ritorna NULL
+
+	// Se il token contiene '(' e finisce con ')' allora non è una riga di dichiarazione di variabili: ritorna NULL
 	char *open_parentesis = strchr(token, ')');
 	if (open_parentesis != NULL && token[strlen(token) - 1] == ')')
 	{
-		printf("found a function!");
+		printf("found a function!\n");
 		return NULL;
 	}
 	while (token != NULL)
@@ -157,13 +224,14 @@ void free_tokens(char **tokens, int count)
 
 int main()
 {
-	char riga[] = "a=2;";
+	char riga[] = "int a[5], *b={1,2,3};";
 	int count = 0;
 	char **result = get_variabili(riga, &count);
 
 	for (int i = 0; i < count; i++)
 	{
-		printf("Variabile %d: %s, valida= %d\n", i, result[i], is_invalid(result[i]));
+		printf("Variabile %d: %s, invalida= %d\n", i, result[i], is_invalid(result[i]));
 	}
 	free_tokens(result, count);
+
 }
