@@ -44,7 +44,7 @@ int main(int argc, char *args[])
 	/*
 	 * Qui' il codice per gestire i parametri di input
 	 */
-	for (i = 1; i <= 10i ++)
+	for (i = 1; i <= 10; i++)
 	{
 		average = average + i;
 		global_counter++;
@@ -53,4 +53,3 @@ int main(int argc, char *args[])
 	square_error = sqrt(average);
 	return 0;
 }
-siummmm
