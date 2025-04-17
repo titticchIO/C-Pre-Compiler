@@ -49,6 +49,7 @@ char* leggiFileDaInclude(const char* includeRiga) {
     fclose(file);
     return NULL;
   }
+
   // leggo tutto il contenuto del file
   fread(contenuto, 1, size, file);
   contenuto[size] = '\0';
