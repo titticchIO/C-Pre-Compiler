@@ -52,12 +52,6 @@ char *leggi_file_include(const char *include_riga)
 	size = ftell(file);
 	rewind(file);				  // riporto puntatore all'inizio del file
 	contenuto = malloc(size + 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
-	fseek(file, 0, SEEK_END);	  // trova dimensione del file da includere
-	size = ftell(file);
-	rewind(file); // riporto puntatore all'inizio del file
-
-	// allocazione dinamica della memoria per il contenuto del file (+1 per il terminatore di riga)
-	contenuto = malloc(size + 1);
 	if (!contenuto)
 	{
 		fclose(file);
@@ -74,7 +68,8 @@ char *leggi_file_include(const char *include_riga)
 int *dimensione_file(const char *nome_file)
 {
 	int *righe_dimensione = NULL; // array che contiene due elementi (righe file e dimensione in byte)
-	int size = 0, c = 0, linee = 1;
+	int c = 0, linee = 0;
+	char buffer[1024];
 	long dimensione = 0;
 	FILE *file = NULL;
 
@@ -84,21 +79,31 @@ int *dimensione_file(const char *nome_file)
 		printf("Impossibile aprire il file.\n");
 		return NULL;
 	}
-	// leggo uno alla volta i caratteri del file, fino a EOF (che è -1)
-	while ((c = fgetc(file)) != EOF)
+
+	righe_dimensione = malloc(2 * sizeof(int)); // allocazione dinamica della memoria
+
+	// calcolo la dimensione del file con fseek(),ftell()
+	fseek(file, 0, SEEK_END);
+	dimensione = ftell(file);
+	rewind(file);
+
+	// conteggio righe
+	while ((c = fgetc(file)) != EOF) // leggo ogni carattere e se '\n', -> riga finita
 	{
 		if (c == '\n')
-			linee++; // ogni riga termina con \n
+		{
+			linee++;
+		}
 	}
 
-	righe_dimensione = malloc(sizeof(int)); // allocazione dinamica della memoria
-	righe_dimensione[size] = linee;			// aggiungo numero di righe
-	size++;									// dimensione incrementa
-
-	fseek(file, 0, SEEK_END); // vado alla fine del file
-	righe_dimensione = realloc(righe_dimensione, (size + 1) * sizeof(int));
-	righe_dimensione[size] = ftell(file); // ne calcolo la dimensione con ftell
-	rewind(file);
+	// se il file non è vuoto e non termina con \n, aggiungi 1 per l'ultima riga
+	if (dimensione > 0 && c != '\n')
+	{
+		linee++;
+	}
+	righe_dimensione[0] = linee;
+	righe_dimensione[1] = dimensione;
+	fclose(file);
 	return righe_dimensione;
 }
 
@@ -109,7 +114,7 @@ int main()
 	char *testo = leggi_file_include(include_riga);
 	if (testo)
 	{
-		printf(testo);
+		printf("Contenuto del file: %s\n", testo);
 		free(testo);
 	}
 	else
@@ -120,9 +125,9 @@ int main()
 	for (int i = 0; i < 2; i++)
 	{
 		if (i == 0)
-			printf("Numero di righe:%d\n", righe_dimensione[i]);
+			printf("Numero di righe: %d\n", righe_dimensione[i]);
 		else
-			printf("Dimensione del file in byte:%d\n", righe_dimensione[i]);
+			printf("Dimensione del file in byte: %d\n", righe_dimensione[i]);
 	}
 	free(righe_dimensione);
 	return 0;
