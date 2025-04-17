@@ -41,7 +41,7 @@ int is_valid(char variabile[])
 	return 1;
 }
 
-// Rimuove spazi all'inizio e alla fine
+// Isola l'identificatore
 char *trim(const char *str)
 {
 	// Salta spazi e * iniziali
@@ -58,8 +58,8 @@ char *trim(const char *str)
 	{
 		end = str + strlen(str);
 	}
-	// Imposta end al primo carattere non spazio
-	while (end > str && isspace((unsigned char)*(end - 1)))
+	// Imposta end al primo carattere diverso da spazio ; [ ]
+	while (end > str && (isspace((unsigned char)*(end - 1))) || strchr(";[]", *(end - 1)))
 		end--;
 
 	// Copia la stringa iniziale in result fino ad end
@@ -143,7 +143,7 @@ void free_tokens(char **tokens, int count)
 int main()
 {
 
-	char riga[] = "int a,b,c, ciao, banana, 9iaci      , acp.so , ',:|";
+	char riga[] = "unsigned long int *a[]=\"ciao=[]\",b,c=b";
 	int count;
 	char **result = get_variabili(riga, &count);
 
@@ -153,21 +153,4 @@ int main()
 	}
 	free_tokens(result, count);
 
-	printf("\nTest 2:\n");
-	char riga2[] = "float _var1, _2good, else, if, supercalifragilistichespiralidoso, var$bad";
-	result = get_variabili(riga2, &count);
-	for (int i = 0; i < count; i++)
-	{
-		printf("Variabile %d: '%s', valida = %d\n", i, result[i], is_valid(result[i]));
-	}
-	free_tokens(result, count);
-
-	printf("\nTest 3:\n");
-	char riga3[] = "unsigned char *x=1, y, z_1=\"ciao\", while, myVar, 123start";
-	result = get_variabili(riga3, &count);
-	for (int i = 0; i < count; i++)
-	{
-		printf("Variabile %d: '%s', valida = %d\n", i, result[i], is_valid(result[i]));
-	}
-	free_tokens(result, count);
 }
