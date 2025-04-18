@@ -158,6 +158,15 @@ char **get_variabili(const char *riga, int *count)
 	while (discard_array(str, '"', '"'))
 		;
 
+	// Se la riga contiene '(' e ')' allora non è una riga di dichiarazione di variabili: ritorna NULL
+	char *open_parentesis = strchr(str, '(');
+	if (open_parentesis != NULL && strchr(open_parentesis + 1, ')') != NULL)
+	{
+		printf("found a function!\n");
+		free(str);
+		return NULL;
+	}
+
 	char *type = strtok(str, " ");
 	const char *delim = ",";
 	char *token = strtok(NULL, delim);
@@ -195,14 +204,6 @@ char **get_variabili(const char *riga, int *count)
 	if (*end == ' ')
 		token = end;
 
-	// Se il token contiene '(' e finisce con ')' allora non è una riga di dichiarazione di variabili: ritorna NULL
-	char *open_parentesis = strchr(token, '(');
-	if (open_parentesis != NULL && token[strlen(token) - 1] == ')')
-	{
-		printf("found a function!\n");
-		free(str);
-		return NULL;
-	}
 	while (token != NULL)
 	{
 		// Se lo spazio nell'array è finito allocane altro
@@ -235,7 +236,7 @@ void free_tokens(char **tokens, int count)
 	free(tokens);
 }
 
-int main()
+int test()
 {
 	char riga[] = "if (a > b) return a;";
 	/* "int somma(int a, int b);" */
@@ -247,5 +248,4 @@ int main()
 		printf("Variabile %d: %s, invalida= %d\n", i, result[i], is_invalid(result[i]));
 	}
 	free_tokens(result, count);
-
 }
