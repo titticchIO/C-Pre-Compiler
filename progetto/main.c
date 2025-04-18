@@ -1,32 +1,37 @@
 #include <stdio.h>
-#include <Flavio.c>
-#include <header.h>
+#include <stdlib.h>
+#include </home/flavio/Documenti/Git/Homework1Repo/Flavio2.c>
 
-int main()
-{
-	FILE *file;
-	char buffer[256]; // Buffer per contenere una riga
+char* leggi_file(const char* nome_file) {
+    FILE* file = fopen(nome_file, "r");
+    if (!file) {
+        perror("Errore apertura file");
+        return NULL;
+    }
 
-	file = fopen("nomefile.txt", "r");
-	if (file == NULL)
-	{
-		printf("Errore nell'apertura del file.\n");
-		return 1;
-	}
+    // Vai alla fine del file per determinarne la dimensione
+    fseek(file, 0, SEEK_END);
+    long lunghezza = ftell(file);
+    rewind(file); // Torna all'inizio
 
-	// Legge il file riga per riga
-	while (fgets(buffer, sizeof(buffer), file) != NULL)
-	{
-		if (detCommentsAllLine(buffer) == true)
-			continue; // skippa solo questa linea
-		else if (detCommentsMultiLine == true)
-			; // skippa varie linee
-		else if (detCommentsInLine == true)
-		{
-			// modifica l'attuale linea eliminando il commento interlinea
-		}
-	}
+    // Alloca memoria per la stringa (+1 per il terminatore)
+    char* contenuto = (char*)malloc((lunghezza + 1) * sizeof(char));
+    if (!contenuto) {
+        perror("Errore allocazione memoria");
+        fclose(file);
+        return NULL;
+    }
 
-	fclose(file);
-	return 0;
+    // Legge tutto il contenuto
+    size_t letti = fread(contenuto, sizeof(char), lunghezza, file);
+    contenuto[letti] = '\0'; // Terminatore stringa
+
+    fclose(file);
+    return contenuto;
+}
+
+int main(){
+	char* testo = leggi_file("/home/flavio/Documenti/Git/Homework1Repo/pseudocodice.txt");
+	char* nuovo = manageComments(testo);
+    printf("%s", nuovo);
 }

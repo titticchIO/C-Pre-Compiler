@@ -1,6 +1,6 @@
 Inserire qui eventuale pseudocodice:
-
-
+//ciaosiumprova
+ciao/*ciao*/sium/*fgiao*/
 Main:
 
 Functions:
@@ -11,9 +11,9 @@ Header:
 
 Domande:
     gestione errori comando
-    se ci sono funzioni negli include
+    se ci sono funzioni /*negli include
     VALUTAZIONE
-    errori variabili non dichiarate
+    errori variabili non */dichiarate
     errori variabili da aggiungere al conteggio totale?
 
 Flavio:
