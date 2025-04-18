@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-char *leggi_file_include(const char *include_row) // ritorna il contenuto del file da includere
+char *read_include_file(const char *include_row) // ritorna il contenuto del file da includere
 {
 	char *start = NULL, *end = NULL, *content = NULL;
 	char opening, closure;
@@ -67,7 +67,7 @@ char *leggi_file_include(const char *include_row) // ritorna il contenuto del fi
 	return content;
 }
 
-int *dimensione_file(const char *filename) // ritorna dimenensione = [numero di righe, dimensione in byte]
+int *file_size(const char *filename) // ritorna dimenensione = [numero di righe, dimensione in byte]
 {
 	int *rows_size = NULL; // array che contiene due elementi (righe file e dimensione in byte)
 	int c = 0, rows = 0;
