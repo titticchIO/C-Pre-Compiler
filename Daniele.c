@@ -19,6 +19,7 @@ char *keywords[] = {"auto", "else", "long", "switch", "break", "enum", "register
 
 int keywords_len = sizeof(keywords) / sizeof(keywords[0]);
 
+// Ritorna true se l'identificatore è una keyword riservata
 bool is_keyword(char variabile[])
 {
 	for (int i = 0; i < keywords_len; i++)
@@ -27,6 +28,7 @@ bool is_keyword(char variabile[])
 	return false;
 }
 
+// Ritorna 1 se l'identificatore è invalido, 0 altrimenti
 int is_invalid(char variabile[])
 {
 	if (isdigit(variabile[0]) || is_keyword(variabile) || strlen(variabile) > 31)
@@ -61,7 +63,7 @@ char *trim(const char *str)
 	}
 
 	// Imposta end al primo carattere diverso da spazio ; { }
-	while (end > str && strchr(" ;{}", *(end - 1)))
+	while (end > str && strchr(" ;", *(end - 1)))
 		end--;
 
 	// Copia la stringa iniziale in result fino ad end
@@ -108,10 +110,13 @@ void replace(char *s, int start, int end)
 		s[i] = ' ';
 }
 
-int discard_array(char *s)
+// Elimina gli array dalla stringa
+int discard_array(char *s, char starter, char ending)
 {
-	char *start = strchr(s, '{');
-	char *end = strchr(s, '}');
+	char *start = strchr(s, starter);
+	if (start == NULL)
+		return 0;
+	char *end = strchr(start + 1, ending);
 	char *equals = strchr(s, '=');
 
 	if (equals != NULL && start != NULL && end != NULL && start < end)
@@ -146,7 +151,13 @@ char **get_variabili(const char *riga, int *count)
 		free(str);
 		return NULL;
 	}
-	while(discard_array(str));
+
+	// Elimina gli array dalla riga
+	while (discard_array(str, '{', '}'))
+		;
+	while (discard_array(str, '"', '"'))
+		;
+
 	char *type = strtok(str, " ");
 	const char *delim = ",";
 	char *token = strtok(NULL, delim);
@@ -169,10 +180,12 @@ char **get_variabili(const char *riga, int *count)
 		strcmp(trim(token), "") == 0)
 	{
 		printf("caso 1\n");
+		free(str);
 		return NULL;
 	}
 
 	// Elimina eventuali keyword dal primo token
+	token = trim(token);
 	char *end = token + strlen(token);
 	// Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
 	while (end > token && *end != ' ')
@@ -181,13 +194,13 @@ char **get_variabili(const char *riga, int *count)
 	}
 	if (*end == ' ')
 		token = end;
-	token = trim(token);
 
 	// Se il token contiene '(' e finisce con ')' allora non è una riga di dichiarazione di variabili: ritorna NULL
-	char *open_parentesis = strchr(token, ')');
+	char *open_parentesis = strchr(token, '(');
 	if (open_parentesis != NULL && token[strlen(token) - 1] == ')')
 	{
 		printf("found a function!\n");
+		free(str);
 		return NULL;
 	}
 	while (token != NULL)
@@ -224,7 +237,8 @@ void free_tokens(char **tokens, int count)
 
 int main()
 {
-	char riga[] = "int a[5], *b={1,2,3};";
+	char riga[] = "if (a > b) return a;";
+	/* "int somma(int a, int b);" */
 	int count = 0;
 	char **result = get_variabili(riga, &count);
 
