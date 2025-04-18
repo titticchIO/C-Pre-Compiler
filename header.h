@@ -1,1 +1,1 @@
-int counters[4] = {0, 0, 0, 0};
+int counters[4] = {0, 0, 0, 0};    //numero variabili, errori,righe commento

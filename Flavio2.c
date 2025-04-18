@@ -3,10 +3,15 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
+#include </home/flavio/Documenti/Git/Homework1Repo/header.h>
 
 bool detCommentsAllLine(char* stringa) {
     if (stringa[0] == '/' && stringa[1] == '/') return true;
     return false;
+}
+
+void addCommentCounter() {
+    counters[2] += 1;
 }
 
 char* manageComments(char* originale){
@@ -19,6 +24,7 @@ char* manageComments(char* originale){
     while (riga != NULL){
         if (detCommentsAllLine(riga) == true) {  // se e' una riga di commento la skippa
             riga = strtok(NULL, "\n");   //passa alla riga successiva
+            addCommentCounter();
             continue;    //skippa la riga
         }    
         for (int i = 0; riga[i] != '\0'; i++){    
@@ -31,9 +37,11 @@ char* manageComments(char* originale){
                 inComment = false;
             }
         }
-        if(inComment == false) output[iOutput++] = '\n';
+        if (inComment == false) {output[iOutput++] = '\n';}
+        else {addCommentCounter();}    //DA SISTEMARE
         riga = strtok(NULL, "\n");
     }
     output[iOutput] = '\0';
+    printf("%d", counters[2]);   //test del counter
     return output;
 }
