@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
-#include "progetto/header.h"
+#include "header.h"
 
 bool detCommentsAllLine(char *stringa)
 {

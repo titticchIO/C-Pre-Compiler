@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <stdlib.h>
-#include "progetto/header.h"
+#include "header.h"
 // #include "progetto/header.h"
 /*
 1. Il primo carattere in un identificatore deve essere una lettera o
