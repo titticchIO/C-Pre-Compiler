@@ -7,10 +7,15 @@
 
 bool detCommentsAllLine(char *stringa)
 {
-    if (stringa[0] == '/' && stringa[1] == '/')
+    int i = 0;
+    // Salta tutti gli spazi iniziali
+    while (stringa[i] == ' ') i++;
+    // Controlla se la riga inizia con //
+    if (stringa[i] == '/' && stringa[i+1] == '/')
         return true;
     return false;
 }
+
 
 bool addCommentCounter()
 {
@@ -25,11 +30,15 @@ bool commentsInLine(char *riga, bool inComment, const char *start, const char *p
     int lenr = p - start;
     strncpy(riga, start, lenr);
     riga[lenr] = '\0'; // aggiungi terminatore
+
     if (detCommentsAllLine(riga))
-    { // se è una riga di commento la skippa
+    { // se è una riga interamente di commento, la skippa
         alreadyAdded = addCommentCounter();
         return inComment;
     }
+
+    int beforeOutput = *iOutput;
+    bool wroteSomething = false;
     for (int i = 0; riga[i] != '\0'; i++)
     {
         if (riga[i] == '/')
@@ -39,7 +48,7 @@ bool commentsInLine(char *riga, bool inComment, const char *start, const char *p
                 if (!alreadyAdded)
                     alreadyAdded = addCommentCounter();
                 break;
-            } // smette di scrivere
+            }
             if (riga[i + 1] == '*')
             {
                 if (!alreadyAdded)
@@ -47,8 +56,13 @@ bool commentsInLine(char *riga, bool inComment, const char *start, const char *p
                 inComment = true;
             }
         }
+
         if (!inComment)
-            output[(*iOutput)++] = riga[i]; // se non sto nei commenti scrivo
+        {
+            output[(*iOutput)++] = riga[i];
+            wroteSomething = true;
+        }
+
         if (riga[i] == '/' && i > 0 && riga[i - 1] == '*')
         {
             if (!alreadyAdded)
@@ -56,10 +70,18 @@ bool commentsInLine(char *riga, bool inComment, const char *start, const char *p
             inComment = false;
         }
     }
+
+    // Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
     if (!inComment)
-        output[(*iOutput)++] = '\n';
+    {
+        if (wroteSomething || strlen(riga) == 0) // se era riga vuota originaria
+            output[(*iOutput)++] = '\n';
+    }
     else if (!alreadyAdded)
+    {
         alreadyAdded = addCommentCounter();
+    }
+
     return inComment;
 }
 
