@@ -10,8 +10,9 @@ bool detCommentsAllLine(char* stringa) {
     return false;
 }
 
-void addCommentCounter() {
+bool addCommentCounter() {
     counters[2] += 1;
+    return true;
 }
 
 // Modifica: restituisce il nuovo stato di inComment e aggiorna iOutput tramite puntatore
@@ -21,33 +22,28 @@ bool commentsInLine(char* riga, bool inComment, const char *start, const char *p
     strncpy(riga, start, lenr);
     riga[lenr] = '\0'; // aggiungi terminatore
     if (detCommentsAllLine(riga)) {  // se è una riga di commento la skippa
-        printf("%s", riga);     //test da eliminare
-        printf("\n");           //test da eliminare
-        addCommentCounter();
+        alreadyAdded = addCommentCounter();
         return inComment;
     }    
     for (int i = 0; riga[i] != '\0'; i++){    
         if (riga[i] == '/'){    
             if (riga[i+1] == '/') {
-                if (!alreadyAdded) addCommentCounter();
+                if (!alreadyAdded) alreadyAdded = addCommentCounter();
                 break; 
             }   // smette di scrivere
             if (riga[i+1] == '*') {
-                if (!alreadyAdded) addCommentCounter();
+                if (!alreadyAdded) alreadyAdded = addCommentCounter();
                 inComment = true;
             }
         }
         if (!inComment) output[(*iOutput)++] = riga[i];    // se non sto nei commenti scrivo
         if (riga[i] == '/' && i > 0 && riga[i-1] == '*'){
+            if (!alreadyAdded) alreadyAdded = addCommentCounter();
             inComment = false;
         }
     }
     if (!inComment) output[(*iOutput)++] = '\n';
-    else if (!alreadyAdded) {
-        printf("%s", riga);
-        printf("\n");
-        addCommentCounter();
-    }
+    else if (!alreadyAdded) alreadyAdded = addCommentCounter();
     return inComment;
 } 
 
@@ -74,7 +70,7 @@ char* manageComments(char* originale) {
     }
 
     output[iOutput] = '\0';
-    printf("%d", counters[2]);   //test del counter
-    printf("\n");
+    printf("%d", counters[2]);   //TEST DEL COUNTER DA ELIMINARE
+    printf("\n");        //TEST DEL COUNTER DA ELIMINARE
     return output;
 }
