@@ -1,8 +1,113 @@
-#include <stdio.h>
-#include <ctype.h>
-#include <stdbool.h>
-#include <string.h>
+#include "header.h"
 
+// Mattia
+char *read_include_file(const char *include_row) // ritorna il contenuto del file da includere
+{
+	char *start = NULL, *end = NULL, *content = NULL;
+	char opening, closure;
+	char filename[256];
+	size_t length;
+	FILE *file = NULL;
+	long size = 0;
+
+	// determino i delimitatori di riga in base al tipo di inclusione: "file.h" o <file.h>
+	if ((start = strchr(include_row, '\"')) != NULL)
+	{
+		opening = '\"';
+		closure = '\"';
+	}
+	else if ((start = strchr(include_row, '<')) != NULL)
+	{
+		opening = '<';
+		closure = '>';
+	}
+	else
+	{
+		printf("Errore: riga di inclusione non individuata.\n");
+		return NULL;
+	}
+
+	end = strchr(start + 1, closure); // ritorna il puntatore alla prima occorrenza di closure
+	if (!end)
+	{
+		printf("Errore: riga di inclusione non terminata.\n");
+		return NULL;
+	}
+
+	// calcolo la lunghezza del nome del file da includere
+	length = end - start - 1;
+	strncpy(filename, start + 1, length);
+	filename[length] = '\0';
+
+	// apro file da includere e ne estraggo il contenuto
+	file = fopen(filename, "r");
+	if (!file)
+	{
+		printf("Impossibile aprire il file incluso.\n");
+		return NULL;
+	}
+
+	// calcolo dimensione del contenuto
+	fseek(file, 0, SEEK_END);
+	size = ftell(file);
+	rewind(file);
+
+	content = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
+	if (!content)
+	{
+		fclose(file);
+		return NULL;
+	}
+
+	// leggo tutto il contenuto del file
+	fread(content, 1, size, file);
+	content[size] = '\0';
+	fclose(file);
+	return content;
+}
+
+int *file_size(const char *filename) // ritorna dimenensione = [numero di righe, dimensione in byte]
+{
+	int *rows_size = NULL; // array che contiene due elementi (righe file e dimensione in byte)
+	int c = 0, rows = 0;
+	long size = 0;
+	FILE *file = NULL;
+
+	file = fopen(filename, "r");
+	if (!file)
+	{
+		printf("Impossibile aprire il file.\n");
+		return NULL;
+	}
+
+	rows_size = malloc(2 * sizeof(int)); // allocazione dinamica della memoria
+
+	// calcolo la dimensione del file con fseek(),ftell()
+	fseek(file, 0, SEEK_END);
+	size = ftell(file);
+	rewind(file);
+
+	// conteggio righe
+	while ((c = fgetc(file)) != EOF) // leggo ogni carattere e se '\n', -> riga finita
+	{
+		if (c == '\n')
+		{
+			rows++;
+		}
+	}
+
+	// se il file non è vuoto e non termina con \n, aggiungi 1 per l'ultima riga
+	if (size > 0 && c != '\n')
+	{
+		rows++;
+	}
+	rows_size[0] = rows;
+	rows_size[1] = size;
+	fclose(file);
+	return rows_size;
+}
+
+// Daniele
 /*
 1. Il primo carattere in un identificatore deve essere una lettera o
    underscore ( _ ) e può essere seguito solo da caratteri alfanumerici o
@@ -11,31 +116,327 @@
 3. Gli identificatori non devono avere una lunghezza superiore a 31 caratteri
 */
 
-// clang-format off
-char *keywords[] = {"auto", "else", "long", "switch", "break", "enum", "register", "typedef", "case", "extern", "return",
+bool is_keyword(char variabile[]) // Ritorna true se l'identificatore è una keyword riservata
+{
+	// clang-format off
+	char *keywords[] = {"auto", "else", "long", "switch", "break", "enum", "register", "typedef", "case", "extern", "return",
     "union", "char", "float", "short", "unsigned", "const", "for", "signed", "void", "continue", "goto", "sizeof", "volatile",
     "default", "if", "static", "while", "do", "int", "struct", "_Packed", "double"};
-// clang-format on
-int keywords_len = sizeof(keywords) / sizeof(keywords[0]);
+	// clang-format on
 
-bool is_keyword(char variabile[])
-{
-    for (int i = 0; i < keywords_len; i++)
-        if (strcmp(keywords[i], variabile) == 0)
-            return true;
-    return false;
+	int keywords_len = sizeof(keywords) / sizeof(keywords[0]);
+	for (int i = 0; i < keywords_len; i++)
+		if (strcmp(keywords[i], variabile) == 0)
+			return true;
+	return false;
 }
 
-int is_invalid(char variabile[])
+int is_invalid(char variabile[]) // Ritorna 1 se l'identificatore è invalido, 0 altrimenti
 {
-    if (isdigit(variabile[0]) || is_keyword(variabile) || strlen(variabile) > 31)
-    {
-        return 0;
-    }
+	if (isdigit(variabile[0]) || is_keyword(variabile) || strlen(variabile) > 31)
+	{
+		return 1;
+	}
 
-    for (int i = 0; i < strlen(variabile); i++)
-        if (!(isalnum(variabile[i]) || variabile[i] == '_'))
-            return 0;
+	for (int i = 0; i < strlen(variabile); i++)
+		if (!(isalnum(variabile[i]) || variabile[i] == '_'))
+			return 1;
 
-    return 1;
+	return 0;
+}
+
+char *trim(const char *str) // Isola l'identificatore
+{
+	// Salta spazi e * iniziali
+	while (isspace((unsigned char)*str) || *str == '*')
+		str++;
+
+	// Imposta end alla posizione di = se presente altrimenti alla fine
+	const char *assign = strchr(str, '=');
+	const char *end;
+	if (assign != NULL)
+	{
+		end = assign;
+	}
+	else
+	{
+		end = str + strlen(str);
+	}
+
+	// Imposta end al primo carattere diverso da spazio ; { }
+	while (end > str && strchr(" ;", *(end - 1)))
+		end--;
+
+	// Copia la stringa iniziale in result fino ad end
+	size_t len = end - str;
+	char *result = malloc(len + 1);
+	if (!result)
+		return NULL;
+
+	strncpy(result, str, len);
+	result[len] = '\0';
+
+	// Cerca un pattern finale tipo [numeri] e rimuovilo
+	size_t rlen = strlen(result);
+	char *bracket_open = strrchr(result, '[');
+	char *bracket_close = strrchr(result, ']');
+
+	if (bracket_open && bracket_close && bracket_close > bracket_open)
+	{
+		// Controlla se tra le parentesi ci sono solo numeri
+		bool all_digits = true;
+		for (char *p = bracket_open + 1; p < bracket_close; p++)
+		{
+			if (!isdigit(*p))
+			{
+				all_digits = false;
+				break;
+			}
+		}
+
+		if (all_digits)
+		{
+			// Tronca la stringa prima della [
+			*bracket_open = '\0';
+		}
+	}
+
+	return result;
+}
+
+void replace(char *s, int start, int end) // Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
+{
+	for (int i = start; i <= end; i++)
+		s[i] = ' ';
+}
+
+int discard_segment(char *s, char starter, char ending) // Elimina gli array e le stringhe dalla riga
+{
+	char *start = strchr(s, starter);
+	if (start == NULL)
+		return 0;
+	char *end = strchr(start + 1, ending);
+	char *equals = strchr(s, '=');
+
+	if (equals != NULL && start != NULL && end != NULL && start < end)
+	{
+		int start_idx = start - s;
+		int end_idx = end - s;
+		replace(s, start_idx, end_idx);
+		return 1;
+	}
+	return 0;
+}
+
+char **get_variabili(const char *riga, int *count) // Estrae gli identificatori di variabili da una riga e li restituisce in un array
+{
+	/* // Vai avanti finchè non trovi il primo spazio (per escludere il tipo della variabile) o finchè non raggiungi la fine
+	while (*riga != ' ' && *riga != '\0')
+	{
+		riga++;
+	} */
+	// Crea una copia della stringa (strtok modifica la stringa che gli viene passata)
+	char *str = strdup(riga);
+	if (!str)
+		return NULL;
+
+	// Crea un array di variabili
+	int capacity = 10;
+	int size = 0;
+	char **variabili = malloc(capacity * sizeof(char *));
+	if (!variabili)
+	{
+		free(str);
+		return NULL;
+	}
+
+	// Elimina gli array dalla riga
+	while (discard_segment(str, '{', '}'))
+		;
+	while (discard_segment(str, '"', '"'))
+		;
+	// Se la riga contiene '(' e ')' allora non è una riga di dichiarazione di variabili: ritorna NULL
+	char *open_parentesis = strchr(str, '(');
+	if (open_parentesis != NULL && strchr(open_parentesis + 1, ')') != NULL)
+	{
+		printf("found a function!\n");
+		free(str);
+		return NULL;
+	}
+
+	char *type = strtok(str, " ");
+	const char *delim = ",";
+	char *token = strtok(NULL, delim);
+
+	/* Se la riga rientra nei seguenti casi non è una riga di dichiarazione di variabili, ritorna NULL:
+		- La riga non finisce con ";"
+		- La prima parola è "return", "enum", "union" o "typedef"
+		- La prima parola contiene "="
+		- La seconda parola è NULL
+		- La seconda parola inizia con "="
+	*/
+	if (
+		riga[strlen(riga) - 1] != ';' ||
+		strcmp(type, "return") == 0 ||
+		strcmp(type, "enum") == 0 ||
+		strcmp(type, "union") == 0 ||
+		strcmp(type, "typedef") == 0 ||
+		strchr(type, '=') != NULL ||
+		token == NULL ||
+		strcmp(trim(token), "") == 0)
+	{
+		printf("caso 1\n");
+		free(str);
+		return NULL;
+	}
+
+	// Elimina eventuali keyword dal primo token
+	token = trim(token);
+	char *end = token + strlen(token);
+	// Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
+	while (end > token && *end != ' ')
+	{
+		end--;
+	}
+	if (*end == ' ')
+		token = end;
+
+	while (token != NULL)
+	{
+		// Se lo spazio nell'array è finito allocane altro
+		if (size >= capacity)
+		{
+			capacity *= 2;
+			variabili = realloc(variabili, capacity * sizeof(char *));
+			if (!variabili)
+				break;
+		}
+		// Elimina * e spazi dagli estremi del token
+		char *trimmed = trim(token);
+		if (trimmed)
+			// Aggiungi il token all'array
+			variabili[size++] = trimmed;
+		// Passa al prossimo token
+		token = strtok(NULL, delim);
+	}
+
+	free(str);
+	*count = size;
+	return variabili;
+}
+
+void free_tokens(char **tokens, int count)
+{
+	// Libera lo spazio occupato dall'array
+	for (int i = 0; i < count; i++)
+		free(tokens[i]);
+	free(tokens);
+}
+
+void manage_variabili(char *text)
+{
+	char *line = strtok(text, "\n");
+	while (line)
+	{
+		int count = 0;
+		char **variables = get_variabili(line, &count);
+		if (variables)
+		{
+			for (int i = 0; i < count; i++)
+			{
+				counters[1] += is_invalid(variables[i]);
+				counters[0]++;
+			}
+		}
+		line = strtok(NULL, "\n");
+	}
+}
+
+// Flavio
+bool detCommentsAllLine(char *stringa)
+{
+	if (stringa[0] == '/' && stringa[1] == '/')
+		return true;
+	return false;
+}
+
+bool addCommentCounter()
+{
+	counters[2] += 1;
+	return true;
+}
+
+bool commentsInLine(char *riga, bool inComment, const char *start, const char *p, int *iOutput, char *output) // Modifica: restituisce il nuovo stato di inComment e aggiorna iOutput tramite puntatore
+{
+	bool alreadyAdded = false;
+	int lenr = p - start;
+	strncpy(riga, start, lenr);
+	riga[lenr] = '\0'; // aggiungi terminatore
+	if (detCommentsAllLine(riga))
+	{ // se è una riga di commento la skippa
+		alreadyAdded = addCommentCounter();
+		return inComment;
+	}
+	for (int i = 0; riga[i] != '\0'; i++)
+	{
+		if (riga[i] == '/')
+		{
+			if (riga[i + 1] == '/')
+			{
+				if (!alreadyAdded)
+					alreadyAdded = addCommentCounter();
+				break;
+			} // smette di scrivere
+			if (riga[i + 1] == '*')
+			{
+				if (!alreadyAdded)
+					alreadyAdded = addCommentCounter();
+				inComment = true;
+			}
+		}
+		if (!inComment)
+			output[(*iOutput)++] = riga[i]; // se non sto nei commenti scrivo
+		if (riga[i] == '/' && i > 0 && riga[i - 1] == '*')
+		{
+			if (!alreadyAdded)
+				alreadyAdded = addCommentCounter();
+			inComment = false;
+		}
+	}
+	if (!inComment)
+		output[(*iOutput)++] = '\n';
+	else if (!alreadyAdded)
+		alreadyAdded = addCommentCounter();
+	return inComment;
+}
+
+char *manageComments(char *originale)
+{
+	size_t len = strlen(originale); // prendo la lunghezza della stringa originale
+	char *output = malloc(len + 1); // alloco al massimo spazio dell'originale + 1
+
+	const char *start = originale;
+	const char *p;
+	char riga[1024]; // buffer per contenere una riga
+
+	bool inComment = false; // indica se stiamo all'interno dei commenti
+	int iOutput = 0;		// indice dell'output
+
+	while ((p = strchr(start, '\n')) != NULL)
+	{
+		inComment = commentsInLine(riga, inComment, start, p, &iOutput, output);
+		start = p + 1;
+	}
+
+	// Gestione dell'ultima riga (se non termina con '\n')
+	if (*start != '\0')
+	{
+		const char *pend = start + strlen(start);
+		inComment = commentsInLine(riga, inComment, start, pend, &iOutput, output);
+	}
+
+	output[iOutput] = '\0';
+	printf("%d", counters[2]); // TEST DEL COUNTER DA ELIMINARE
+	printf("\n");			   // TEST DEL COUNTER DA ELIMINARE
+	return output;
 }

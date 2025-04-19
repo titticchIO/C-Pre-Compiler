@@ -3,6 +3,8 @@
 #include <stdbool.h>
 #include <string.h>
 #include <stdlib.h>
+#include "progetto/header.h"
+// #include "progetto/header.h"
 /*
 1. Il primo carattere in un identificatore deve essere una lettera o
    underscore ( _ ) e può essere seguito solo da caratteri alfanumerici o
@@ -111,7 +113,7 @@ void replace(char *s, int start, int end)
 }
 
 // Elimina gli array dalla stringa
-int discard_array(char *s, char starter, char ending)
+int discard_segment(char *s, char starter, char ending)
 {
 	char *start = strchr(s, starter);
 	if (start == NULL)
@@ -153,11 +155,10 @@ char **get_variabili(const char *riga, int *count)
 	}
 
 	// Elimina gli array dalla riga
-	while (discard_array(str, '{', '}'))
+	while (discard_segment(str, '{', '}'))
 		;
-	while (discard_array(str, '"', '"'))
+	while (discard_segment(str, '"', '"'))
 		;
-
 	// Se la riga contiene '(' e ')' allora non è una riga di dichiarazione di variabili: ritorna NULL
 	char *open_parentesis = strchr(str, '(');
 	if (open_parentesis != NULL && strchr(open_parentesis + 1, ')') != NULL)
@@ -234,6 +235,25 @@ void free_tokens(char **tokens, int count)
 	for (int i = 0; i < count; i++)
 		free(tokens[i]);
 	free(tokens);
+}
+
+void manage_variabili(char *text)
+{
+	char *line = strtok(text, "\n");
+	while (line)
+	{
+		int count = 0;
+		char **variables = get_variabili(line, &count);
+		if (variables)
+		{
+			for (int i = 0; i < count; i++)
+			{
+				counters[1] += is_invalid(variables[i]);
+				counters[0]++;
+			}
+		}
+		line = strtok(NULL, "\n");
+	}
 }
 
 int test()

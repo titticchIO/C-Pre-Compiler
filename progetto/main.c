@@ -1,10 +1,13 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include </home/flavio/Documenti/Git/Homework1Repo/Flavio2.c>
+#include "header.h"
+#include "functions.c"
 
-char* leggi_file(const char* nome_file) {
-    FILE* file = fopen(nome_file, "r");
-    if (!file) {
+int counters[] = {0, 0, 0, 0};
+
+char *leggi_file(const char *nome_file)
+{
+    FILE *file = fopen(nome_file, "r");
+    if (!file)
+    {
         perror("Errore apertura file");
         return NULL;
     }
@@ -15,8 +18,9 @@ char* leggi_file(const char* nome_file) {
     rewind(file); // Torna all'inizio
 
     // Alloca memoria per la stringa (+1 per il terminatore)
-    char* contenuto = (char*)malloc((lunghezza + 1) * sizeof(char));
-    if (!contenuto) {
+    char *contenuto = (char *)malloc((lunghezza + 1) * sizeof(char));
+    if (!contenuto)
+    {
         perror("Errore allocazione memoria");
         fclose(file);
         return NULL;
@@ -30,8 +34,30 @@ char* leggi_file(const char* nome_file) {
     return contenuto;
 }
 
-int main(){
-	char* testo = leggi_file("/home/flavio/Documenti/Git/Homework1Repo/pseudocodice.txt");
-	char* nuovo = manageComments(testo);
-    printf("%s", nuovo);
+int main()
+{
+    /* 	char* testo = leggi_file("/home/flavio/Documenti/Git/Homework1Repo/pseudocodice.txt");
+        char* nuovo = manageComments(testo);
+        printf("%s", nuovo); */
+
+    const char *include_riga = NULL;
+    include_riga = "#include \"main.c\"";
+    char *testo = read_include_file(include_riga);
+    if (testo)
+    {
+        printf("Contenuto del file: %s\n", testo);
+    }
+    else
+        printf("Errore: impossibile leggere il file incluso.\n");
+
+    char *no_commenti = manageComments(testo);
+    if (no_commenti)
+    {
+        printf("%s", no_commenti);
+    }
+    else
+        printf("Errore: impossibile eliminare i commenti.\n");
+
+    manage_variabili(no_commenti);
+    printf("%d %d", counters[0], counters[1]);
 }

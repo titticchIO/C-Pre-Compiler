@@ -3,74 +3,93 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
-#include </home/flavio/Documenti/Git/Homework1Repo/header.h>
+#include "progetto/header.h"
 
-bool detCommentsAllLine(char* stringa) {
-    if (stringa[0] == '/' && stringa[1] == '/') return true;
+bool detCommentsAllLine(char *stringa)
+{
+    if (stringa[0] == '/' && stringa[1] == '/')
+        return true;
     return false;
 }
 
-bool addCommentCounter() {
+bool addCommentCounter()
+{
     counters[2] += 1;
     return true;
 }
 
 // Modifica: restituisce il nuovo stato di inComment e aggiorna iOutput tramite puntatore
-bool commentsInLine(char* riga, bool inComment, const char *start, const char *p, int *iOutput, char* output) {
+bool commentsInLine(char *riga, bool inComment, const char *start, const char *p, int *iOutput, char *output)
+{
     bool alreadyAdded = false;
     int lenr = p - start;
     strncpy(riga, start, lenr);
     riga[lenr] = '\0'; // aggiungi terminatore
-    if (detCommentsAllLine(riga)) {  // se è una riga di commento la skippa
+    if (detCommentsAllLine(riga))
+    { // se è una riga di commento la skippa
         alreadyAdded = addCommentCounter();
         return inComment;
-    }    
-    for (int i = 0; riga[i] != '\0'; i++){    
-        if (riga[i] == '/'){    
-            if (riga[i+1] == '/') {
-                if (!alreadyAdded) alreadyAdded = addCommentCounter();
-                break; 
-            }   // smette di scrivere
-            if (riga[i+1] == '*') {
-                if (!alreadyAdded) alreadyAdded = addCommentCounter();
+    }
+    for (int i = 0; riga[i] != '\0'; i++)
+    {
+        if (riga[i] == '/')
+        {
+            if (riga[i + 1] == '/')
+            {
+                if (!alreadyAdded)
+                    alreadyAdded = addCommentCounter();
+                break;
+            } // smette di scrivere
+            if (riga[i + 1] == '*')
+            {
+                if (!alreadyAdded)
+                    alreadyAdded = addCommentCounter();
                 inComment = true;
             }
         }
-        if (!inComment) output[(*iOutput)++] = riga[i];    // se non sto nei commenti scrivo
-        if (riga[i] == '/' && i > 0 && riga[i-1] == '*'){
-            if (!alreadyAdded) alreadyAdded = addCommentCounter();
+        if (!inComment)
+            output[(*iOutput)++] = riga[i]; // se non sto nei commenti scrivo
+        if (riga[i] == '/' && i > 0 && riga[i - 1] == '*')
+        {
+            if (!alreadyAdded)
+                alreadyAdded = addCommentCounter();
             inComment = false;
         }
     }
-    if (!inComment) output[(*iOutput)++] = '\n';
-    else if (!alreadyAdded) alreadyAdded = addCommentCounter();
+    if (!inComment)
+        output[(*iOutput)++] = '\n';
+    else if (!alreadyAdded)
+        alreadyAdded = addCommentCounter();
     return inComment;
-} 
+}
 
-char* manageComments(char* originale) {
-    size_t len = strlen(originale);    //prendo la lunghezza della stringa originale
-    char* output = malloc(len+1);   //alloco al massimo spazio dell'originale + 1
+char *manageComments(char *originale)
+{
+    size_t len = strlen(originale); // prendo la lunghezza della stringa originale
+    char *output = malloc(len + 1); // alloco al massimo spazio dell'originale + 1
 
     const char *start = originale;
     const char *p;
     char riga[1024]; // buffer per contenere una riga
 
-    bool inComment = false;      //indica se stiamo all'interno dei commenti
-    int iOutput = 0;    //indice dell'output
+    bool inComment = false; // indica se stiamo all'interno dei commenti
+    int iOutput = 0;        // indice dell'output
 
-    while ((p = strchr(start, '\n')) != NULL){
+    while ((p = strchr(start, '\n')) != NULL)
+    {
         inComment = commentsInLine(riga, inComment, start, p, &iOutput, output);
         start = p + 1;
     }
 
     // Gestione dell'ultima riga (se non termina con '\n')
-    if (*start != '\0') {
+    if (*start != '\0')
+    {
         const char *pend = start + strlen(start);
         inComment = commentsInLine(riga, inComment, start, pend, &iOutput, output);
     }
 
     output[iOutput] = '\0';
-    printf("%d", counters[2]);   //TEST DEL COUNTER DA ELIMINARE
-    printf("\n");        //TEST DEL COUNTER DA ELIMINARE
+    printf("%d", counters[2]); // TEST DEL COUNTER DA ELIMINARE
+    printf("\n");              // TEST DEL COUNTER DA ELIMINARE
     return output;
 }
