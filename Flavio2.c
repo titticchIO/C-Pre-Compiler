@@ -14,11 +14,44 @@ void addCommentCounter() {
     counters[2] += 1;
 }
 
-char* commentsInLine(char* riga, bool inComment, const char *start, const char *p, int iOutput){
-    
-}
+// Modifica: restituisce il nuovo stato di inComment e aggiorna iOutput tramite puntatore
+bool commentsInLine(char* riga, bool inComment, const char *start, const char *p, int *iOutput, char* output) {
+    bool alreadyAdded = false;
+    int lenr = p - start;
+    strncpy(riga, start, lenr);
+    riga[lenr] = '\0'; // aggiungi terminatore
+    if (detCommentsAllLine(riga)) {  // se è una riga di commento la skippa
+        printf("%s", riga);     //test da eliminare
+        printf("\n");           //test da eliminare
+        addCommentCounter();
+        return inComment;
+    }    
+    for (int i = 0; riga[i] != '\0'; i++){    
+        if (riga[i] == '/'){    
+            if (riga[i+1] == '/') {
+                if (!alreadyAdded) addCommentCounter();
+                break; 
+            }   // smette di scrivere
+            if (riga[i+1] == '*') {
+                if (!alreadyAdded) addCommentCounter();
+                inComment = true;
+            }
+        }
+        if (!inComment) output[(*iOutput)++] = riga[i];    // se non sto nei commenti scrivo
+        if (riga[i] == '/' && i > 0 && riga[i-1] == '*'){
+            inComment = false;
+        }
+    }
+    if (!inComment) output[(*iOutput)++] = '\n';
+    else if (!alreadyAdded) {
+        printf("%s", riga);
+        printf("\n");
+        addCommentCounter();
+    }
+    return inComment;
+} 
 
-char* manageComments(char* originale){
+char* manageComments(char* originale) {
     size_t len = strlen(originale);    //prendo la lunghezza della stringa originale
     char* output = malloc(len+1);   //alloco al massimo spazio dell'originale + 1
 
@@ -30,52 +63,18 @@ char* manageComments(char* originale){
     int iOutput = 0;    //indice dell'output
 
     while ((p = strchr(start, '\n')) != NULL){
-        int lenr = p - start;
-        strncpy(riga, start, lenr);
-        riga[lenr] = '\0'; // aggiungi terminatore
-        if (detCommentsAllLine(riga) == true) {  // se e' una riga di commento la skippa
-            addCommentCounter();
-            start = p + 1;
-            continue;    //skippa la riga
-        }    
-        for (int i = 0; riga[i] != '\0'; i++){    
-            if (riga[i] == '/'){    
-                if (riga[i+1] == '/') break;   //smette di scrivere
-                if (riga[i+1] == '*') inComment = true;
-            }
-            if (inComment == false) output[iOutput++] = riga[i];    //se non sto nei commenti scrivo
-            if (riga[i] == '/' && riga[i-1] == '*'){
-                inComment = false;
-            }
-        }
-        if (inComment == false) {output[iOutput++] = '\n';}
-        else {addCommentCounter();}    //DA SISTEMARE
+        inComment = commentsInLine(riga, inComment, start, p, &iOutput, output);
         start = p + 1;
     }
 
     // Gestione dell'ultima riga (se non termina con '\n')
     if (*start != '\0') {
-        strncpy(riga, start, sizeof(riga) - 1);
-        riga[sizeof(riga) - 1] = '\0';
-        if (detCommentsAllLine(riga) == true) {
-            addCommentCounter();
-        } else {
-            for (int i = 0; riga[i] != '\0'; i++) {
-                if (riga[i] == '/') {
-                    if (riga[i+1] == '/') break;
-                    if (riga[i+1] == '*') inComment = true;
-                }
-                if (inComment == false) output[iOutput++] = riga[i];
-                if (riga[i] == '/' && riga[i-1] == '*') {
-                    inComment = false;
-                }
-            }
-            if (inComment == false) {output[iOutput++] = '\n';}
-            else {addCommentCounter();}
-        }
+        const char *pend = start + strlen(start);
+        inComment = commentsInLine(riga, inComment, start, pend, &iOutput, output);
     }
 
     output[iOutput] = '\0';
     printf("%d", counters[2]);   //test del counter
+    printf("\n");
     return output;
 }
