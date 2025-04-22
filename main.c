@@ -1,5 +1,5 @@
 #include "header.h"
-// #include "functions.c"
+#include "functions.c"
 
 int counters[] = {0, 0, 0, 0};
 
