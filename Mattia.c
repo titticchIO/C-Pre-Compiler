@@ -130,12 +130,3 @@ int *file_size(const char *filename) // ritorna dimenensione = [numero di righe,
 	fclose(file);
 	return rows_size;
 }
-
-int main()
-{
-	char *include_riga = "Daniele.c";
-	char *testo = read_file(include_riga);
-	printf("%s", testo);
-	// int dimensione = file_size(include_riga);
-	return 0;
-}
