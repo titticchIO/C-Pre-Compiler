@@ -8,14 +8,14 @@
             "name": "Debug C/C++: Pretty Printing",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/main", // Path to the compiled executable
+            "program": "${workspaceFolder}/main.exe", // Path to the compiled executable
             "args": [],
-            "stopAtEntry": false,
+            "stopAtEntry": true,
             "cwd": "${workspaceFolder}",
             "environment": [],
             "externalConsole": false,
             "MIMode": "gdb",
-            "miDebuggerPath": "/usr/bin/gdb", // Path to GDB
+            "miDebuggerPath": "C:/msys64/mingw64/bin/gdb.exe", // Path to GDB
             "setupCommands": [
                 {
                     "description": "Enable pretty-printing for gdb",
