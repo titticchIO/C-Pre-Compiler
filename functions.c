@@ -333,78 +333,44 @@ void free_tokens(char **tokens, int count)
 	free(tokens);
 }
 
+void variablesInLine(char *riga, const char *start, const char *p) {
+    int lenr = p - start;
+    strncpy(riga, start, lenr);
+    riga[lenr] = '\0';
+
+    int count = 0;
+    char **variables = get_variabili(riga, &count);
+    if (variables) {
+        for (int i = 0; i < count; i++) {
+            if (variables[i]) {
+                counters[1] += is_invalid(variables[i]);
+                counters[0]++;
+            }
+        }
+        free_tokens(variables, count); // Libera la memoria allocata per le variabili
+    }
+}
+
 void manage_variabili(char *text)
 {
-	if (!text)
-	{
-		printf("Errore: il testo passato a manage_variabili è NULL.\n");
-		return;
-	}
+	size_t len = strlen(text);
 
 	char *start = text; // Puntatore all'inizio della riga corrente
-	char *end = NULL;	// Puntatore alla fine della riga corrente
+	char *p;	// Puntatore alla fine della riga corrente
+	char riga[1024];
 
-	while ((end = strchr(start, '\n')) != NULL)
+	while ((p = strchr(start, '\n')) != NULL)
 	{
-		// Calcola la lunghezza della riga corrente
-		size_t line_length = end - start;
-
-		// Alloca memoria per la riga corrente e copia il contenuto
-		char *line = malloc(line_length + 1);
-		if (!line)
-		{
-			perror("Errore allocazione memoria");
-			return;
-		}
-		strncpy(line, start, line_length);
-		line[line_length] = '\0'; // Aggiungi il terminatore di stringa
-
-		// Processa la riga corrente
-		int count = 0;
-		char **variables = get_variabili(line, &count);
-		if (variables)
-		{
-			for (int i = 0; i < count; i++)
-			{
-				if (variables[i])
-				{
-					counters[1] += is_invalid(variables[i]);
-					counters[0]++;
-				}
-			}
-			free_tokens(variables, count); // Libera la memoria allocata per le variabili
-		}
-
-		free(line);		 // Libera la memoria allocata per la riga
-		start = end + 1; // Passa alla riga successiva
+		printf("%s\n", riga);
+		variablesInLine(riga, start, p);
+		start = p + 1;
 	}
 
 	// Gestione dell'ultima riga (se non termina con '\n')
 	if (*start != '\0')
 	{
-		char *line = strdup(start);
-		if (!line)
-		{
-			perror("Errore allocazione memoria");
-			return;
-		}
-
-		int count = 0;
-		char **variables = get_variabili(line, &count);
-		if (variables)
-		{
-			for (int i = 0; i < count; i++)
-			{
-				if (variables[i])
-				{
-					counters[1] += is_invalid(variables[i]);
-					counters[0]++;
-				}
-			}
-			free_tokens(variables, count);
-		}
-
-		free(line);
+		const char *pend = start + strlen(start);
+		variablesInLine(riga, start, pend);
 	}
 }
 

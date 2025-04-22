@@ -40,9 +40,9 @@ int main()
         char* nuovo = manageComments(testo);
         printf("%s", nuovo); */
 
-    const char *include_riga = NULL;
+    const char *include_riga, *testo, *no_commenti;
     include_riga = "#include \"main.c\"";
-    char *testo = read_include_file(include_riga);
+    testo = read_include_file(include_riga);
     if (testo)
     {
         printf("Contenuto del file: %s\n", testo);
@@ -50,7 +50,7 @@ int main()
     else
         printf("Errore: impossibile leggere il file incluso.\n");
 
-    char *no_commenti = manageComments(testo);
+    no_commenti = manageComments(testo);
     if (no_commenti)
     {
         printf("%s", no_commenti);
