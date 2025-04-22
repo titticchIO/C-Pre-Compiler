@@ -1,30 +1,53 @@
 #include "header.h"
 
 // Mattia
-char *read_include_file(const char *include_row) // ritorna il contenuto del file da includere
+char *read_file(const char *to_read) // ritorna il contenuto del file da includere
 {
-	char *start = NULL, *end = NULL, *content = NULL;
+	char *start, *end, *content;
 	char opening, closure;
 	char filename[256];
 	size_t length;
-	FILE *file = NULL;
+	FILE *file;
 	long size = 0;
 
 	// determino i delimitatori di riga in base al tipo di inclusione: "file.h" o <file.h>
-	if ((start = strchr(include_row, '\"')) != NULL)
+	if ((start = strchr(to_read, '\"')) != NULL)
 	{
 		opening = '\"';
 		closure = '\"';
 	}
-	else if ((start = strchr(include_row, '<')) != NULL)
+	else if ((start = strchr(to_read, '<')) != NULL)
 	{
 		opening = '<';
 		closure = '>';
 	}
 	else
 	{
-		printf("Errore: riga di inclusione non individuata.\n");
-		return NULL;
+		// riga di inclusione non individuata
+		file = fopen(to_read, "r");
+		if (!file)
+		{
+			printf("Impossibile aprire il file incluso.\n");
+			return NULL;
+		}
+
+		// calcolo dimensione del contenuto
+		fseek(file, 0, SEEK_END);
+		size = ftell(file);
+		rewind(file);
+
+		content = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
+		if (!content)
+		{
+			fclose(file);
+			return NULL;
+		}
+
+		// leggo tutto il contenuto del file
+		fread(content, 1, size, file);
+		content[size] = '\0';
+		fclose(file);
+		return content;
 	}
 
 	end = strchr(start + 1, closure); // ritorna il puntatore alla prima occorrenza di closure
@@ -333,22 +356,26 @@ void free_tokens(char **tokens, int count)
 	free(tokens);
 }
 
-void variablesInLine(char *riga, const char *start, const char *p) {
-    int lenr = p - start;
-    strncpy(riga, start, lenr);
-    riga[lenr] = '\0';
+void variablesInLine(char *riga, const char *start, const char *p)
+{
+	int lenr = p - start;
+	strncpy(riga, start, lenr);
+	riga[lenr] = '\0';
 
-    int count = 0;
-    char **variables = get_variabili(riga, &count);
-    if (variables) {
-        for (int i = 0; i < count; i++) {
-            if (variables[i]) {
-                counters[1] += is_invalid(variables[i]);
-                counters[0]++;
-            }
-        }
-        free_tokens(variables, count); // Libera la memoria allocata per le variabili
-    }
+	int count = 0;
+	char **variables = get_variabili(riga, &count);
+	if (variables)
+	{
+		for (int i = 0; i < count; i++)
+		{
+			if (variables[i])
+			{
+				counters[1] += is_invalid(variables[i]);
+				counters[0]++;
+			}
+		}
+		free_tokens(variables, count); // Libera la memoria allocata per le variabili
+	}
 }
 
 void manage_variabili(char *text)
@@ -356,7 +383,7 @@ void manage_variabili(char *text)
 	size_t len = strlen(text);
 
 	char *start = text; // Puntatore all'inizio della riga corrente
-	char *p;	// Puntatore alla fine della riga corrente
+	char *p;			// Puntatore alla fine della riga corrente
 	char riga[1024];
 
 	while ((p = strchr(start, '\n')) != NULL)

@@ -2,30 +2,53 @@
 #include <stdlib.h>
 #include <string.h>
 
-char *read_include_file(const char *include_row) // ritorna il contenuto del file da includere
+char *read_file(const char *to_read) // ritorna il contenuto del file da includere
 {
-	char *start = NULL, *end = NULL, *content = NULL;
+	char *start, *end, *content;
 	char opening, closure;
 	char filename[256];
 	size_t length;
-	FILE *file = NULL;
+	FILE *file;
 	long size = 0;
 
 	// determino i delimitatori di riga in base al tipo di inclusione: "file.h" o <file.h>
-	if ((start = strchr(include_row, '\"')) != NULL)
+	if ((start = strchr(to_read, '\"')) != NULL)
 	{
 		opening = '\"';
 		closure = '\"';
 	}
-	else if ((start = strchr(include_row, '<')) != NULL)
+	else if ((start = strchr(to_read, '<')) != NULL)
 	{
 		opening = '<';
 		closure = '>';
 	}
 	else
 	{
-		printf("Errore: riga di inclusione non individuata.\n");
-		return NULL;
+		// riga di inclusione non individuata
+		file = fopen(to_read, "r");
+		if (!file)
+		{
+			printf("Impossibile aprire il file incluso.\n");
+			return NULL;
+		}
+
+		// calcolo dimensione del contenuto
+		fseek(file, 0, SEEK_END);
+		size = ftell(file);
+		rewind(file);
+
+		content = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
+		if (!content)
+		{
+			fclose(file);
+			return NULL;
+		}
+
+		// leggo tutto il contenuto del file
+		fread(content, 1, size, file);
+		content[size] = '\0';
+		fclose(file);
+		return content;
 	}
 
 	end = strchr(start + 1, closure); // ritorna il puntatore alla prima occorrenza di closure
@@ -69,10 +92,10 @@ char *read_include_file(const char *include_row) // ritorna il contenuto del fil
 
 int *file_size(const char *filename) // ritorna dimenensione = [numero di righe, dimensione in byte]
 {
-	int *rows_size = NULL; // array che contiene due elementi (righe file e dimensione in byte)
+	int *rows_size; // array che contiene due elementi (righe file e dimensione in byte)
 	int c = 0, rows = 0;
 	long size = 0;
-	FILE *file = NULL;
+	FILE *file;
 
 	file = fopen(filename, "r");
 	if (!file)
