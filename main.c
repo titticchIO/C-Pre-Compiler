@@ -1,9 +1,9 @@
 #include "header.h"
-#include "functions.c"
+// #include "functions.c"
 
 int counters[] = {0, 0, 0, 0};
 
-char *leggi_file(const char *nome_file)
+/* char *leggi_file(const char *nome_file)
 {
     FILE *file = fopen(nome_file, "r");
     if (!file)
@@ -32,7 +32,7 @@ char *leggi_file(const char *nome_file)
 
     fclose(file);
     return contenuto;
-}
+} */
 
 int main()
 {
@@ -58,6 +58,13 @@ int main()
     else
         printf("Errore: impossibile eliminare i commenti.\n");
 
-    manage_variabili(no_commenti);
+    if (no_commenti)
+    {
+        manage_variabili(no_commenti);
+    }
+    else
+    {
+        printf("Errore: il testo passato a manage_variabili è NULL.\n");
+    }
     printf("%d %d", counters[0], counters[1]);
 }
