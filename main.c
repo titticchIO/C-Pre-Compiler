@@ -42,7 +42,7 @@ int main()
 
     const char *include_riga, *testo, *no_commenti;
     include_riga = "#include \"main.c\"";
-    testo = read_include_file(include_riga);
+    testo = read_file(include_riga);
     if (testo)
     {
         printf("Contenuto del file: %s\n", testo);
