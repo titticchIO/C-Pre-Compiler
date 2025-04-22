@@ -9,37 +9,18 @@ Header:
 
 
 
-Domande:
-    gestione errori comando
-    se ci sono funzioni /*negli include
-    VALUTAZIONE
-    errori variabili non */dichiarate
-    errori variabili da aggiungere al conteggio totale?
+Cose da fare:
+    include ricorsivi
+    gestione include (dentro all'attuale manage_variabili)
+
 
 Flavio:
-bool gestisci_commento(riga)
+traduzione
+standard error
 
 Daniele:
-/* INFO UTILI PER IDENTIFICATORI
-- un identificatore non può essere una parola riservata (if,return,do,for,while,int,double...);
-  - il primo carattere di un identificatore deve essere una lettera o '_' e può essere seguito solo da qualsiasi lettera, numero o underscore;
-  - non devono iniziare con una cifra;
-  - attenzione al case-sensitive;
-  - virgole e spazi non sono consentiti all'interno di un identificatore;
-  - lunghezza massima di un identificatore è 31 caratteri;
-  - vengono inserite all'inizio del programma per i test;
-  - più variabili possono essere dichiarate sulla stessa riga;
-  - più variabili dichiarate su una stessa riga dello stesso tipo (int a,b,c;)*/
-char[] get_variabili(riga)
-
-bool check_variabile(variabile)
+gestione argomenti comando
+aggiornare get_variabili
 
 Mattia:
-char[] gestisci_include(riga)
-
-int[righe, byte] dim_file(file)
-
-
-
-
-main()
+aggiornare lettura file
