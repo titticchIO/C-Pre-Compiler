@@ -201,14 +201,6 @@ void free_tokens(char **tokens, int count)
 	free(tokens);
 }
 
-void free_tokens(char **tokens, int count)
-{
-	// Libera lo spazio occupato dall'array
-	for (int i = 0; i < count; i++)
-		free(tokens[i]);
-	free(tokens);
-}
-
 int test()
 {
 	char riga[] = "if (a > b) return a;";

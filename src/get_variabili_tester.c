@@ -55,7 +55,9 @@ void test_parser()
         "int a[], b[], c;",
 
         // dichiarazione singola
-        "int a;"};
+        "int a;",
+        // Dichiarazioni multiple
+        "int a; char b; float c;"};
 
     const int num_cases = sizeof(test_cases) / sizeof(test_cases[0]);
 
