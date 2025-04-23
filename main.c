@@ -50,7 +50,7 @@ int main()
     else
         printf("Errore: impossibile leggere il file incluso.\n");
 
-    char *no_commenti = manageComments(testo);
+    no_commenti = manageComments(testo);
     if (no_commenti)
     {
         printf("%s", no_commenti);
