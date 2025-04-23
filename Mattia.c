@@ -129,4 +129,5 @@ int *file_size(const char *filename) // ritorna dimenensione = [numero di righe,
 	rows_size[1] = size;
 	fclose(file);
 	return rows_size;
+	return 0;
 }
