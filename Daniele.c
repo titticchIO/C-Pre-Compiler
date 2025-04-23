@@ -3,8 +3,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <stdlib.h>
-#include "header.h"
-// #include "progetto/header.h"
+
 /*
 1. Il primo carattere in un identificatore deve essere una lettera o
    underscore ( _ ) e può essere seguito solo da caratteri alfanumerici o
@@ -52,19 +51,13 @@ char *trim(const char *str)
 	while (isspace((unsigned char)*str) || *str == '*')
 		str++;
 
-	// Imposta end alla posizione di = se presente altrimenti alla fine
-	const char *assign = strchr(str, '=');
-	const char *end;
-	if (assign != NULL)
-	{
-		end = assign;
-	}
-	else
-	{
-		end = str + strlen(str);
-	}
+	// Imposta end alla fine del token
 
-	// Imposta end al primo carattere diverso da spazio ; { }
+	const char *end;
+
+	end = str + strlen(str);
+
+	// Imposta end al primo carattere diverso da spazio o ;
 	while (end > str && strchr(" ;", *(end - 1)))
 		end--;
 
@@ -105,40 +98,18 @@ char *trim(const char *str)
 	return result;
 }
 
-// Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
-void replace(char *s, int start, int end)
-{
-	for (int i = start; i <= end; i++)
-		s[i] = ' ';
-}
+/*
+get_variabili:
+	Escludi i seguenti casi:
+		Non finisce per ;
+		Ci sono = ( ) { }
+		La prima parola è in {return, union, typedef, enum}
 
-// Elimina gli array dalla stringa
-int discard_segment(char *s, char starter, char ending)
-{
-	char *start = strchr(s, starter);
-	if (start == NULL)
-		return 0;
-	char *end = strchr(start + 1, ending);
-	char *equals = strchr(s, '=');
-
-	if (equals != NULL && start != NULL && end != NULL && start < end)
-	{
-		int start_idx = start - s;
-		int end_idx = end - s;
-		replace(s, start_idx, end_idx);
-		return 1;
-	}
-	return 0;
-}
+*/
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(const char *riga, int *count)
 {
-	/* // Vai avanti finchè non trovi il primo spazio (per escludere il tipo della variabile) o finchè non raggiungi la fine
-	while (*riga != ' ' && *riga != '\0')
-	{
-		riga++;
-	} */
 	// Crea una copia della stringa (strtok modifica la stringa che gli viene passata)
 	char *str = strdup(riga);
 	if (!str)
@@ -154,50 +125,43 @@ char **get_variabili(const char *riga, int *count)
 		return NULL;
 	}
 
-	// Elimina gli array dalla riga
-	while (discard_segment(str, '{', '}'))
-		;
-	while (discard_segment(str, '"', '"'))
-		;
 	// Se la riga contiene '(' e ')' allora non è una riga di dichiarazione di variabili: ritorna NULL
 	char *open_parentesis = strchr(str, '(');
 	if (open_parentesis != NULL && strchr(open_parentesis + 1, ')') != NULL)
 	{
-		printf("found a function!\n");
+		// printf("Not a definition line!");
 		free(str);
 		return NULL;
 	}
 
 	char *type = strtok(str, " ");
-	const char *delim = ",";
-	char *token = strtok(NULL, delim);
+	char *token = strtok(NULL, ",");
 
 	/* Se la riga rientra nei seguenti casi non è una riga di dichiarazione di variabili, ritorna NULL:
 		- La riga non finisce con ";"
+		- La riga contiene "="
 		- La prima parola è "return", "enum", "union" o "typedef"
-		- La prima parola contiene "="
 		- La seconda parola è NULL
-		- La seconda parola inizia con "="
+
 	*/
 	if (
 		riga[strlen(riga) - 1] != ';' ||
+		strchr(riga, '=') != NULL ||
 		strcmp(type, "return") == 0 ||
 		strcmp(type, "enum") == 0 ||
 		strcmp(type, "union") == 0 ||
 		strcmp(type, "typedef") == 0 ||
-		strchr(type, '=') != NULL ||
-		token == NULL ||
-		strcmp(trim(token), "") == 0)
+		token == NULL)
 	{
-		printf("caso 1\n");
+		// printf("Not a definition line!\n");
 		free(str);
 		return NULL;
 	}
 
-	// Elimina eventuali keyword dal primo token
+	// Isola il primo identificatore
 	token = trim(token);
 	char *end = token + strlen(token);
-	// Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
+	// Scarta eventuali keyword di tipo
 	while (end > token && *end != ' ')
 	{
 		end--;
@@ -221,7 +185,7 @@ char **get_variabili(const char *riga, int *count)
 			// Aggiungi il token all'array
 			variabili[size++] = trimmed;
 		// Passa al prossimo token
-		token = strtok(NULL, delim);
+		token = strtok(NULL, ",");
 	}
 
 	free(str);
@@ -237,23 +201,12 @@ void free_tokens(char **tokens, int count)
 	free(tokens);
 }
 
-void manage_variabili(char *text)
+void free_tokens(char **tokens, int count)
 {
-	char *line = strtok(text, "\n");
-	while (line)
-	{
-		int count = 0;
-		char **variables = get_variabili(line, &count);
-		if (variables)
-		{
-			for (int i = 0; i < count; i++)
-			{
-				counters[1] += is_invalid(variables[i]);
-				counters[0]++;
-			}
-		}
-		line = strtok(NULL, "\n");
-	}
+	// Libera lo spazio occupato dall'array
+	for (int i = 0; i < count; i++)
+		free(tokens[i]);
+	free(tokens);
 }
 
 int test()

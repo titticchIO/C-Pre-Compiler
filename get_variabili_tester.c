@@ -3,8 +3,12 @@
 #include "Daniele.c"
 
 // Aggiungi i prototipi delle tue funzioni
-char **get_variabili(const char *riga, int *count);
+bool is_keyword(char variabile[]);
 int is_invalid(char variabile[]);
+char *trim(const char *str);
+int discard_segment(char *s, char starter, char ending);
+void replace(char *s, int start, int end);
+char **get_variabili(const char *riga, int *count);
 void free_tokens(char **tokens, int count);
 
 void test_parser()
@@ -13,8 +17,8 @@ void test_parser()
         // Variabili semplici
         "int a;",
         "float x, y, z;",
-        "char ch = 'a';",
-        "double pi = 3.14, e = 2.718;",
+        "char ch;",
+        "double pi ,e;",
 
         // Puntatori
         "int *ptr;",
@@ -26,14 +30,9 @@ void test_parser()
         "float b[2], c[5], d;",
         "char ch[20], str[100];",
 
-        // Stringhe
-        "char *nome = \"Mario\";",
-        "char nome2[] = \"Luigi\";",
-        "char *nomi[] = {\"Alice\", \"Bob\", \"Charlie\"};",
-
         // Combinazioni
-        "int a[5], *b, c = 3, *d[2];",
-        "char c1, *c2 = \"test\", c3[10];",
+        "int a[5], *b, c, *d[2];",
+        "char c1, *c2, c3[10];",
 
         // Righe da ignorare
         "void funzione();",
@@ -44,37 +43,19 @@ void test_parser()
         "typedef struct { int x; } punto;",
 
         // Nomi invalidi
-        "int 1abc;",
-        "char nome-utente;",
-        "float @val;",
+        "int 1abc, nome_utente, @val;",
 
         // Tipi composti
         "unsigned int u1, u2;",
         "long long int big;",
-        "const int x, y;",
-
-        // Inizializzazioni complesse
-        "int a = 1, b = 2, c = a + b;",
-        "char *s = \"abc\", *t = \"def\";",
-        "float valori[3] = {1.0, 2.0, 3.0}, *punt;",
-
-        // Macro
-        "#define MAX 100",
-        "int x = MAX;",
-
-        // Array + stringhe
-        "char nome[10] = \"Mario\";",
-        "char lista[3][20] = {\"A\", \"B\", \"C\"};",
+        "const int x, *y;",
 
         // Casi limite
         "int *a[5], b[3], *c;",
-        "int (*fp)(int, int);",
         "int a[], b[], c;",
 
         // dichiarazione singola
-        "int a;",
-        // stringa letterale
-        "char *s = \"abc\";"};
+        "int a;"};
 
     const int num_cases = sizeof(test_cases) / sizeof(test_cases[0]);
 
