@@ -39,10 +39,10 @@ int main()
     /* 	char* testo = leggi_file("/home/flavio/Documenti/Git/Homework1Repo/pseudocodice.txt");
         char* nuovo = manageComments(testo);
         printf("%s", nuovo); */
-
-    const char *include_riga = NULL;
+    const char *include_riga;
+    char *testo, *no_commenti;
     include_riga = "#include \"main.c\"";
-    char *testo = read_include_file(include_riga);
+    testo = read_file(include_riga);
     if (testo)
     {
         printf("Contenuto del file: %s\n", testo);
