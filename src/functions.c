@@ -1,14 +1,14 @@
 #include "header.h"
 
 // Mattia
-char *read_file(const char *to_read) // ritorna il contenuto del file da includere
+char *read_file(const char *to_read) // ritorna il contenuto del file da includere, oppure del file specificato
 {
 	char *start, *end, *content;
 	char opening, closure;
 	char filename[256];
 	size_t length;
 	FILE *file;
-	long size = 0;
+	long size;
 
 	// determino i delimitatori di riga in base al tipo di inclusione: "file.h" o <file.h>
 	if ((start = strchr(to_read, '\"')) != NULL)
@@ -23,7 +23,7 @@ char *read_file(const char *to_read) // ritorna il contenuto del file da include
 	}
 	else
 	{
-		// riga di inclusione non individuata
+		// riga di inclusione non individuata, leggo il file specificato
 		file = fopen(to_read, "r");
 		if (!file)
 		{
@@ -91,10 +91,10 @@ char *read_file(const char *to_read) // ritorna il contenuto del file da include
 
 int *file_size(const char *filename) // ritorna dimenensione = [numero di righe, dimensione in byte]
 {
-	int *rows_size = NULL; // array che contiene due elementi (righe file e dimensione in byte)
-	int c = 0, rows = 0;
-	long size = 0;
-	FILE *file = NULL;
+	int *rows_size; // array che contiene due elementi (righe file e dimensione in byte)
+	int c, rows;
+	long size;
+	FILE *file;
 
 	file = fopen(filename, "r");
 	if (!file)
