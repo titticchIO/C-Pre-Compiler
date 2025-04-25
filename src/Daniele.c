@@ -149,12 +149,6 @@ char **get_variabili(const char *riga, int *count)
 		return NULL;
 	}
 
-	// Elimina gli array dalla riga
-	while (discard_segment(str, '{', '}'))
-		;
-	while (discard_segment(str, '"', '"'))
-		;
-
 	char *open_parentesis = strchr(str, '(');
 	char *equals = strchr(str, '=');
 	/* Se la riga contiene parentesi aperte e chiuse
@@ -174,13 +168,11 @@ char **get_variabili(const char *riga, int *count)
 	char *token = trim(strtok(NULL, delim));
 
 	/* Se la riga rientra nei seguenti casi non è una riga di dichiarazione di variabili, ritorna NULL:
-		- La riga non finisce con ";"
 		- La prima parola è "return", "enum", "union" o "typedef"
 		- La prima parola contiene "="
 		- La seconda parola è vuota (inizia con "=")
 	*/
 	if (
-		riga[strlen(riga) - 1] != ';' ||
 		strcmp(type, "return") == 0 ||
 		strcmp(type, "enum") == 0 ||
 		strcmp(type, "union") == 0 ||
@@ -225,17 +217,57 @@ char **get_variabili(const char *riga, int *count)
 	*count = size;
 	return variabili;
 }
-
-void count_variabili(char *riga)
-{
-}
-
 void free_tokens(char **tokens, int count)
 {
 	// Libera lo spazio occupato dall'array
 	for (int i = 0; i < count; i++)
 		free(tokens[i]);
 	free(tokens);
+}
+
+void count_variables(char line[])
+{
+	if (line[strlen(line) - 1] != ';')
+	{
+		return;
+	}
+	int vars = 0, errs = 0;
+	int count = 0;
+	char *partial;
+	char *saveptr; // Puntatore per strtok_r
+
+	// Crea una copia della linea per evitare di modificare l'originale
+	char *line_copy = strdup(line);
+	if (!line_copy)
+	{
+		fprintf(stderr, "Errore di allocazione memoria\n");
+		return;
+	}
+
+	// Discard arrays and strings from the line
+	while (discard_segment(line_copy, '{', '}'))
+		;
+	while (discard_segment(line_copy, '"', '"'))
+		;
+
+	// Usa strtok_r per tokenizzare la stringa
+	partial = strtok_r(line_copy, ";", &saveptr);
+	while (partial != NULL)
+	{
+		char **variables = get_variabili(partial, &count);
+		for (int i = 0; i < count; i++)
+		{
+			vars++;
+			errs += is_invalid(variables[i]);
+		}
+		free_tokens(variables, count);
+		partial = strtok_r(NULL, ";", &saveptr);
+	}
+
+	printf("Vars: %d\nErrs: %d\n", vars, errs);
+
+	// Libera la memoria allocata per la copia della linea
+	free(line_copy);
 }
 
 int test()

@@ -38,7 +38,7 @@ float @val;
 
 // Tipi composti
 unsigned int u1, u2;
-long long int big=20;
+long long int big = 999;
 const int x, y;
 
 // Inizializzazioni complesse
@@ -55,11 +55,11 @@ int *a[5], b[3], *c;
 int a[], b[], c;
 
 // stringa letterale
-char *s = "ab,c";
+char *s = "a, bc";
 
 // Dichiarazione singola
 int a;
 // Dichiarazioni multiple
 int a; char b; float c;
 // Assegnazione a funzione
-int intero=get_numero();
+int intero = get_numero();
