@@ -186,8 +186,7 @@ char **get_variabili(const char *riga, int *count)
 		strcmp(type, "union") == 0 ||
 		strcmp(type, "typedef") == 0 ||
 		strchr(type, '=') != NULL ||
-		strcmp(token, "") == 0 ||
-		strcmp(trim(token), "") == 0)
+		strcmp(token, "") == 0)
 	{
 		// printf("Not a declaration! (2)\n");
 		free(str);
@@ -225,6 +224,10 @@ char **get_variabili(const char *riga, int *count)
 	free(str);
 	*count = size;
 	return variabili;
+}
+
+void count_variabili(char *riga)
+{
 }
 
 void free_tokens(char **tokens, int count)

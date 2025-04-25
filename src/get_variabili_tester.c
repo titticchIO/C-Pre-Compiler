@@ -82,6 +82,10 @@ void test_parser()
 
     const int num_cases = sizeof(test_cases) / sizeof(test_cases[0]);
 
+    int ignored_lines = 0;
+    int valid_vars = 0;
+    int invalid_vars = 0;
+
     for (int i = 0; i < num_cases; i++)
     {
         printf("\n🧪 Test #%d:\n  Riga: \"%s\"\n", i + 1, test_cases[i]);
@@ -90,16 +94,28 @@ void test_parser()
         if (!vars)
         {
             printf("  ⚠️ Nessuna variabile estratta (riga ignorata o non valida)\n");
+            ignored_lines++;
             continue;
         }
         for (int j = 0; j < count; j++)
         {
-            printf("  ➤ Variabile %d: '%s' | Invalida: %s\n", j + 1, vars[j],
-                   is_invalid(vars[j]) ? "✅ Sì" : "❌ No");
+            int invalid = is_invalid(vars[j]);
+            printf("  ➤ Variabile %d: '%s' | %s\n", j + 1, vars[j],
+                   invalid ? "Invalida❌" : "Valida✅");
+            if (invalid)
+                invalid_vars++;
+            else
+                valid_vars++;
         }
         free_tokens(vars, count);
     }
+
+    printf("\n📊 Risultati finali:\n");
+    printf("  ➤ Righe ignorate: %d\n", ignored_lines);
+    printf("  ➤ Variabili valide trovate: %d\n", valid_vars);
+    printf("  ➤ Variabili invalide trovate: %d\n", invalid_vars);
 }
+
 // Test delle funzioni get_variabili e is_valid
 int main()
 {

@@ -50,8 +50,6 @@ float valori[3] = {1.0, 2.0, 3.0}, *punt;
 char nome[10] = "Mario";
 char lista[3][20] = {"A", "B", "C"};
 
-
-
 // Casi limite
 int *a[5], b[3], *c;
 int a[], b[], c;
