@@ -51,13 +51,20 @@ char *trim(const char *str)
 	while (isspace((unsigned char)*str) || *str == '*')
 		str++;
 
-	// Imposta end alla fine del token
-
+	// Imposta end alla posizione di = se presente altrimenti alla fine
+	const char *assign = strchr(str, '=');
 	const char *end;
+	if (assign != NULL)
+	{
+		end = assign;
+	}
+	else
+	{
+		end = str + strlen(str);
+	}
 
-	end = str + strlen(str);
+	// Imposta end al primo carattere diverso da spazio ; { }
 
-	// Imposta end al primo carattere diverso da spazio o ;
 	while (end > str && strchr(" ;", *(end - 1)))
 		end--;
 
@@ -98,14 +105,31 @@ char *trim(const char *str)
 	return result;
 }
 
-/*
-get_variabili:
-	Escludi i seguenti casi:
-		Non finisce per ;
-		Ci sono = ( ) { }
-		La prima parola è in {return, union, typedef, enum}
+// Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
+void replace(char *s, int start, int end)
+{
+	for (int i = start; i <= end; i++)
+		s[i] = ' ';
+}
 
-*/
+// Elimina gli array dalla stringa
+int discard_segment(char *s, char starter, char ending)
+{
+	char *start = strchr(s, starter);
+	if (start == NULL)
+		return 0;
+	char *end = strchr(start + 1, ending);
+	char *equals = strchr(s, '=');
+
+	if (equals != NULL && start != NULL && end != NULL && start < end)
+	{
+		int start_idx = start - s;
+		int end_idx = end - s;
+		replace(s, start_idx, end_idx);
+		return 1;
+	}
+	return 0;
+}
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(const char *riga, int *count)
@@ -125,43 +149,53 @@ char **get_variabili(const char *riga, int *count)
 		return NULL;
 	}
 
-	// Se la riga contiene '(' e ')' allora non è una riga di dichiarazione di variabili: ritorna NULL
+	// Elimina gli array dalla riga
+	while (discard_segment(str, '{', '}'))
+		;
+	while (discard_segment(str, '"', '"'))
+		;
+
 	char *open_parentesis = strchr(str, '(');
-	if (open_parentesis != NULL && strchr(open_parentesis + 1, ')') != NULL)
+	char *equals = strchr(str, '=');
+	/* Se la riga contiene parentesi aperte e chiuse
+	e non contiene un uguale oppure contiene un uguale
+	dopo la parentesi aperta non è una
+	riga di dichiarazione di variabile */
+	if (open_parentesis != NULL && strchr(str, ')') != NULL &&
+		(equals == NULL || open_parentesis < equals))
 	{
-		// printf("Not a definition line!");
+		// printf("Not a declaration! (1)\n");
 		free(str);
 		return NULL;
 	}
 
 	char *type = strtok(str, " ");
-	char *token = strtok(NULL, ",");
+	const char *delim = ",";
+	char *token = trim(strtok(NULL, delim));
 
 	/* Se la riga rientra nei seguenti casi non è una riga di dichiarazione di variabili, ritorna NULL:
 		- La riga non finisce con ";"
-		- La riga contiene "="
 		- La prima parola è "return", "enum", "union" o "typedef"
-		- La seconda parola è NULL
-
+		- La prima parola contiene "="
+		- La seconda parola è vuota (inizia con "=")
 	*/
 	if (
 		riga[strlen(riga) - 1] != ';' ||
-		strchr(riga, '=') != NULL ||
 		strcmp(type, "return") == 0 ||
 		strcmp(type, "enum") == 0 ||
 		strcmp(type, "union") == 0 ||
 		strcmp(type, "typedef") == 0 ||
-		token == NULL)
+		strchr(type, '=') != NULL ||
+		strcmp(token, "") == 0 ||
+		strcmp(trim(token), "") == 0)
 	{
-		// printf("Not a definition line!\n");
+		// printf("Not a declaration! (2)\n");
 		free(str);
 		return NULL;
 	}
 
-	// Isola il primo identificatore
-	token = trim(token);
 	char *end = token + strlen(token);
-	// Scarta eventuali keyword di tipo
+	// Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
 	while (end > token && *end != ' ')
 	{
 		end--;
@@ -185,7 +219,7 @@ char **get_variabili(const char *riga, int *count)
 			// Aggiungi il token all'array
 			variabili[size++] = trimmed;
 		// Passa al prossimo token
-		token = strtok(NULL, ",");
+		token = strtok(NULL, delim);
 	}
 
 	free(str);
