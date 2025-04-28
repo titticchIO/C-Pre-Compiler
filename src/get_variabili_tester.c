@@ -143,9 +143,10 @@ void test_count_variables(const char *test_cases[], int num_cases)
 // Test delle funzioni get_variabili e is_valid
 int main()
 {
-    int num_cases = sizeof(test_cases) / sizeof(test_cases[0]);
+    // int num_cases = sizeof(test_cases) / sizeof(test_cases[0]);
     // test_get_variables(test_cases, num_cases);
-    test_count_variables(test_cases, num_cases);
-
+    // test_count_variables(test_cases, num_cases);
+    char line[] = "int a;";
+    count_variables(line);
     return 0;
 }

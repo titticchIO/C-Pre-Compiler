@@ -41,7 +41,7 @@ int main()
         printf("%s", nuovo); */
     const char *include_riga;
     char *testo, *no_commenti;
-    include_riga = "main.c";
+    include_riga = "../test_cases/test1/test1.c";
     testo = read_file(include_riga);
     if (testo)
     {

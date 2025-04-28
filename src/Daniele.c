@@ -165,12 +165,15 @@ char **get_variabili(const char *riga, int *count)
 
 	char *type = strtok(str, " ");
 	const char *delim = ",";
-	char *token = trim(strtok(NULL, delim));
-
+	char *token = strtok(NULL, delim);
+	if (token != NULL)
+	{
+		token = trim(token);
+	}
 	/* Se la riga rientra nei seguenti casi non è una riga di dichiarazione di variabili, ritorna NULL:
 		- La prima parola è "return", "enum", "union" o "typedef"
 		- La prima parola contiene "="
-		- La seconda parola è vuota (inizia con "=")
+		- La seconda parola è NULL o vuota (inizia con "=")
 	*/
 	if (
 		strcmp(type, "return") == 0 ||
@@ -178,6 +181,7 @@ char **get_variabili(const char *riga, int *count)
 		strcmp(type, "union") == 0 ||
 		strcmp(type, "typedef") == 0 ||
 		strchr(type, '=') != NULL ||
+		token == NULL ||
 		strcmp(token, "") == 0)
 	{
 		// printf("Not a declaration! (2)\n");
@@ -192,7 +196,7 @@ char **get_variabili(const char *riga, int *count)
 		end--;
 	}
 	if (*end == ' ')
-		token = end;
+		token = end + 1;
 
 	while (token != NULL)
 	{
