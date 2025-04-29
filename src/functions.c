@@ -183,7 +183,11 @@ char *trim(const char *str)
 	const char *end;
 	if (assign != NULL)
 	{
-		end = assign;
+		// Se prima di = c'è +,*,/ o - end = assign-1
+		if (*(assign - 1) == '+' || *(assign - 1) == '-' || *(assign - 1) == '/' || *(assign - 1) == '*')
+			end = assign - 1;
+		else
+			end = assign;
 	}
 	else
 	{
