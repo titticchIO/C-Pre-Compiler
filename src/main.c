@@ -45,7 +45,7 @@ int main()
     testo = read_file(include_riga);
     if (testo)
     {
-        printf("Contenuto del file: %s\n", testo);
+        // printf("Contenuto del file: %s\n", testo);
     }
     else
         printf("Errore: impossibile leggere il file incluso.\n");
@@ -53,7 +53,7 @@ int main()
     no_commenti = manageComments(testo);
     if (no_commenti)
     {
-        printf("%s", no_commenti);
+        // printf("%s", no_commenti);
     }
     else
         printf("Errore: impossibile eliminare i commenti.\n");

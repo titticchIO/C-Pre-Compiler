@@ -231,6 +231,14 @@ void free_tokens(char **tokens, int count)
 
 void count_variables(char line[])
 {
+	// Remove whitespaces from the front and end of the line
+	while (isspace((unsigned char)*line))
+		line++;
+	char *end = line + strlen(line) - 1;
+	while (end > line && isspace((unsigned char)*end))
+		end--;
+	end[1] = '\0'; // Aggiungi il terminatore di stringa
+
 	if (line[strlen(line) - 1] != ';')
 	{
 		return;

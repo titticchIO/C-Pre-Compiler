@@ -146,7 +146,7 @@ int main()
     // int num_cases = sizeof(test_cases) / sizeof(test_cases[0]);
     // test_get_variables(test_cases, num_cases);
     // test_count_variables(test_cases, num_cases);
-    char line[] = "int a;";
+    char line[] = " 	return 0;";
     count_variables(line);
     return 0;
 }

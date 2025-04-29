@@ -358,6 +358,13 @@ void free_tokens(char **tokens, int count)
 
 void count_variables(char line[])
 {
+	// Remove whitespaces from the front and end of the line
+	while (isspace((unsigned char)*line))
+		line++;
+	char *end = line + strlen(line) - 1;
+	while (end > line && isspace((unsigned char)*end))
+		end--;
+	end[1] = '\0'; // Aggiungi il terminatore di stringa
 	if (line[strlen(line) - 1] != ';')
 	{
 		return;
@@ -388,6 +395,8 @@ void count_variables(char line[])
 		char **variables = get_variabili(partial, &count);
 		for (int i = 0; i < count; i++)
 		{
+			printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
+				   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			counters[0]++;
 			counters[1] += is_invalid(variables[i]);
 		}
@@ -423,7 +432,7 @@ void manage_variabili(char *text)
 		}
 		strncpy(line, start, line_length);
 		line[line_length] = '\0'; // Aggiungi il terminatore di stringa
-		printf("%s\n", line);
+		// printf("Riga: %s\n", line); // Stampa la riga corrente (per debug)
 		// Processa la riga corrente
 		count_variables(line);
 
