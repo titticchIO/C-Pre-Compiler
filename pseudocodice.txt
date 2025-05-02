@@ -5,7 +5,7 @@ COSE DA FARE:
   2. Gestione stringhe maledette: prima di processare una riga bisogna crearne una copia
       e cancellare eventuali stringhe, per evitare di eliminare stringhe o trovare include
       all'interno. Esempi: a = "stringa ciao ciao //commento fake "; || s = "#include "fake.c""
-  3. Eliminare la gestione degli include con <>, servono solo quelli con ""
+  3. Eliminare la gestione degli include con <>, servono solo quelli con "" - FATTO
   4. Stabilire una struttura/strategia per il verbose
   5. Spiegone della parte delle variabili
   6. Stampare verbose su standard output
