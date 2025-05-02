@@ -1,45 +1,36 @@
 Inserire qui eventuale pseudocodice:
-//ciaosiumprova
-ciao/*ciao*/sium/*fgiao*/
-Main:
 
-Functions:
+COSE DA FARE:
+  1. Funzione manage_args() (vedi pseudocodice sotto)
+  2. Gestione stringhe maledette: prima di processare una riga bisogna crearne una copia
+      e cancellare eventuali stringhe, per evitare di eliminare stringhe o trovare include
+      all'interno. Esempi: a = "stringa ciao ciao //commento fake "; || s = "#include "fake.c""
+  3. Eliminare la gestione degli include con <>, servono solo quelli con ""
+  4. Stabilire una struttura/strategia per il verbose
+  5. Spiegone della parte delle variabili
 
-Header:
-
-
+int manage_args(char* args, char* input_file, char* output_file):
+  Itera su args e ne valuta gli elementi:
+    1. Se trova -i input_file = stringa successiva
+      1.1 Se trova -in=stringa input_file=stringa (split su =)
+    2. Se trova -o output_file = stringa successiva
+      2.1 Se trova -out=stringa input_file=stringa (split su =)
+    3. Se trova -v o --verbose ritorna 1 (dopo aver scorso tutto l'array ovviamente)
+      3.1 Se alla fine non ha trovato -v o --verbose ritorna 0
+    4. Se trova un formato non valido ritorna -1
+      4.1 Esempi formato non valido: stesso argomento ripetuto più volte, argomento 
+          sbagliato (-z, -out=stringa, --out [un solo - o nessuna stringa specificata], --ciao)
 
 Domande:
-    gestione errori comando
-    se ci sono funzioni /*negli include
-    VALUTAZIONE
-    errori variabili non */dichiarate
-    errori variabili da aggiungere al conteggio totale?
+    
 
 Flavio:
 bool gestisci_commento(riga)
 
 Daniele:
-/* INFO UTILI PER IDENTIFICATORI
-- un identificatore non può essere una parola riservata (if,return,do,for,while,int,double...);
-  - il primo carattere di un identificatore deve essere una lettera o '_' e può essere seguito solo da qualsiasi lettera, numero o underscore;
-  - non devono iniziare con una cifra;
-  - attenzione al case-sensitive;
-  - virgole e spazi non sono consentiti all'interno di un identificatore;
-  - lunghezza massima di un identificatore è 31 caratteri;
-  - vengono inserite all'inizio del programma per i test;
-  - più variabili possono essere dichiarate sulla stessa riga;
-  - più variabili dichiarate su una stessa riga dello stesso tipo (int a,b,c;)*/
-char[] get_variabili(riga)
 
-bool check_variabile(variabile)
 
 Mattia:
 char[] gestisci_include(riga)
 
 int[righe, byte] dim_file(file)
-
-
-
-
-main()
