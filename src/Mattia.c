@@ -17,11 +17,6 @@ char *read_file(const char *to_read) // ritorna il contenuto del file da include
 		opening = '\"';
 		closure = '\"';
 	}
-	else if ((start = strchr(to_read, '<')) != NULL)
-	{
-		opening = '<';
-		closure = '>';
-	}
 	else
 	{
 		// riga di inclusione non individuata, leggo il file specificato
