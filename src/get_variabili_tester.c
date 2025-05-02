@@ -72,6 +72,8 @@ const char *test_cases[] = {
     // stringa letterale
     "char *s = \"a, bc\";",
 
+    "} a,b,c;",
+
     // Dichiarazione singola
     "int a;",
     // Dichiarazioni multiple
@@ -143,10 +145,11 @@ void test_count_variables(const char *test_cases[], int num_cases)
 // Test delle funzioni get_variabili e is_valid
 int main()
 {
-    // int num_cases = sizeof(test_cases) / sizeof(test_cases[0]);
-    // test_get_variables(test_cases, num_cases);
+    int num_cases = sizeof(test_cases) / sizeof(test_cases[0]);
+    test_get_variables(test_cases, num_cases);
     // test_count_variables(test_cases, num_cases);
-    char line[] = "int nptr2 -= 3;";
+    char line[] = "for (int i=0; i<10; i++){}";
     count_variables(line);
+
     return 0;
 }

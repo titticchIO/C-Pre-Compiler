@@ -286,6 +286,21 @@ void count_variables(char line[])
 	free(line_copy);
 }
 
+void process_file(char *filename)
+{
+	/*
+	char* file_text;
+	char* noComments;
+
+	char* file_text=read_file(filename)
+	if (!file_text){
+		printf("Errore nella lettura del file %s", filename);
+		exit(-1);
+	}
+	char *noComments=manageComments(testo, filename);
+	*/
+}
+
 int test()
 {
 	char riga[] = "if (a > b) return a;";
