@@ -7,7 +7,17 @@
 #include <stdlib.h>
 #include <ctype.h>
 
+struct Errore{
+    char *nomeFile;
+    int numeroRiga;
+    char *tipoVariabile;
+};
+
+struct Errore *lErrori;
+int nErrori;
+
 extern int counters[4]; // numero variabili controllate, variabili invalide, righe commento, file include
+
 
 // Mattia
 char *read_include_file(const char *include_row); // ritorna il contenuto del file da includere
@@ -20,6 +30,7 @@ char *trim(const char *str);                             // Isola l'identificato
 char **get_variabili(const char *riga, int *count);      // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 void free_tokens(char **tokens, int count);              // Libera la memoria occupata dall'array tokens
 void count_variables(char line[], int *nRigaOrig, char *nomeFile);                       // Conta le variabili e gli errori in una riga
+void addErrore(char *nomeFile, int nRigaOrig, char *variable);
 void replace(char *s, int start, int end);               // Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
 int discard_segment(char *s, char starter, char ending); // Elimina segmenti delimitati da starter e ending
 

@@ -394,18 +394,27 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 		char **variables = get_variabili(partial, &count);
 		for (int i = 0; i < count; i++)
 		{
-			printf("%s\n", nomeFile);
-			printf("%d\n", *nRigaOrig);
-			printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
-				   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
+			// printf("%s\n", nomeFile);
+			// printf("%d\n", *nRigaOrig);
+			// printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
+			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			counters[0]++;
 			counters[1] += is_invalid(variables[i]);
+			addErrore(nomeFile, *nRigaOrig, variables[i]);
 		}
 		free_tokens(variables, count);
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
 	// Libera la memoria allocata per la copia della linea
 	free(line_copy);
+}
+
+void addErrore(char *nomeFile, int nRigaOrig, char *variable){
+    lErrori = realloc(lErrori, (nErrori + 1) * sizeof(struct Errore));
+    lErrori[nErrori].nomeFile = strdup(nomeFile); // alloca e copia la stringa
+    lErrori[nErrori].numeroRiga = nRigaOrig;
+    lErrori[nErrori].tipoVariabile = strdup(variable); // alloca e copia la stringa
+    nErrori++;
 }
 
 // Flavio
@@ -530,7 +539,5 @@ char *manageComments(char *originale, char *nomeFile)
 	}
 
 	output[iOutput] = '\0';
-	// printf("%d", counters[2]); // TEST DEL COUNTER DA ELIMINARE
-	// printf("\n");			   // TEST DEL COUNTER DA ELIMINARE
 	return output;
 }
