@@ -39,7 +39,7 @@ int main()
     /* 	char* testo = leggi_file("/home/flavio/Documenti/Git/Homework1Repo/pseudocodice.txt");
         char* nuovo = manageComments(testo);
         printf("%s", nuovo); */
-    const char *include_riga;
+    char *include_riga;
     char *testo, *no_commenti;
     include_riga = "../test_cases/test2/test2.c";
     testo = read_file(include_riga);
@@ -50,21 +50,21 @@ int main()
     else
         printf("Errore: impossibile leggere il file incluso.\n");
 
-    no_commenti = manageComments(testo);
+    no_commenti = manageComments(testo, include_riga);
     if (no_commenti)
     {
-        // printf("%s", no_commenti);
+        printf("%s", no_commenti);
     }
     else
         printf("Errore: impossibile eliminare i commenti.\n");
 
-    if (no_commenti)
-    {
-        manage_variabili(no_commenti);
-    }
-    else
-    {
-        printf("Errore: il testo passato a manage_variabili è NULL.\n");
-    }
+    // if (no_commenti)
+    // {
+    //     manage_variabili(no_commenti);
+    // }
+    // else
+    // {
+    //     printf("Errore: il testo passato a manage_variabili è NULL.\n");
+    // }
     printf("%d %d", counters[0], counters[1]);
 }

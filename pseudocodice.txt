@@ -8,6 +8,7 @@ COSE DA FARE:
   3. Eliminare la gestione degli include con <>, servono solo quelli con ""
   4. Stabilire una struttura/strategia per il verbose
   5. Spiegone della parte delle variabili
+  6. Stampare verbose su standard output
 
 int manage_args(char* args, char* input_file, char* output_file):
   Itera su args e ne valuta gli elementi:

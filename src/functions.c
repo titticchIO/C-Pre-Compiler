@@ -360,7 +360,7 @@ void free_tokens(char **tokens, int count)
 	free(tokens);
 }
 
-void count_variables(char line[])
+void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 {
 	// Remove whitespaces from the front and end of the line
 	while (isspace((unsigned char)*line))
@@ -399,6 +399,8 @@ void count_variables(char line[])
 		char **variables = get_variabili(partial, &count);
 		for (int i = 0; i < count; i++)
 		{
+			printf("%s\n", nomeFile);
+			printf("%d\n", *nRigaOrig);
 			printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
 				   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			counters[0]++;
@@ -411,54 +413,6 @@ void count_variables(char line[])
 	free(line_copy);
 }
 
-void manage_variabili(char *text)
-{
-	if (!text)
-	{
-		printf("Errore: il testo passato a manage_variabili è NULL.\n");
-		return;
-	}
-
-	char *start = text; // Puntatore all'inizio della riga corrente
-	char *end = NULL;	// Puntatore alla fine della riga corrente
-
-	while ((end = strchr(start, '\n')) != NULL)
-	{
-		// Calcola la lunghezza della riga corrente
-		size_t line_length = end - start;
-
-		// Alloca memoria per la riga corrente e copia il contenuto
-		char *line = malloc(line_length + 1);
-		if (!line)
-		{
-			perror("Errore allocazione memoria");
-			return;
-		}
-		strncpy(line, start, line_length);
-		line[line_length] = '\0'; // Aggiungi il terminatore di stringa
-		// printf("Riga: %s\n", line); // Stampa la riga corrente (per debug)
-		// Processa la riga corrente
-		count_variables(line);
-
-		free(line);		 // Libera la memoria allocata per la riga
-		start = end + 1; // Passa alla riga successiva
-	}
-
-	// Gestione dell'ultima riga (se non termina con '\n')
-	if (*start != '\0')
-	{
-		char *line = strdup(start);
-		if (!line)
-		{
-			perror("Errore allocazione memoria");
-			return;
-		}
-
-		count_variables(line);
-
-		free(line);
-	}
-}
 // Flavio
 bool detCommentsAllLine(char *stringa)
 {
@@ -476,68 +430,83 @@ bool addCommentCounter()
 	return true;
 }
 
-bool commentsInLine(char *riga, bool inComment, const char *start, const char *p, int *iOutput, char *output)
+bool commentsInLine(char *riga, bool inComment, const char *start, const char *p, int *iOutput, char *output, int *nRigaOrig, char *nomeFile)
 {
-	bool alreadyAdded = false;
-	int lenr = p - start;
-	strncpy(riga, start, lenr);
-	riga[lenr] = '\0'; // aggiungi terminatore
+    bool alreadyAdded = false;
+    int lenr = p - start;
+    strncpy(riga, start, lenr);
+    riga[lenr] = '\0'; // aggiungi terminatore
 
-	if (detCommentsAllLine(riga))
-	{ // se è una riga interamente di commento, la skippa
-		alreadyAdded = addCommentCounter();
-		return inComment;
-	}
+    if (detCommentsAllLine(riga))
+    {
+        alreadyAdded = addCommentCounter();
+        return inComment;
+    }
 
-	int beforeOutput = *iOutput;
-	bool wroteSomething = false;
-	for (int i = 0; riga[i] != '\0'; i++)
-	{
-		if (riga[i] == '/')
-		{
-			if (riga[i + 1] == '/')
-			{
-				if (!alreadyAdded)
-					alreadyAdded = addCommentCounter();
-				break;
-			}
-			if (riga[i + 1] == '*')
-			{
-				if (!alreadyAdded)
-					alreadyAdded = addCommentCounter();
-				inComment = true;
-			}
-		}
+	char *line_copy = strdup(riga);
+    char rigaPulita[1024] = {0}; // buffer temporaneo per la riga senza commenti
+    int iPulita = 0;
+    bool wroteSomething = false;
+	while (discard_segment(line_copy, '"', '"'))
+		;
 
-		if (!inComment)
-		{
-			output[(*iOutput)++] = riga[i];
-			wroteSomething = true;
-		}
+    for (int i = 0; riga[i] != '\0'; i++)
+    {
+        if (line_copy[i] == '/')
+        {
+            if (line_copy[i + 1] == '/')
+            {
+                if (!alreadyAdded)
+                    alreadyAdded = addCommentCounter();
+                break;
+            }
+            if (line_copy[i + 1] == '*')
+            {
+                if (!alreadyAdded)
+                    alreadyAdded = addCommentCounter();
+                inComment = true;
+            }
+        }
 
-		if (riga[i] == '/' && i > 0 && riga[i - 1] == '*')
-		{
-			if (!alreadyAdded)
-				alreadyAdded = addCommentCounter();
-			inComment = false;
-		}
-	}
+        if (!inComment)
+        {
+            rigaPulita[iPulita++] = riga[i];
+            wroteSomething = true;
+        }
 
-	// Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
-	if (!inComment)
-	{
-		if (wroteSomething || strlen(riga) == 0) // se era riga vuota originaria
-			output[(*iOutput)++] = '\n';
-	}
-	else if (!alreadyAdded)
-	{
-		alreadyAdded = addCommentCounter();
-	}
+        if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*')
+        {
+            if (!alreadyAdded)
+                alreadyAdded = addCommentCounter();
+            inComment = false;
+        }
+    }
 
-	return inComment;
+    // Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
+    if (!inComment)
+    {
+        if (wroteSomething || strlen(riga) == 0)
+            rigaPulita[iPulita++] = '\n';
+    }
+    else if (!alreadyAdded)
+    {
+        alreadyAdded = addCommentCounter();
+    }
+
+    // Ora copia la riga pulita nell'output generale
+    memcpy(output + *iOutput, rigaPulita, iPulita);
+    *iOutput += iPulita;
+    rigaPulita[iPulita] = '\0';
+
+	while (discard_segment(rigaPulita, '"', '"'))
+		;
+    //if not null nel controllo degli include nella riga fai questo sotto
+    count_variables(rigaPulita, nRigaOrig, nomeFile);
+
+    return inComment;
 }
 
-char *manageComments(char *originale)
+char *manageComments(char *originale, char *nomeFile)
 {
 	size_t len = strlen(originale); // prendo la lunghezza della stringa originale
 	char *output = malloc(len + 1); // alloco al massimo spazio dell'originale + 1
@@ -548,22 +517,25 @@ char *manageComments(char *originale)
 
 	bool inComment = false; // indica se stiamo all'interno dei commenti
 	int iOutput = 0;		// indice dell'output
+	int nRigaOrig = 1;
 
 	while ((p = strchr(start, '\n')) != NULL)
 	{
-		inComment = commentsInLine(riga, inComment, start, p, &iOutput, output);
+		inComment = commentsInLine(riga, inComment, start, p, &iOutput, output, &nRigaOrig, nomeFile);
 		start = p + 1;
+		nRigaOrig += 1;
 	}
 
 	// Gestione dell'ultima riga (se non termina con '\n')
 	if (*start != '\0')
 	{
 		const char *pend = start + strlen(start);
-		inComment = commentsInLine(riga, inComment, start, pend, &iOutput, output);
+		inComment = commentsInLine(riga, inComment, start, pend, &iOutput, output, &nRigaOrig, nomeFile);
+		nRigaOrig += 1;
 	}
 
 	output[iOutput] = '\0';
-	printf("%d", counters[2]); // TEST DEL COUNTER DA ELIMINARE
-	printf("\n");			   // TEST DEL COUNTER DA ELIMINARE
+	// printf("%d", counters[2]); // TEST DEL COUNTER DA ELIMINARE
+	// printf("\n");			   // TEST DEL COUNTER DA ELIMINARE
 	return output;
 }
