@@ -2,43 +2,19 @@
 #include "functions.c"
 
 int counters[] = {0, 0, 0, 0};
+int nErrori = 0;
 
-/* char *leggi_file(const char *nome_file)
-{
-    FILE *file = fopen(nome_file, "r");
-    if (!file)
-    {
-        perror("Errore apertura file");
-        return NULL;
+void stampaErrori(struct Errore errori[], int dimensione) {
+    for (int i = 0; i < dimensione; i++) {
+        printf("Errore %d:\n", i + 1);
+        printf("  File: %s\n", errori[i].nomeFile);
+        printf("  Riga: %d\n", errori[i].numeroRiga);
+        printf("  Tipo Variabile: %s\n\n", errori[i].tipoVariabile);
     }
-
-    // Vai alla fine del file per determinarne la dimensione
-    fseek(file, 0, SEEK_END);
-    long lunghezza = ftell(file);
-    rewind(file); // Torna all'inizio
-
-    // Alloca memoria per la stringa (+1 per il terminatore)
-    char *contenuto = (char *)malloc((lunghezza + 1) * sizeof(char));
-    if (!contenuto)
-    {
-        perror("Errore allocazione memoria");
-        fclose(file);
-        return NULL;
-    }
-
-    // Legge tutto il contenuto
-    size_t letti = fread(contenuto, sizeof(char), lunghezza, file);
-    contenuto[letti] = '\0'; // Terminatore stringa
-
-    fclose(file);
-    return contenuto;
-} */
+}
 
 int main()
 {
-    /* 	char* testo = leggi_file("/home/flavio/Documenti/Git/Homework1Repo/pseudocodice.txt");
-        char* nuovo = manageComments(testo);
-        printf("%s", nuovo); */
     char *include_riga;
     char *testo, *no_commenti;
     include_riga = "../test_cases/test2/test2.c";
@@ -67,4 +43,8 @@ int main()
     //     printf("Errore: il testo passato a manage_variabili è NULL.\n");
     // }
     printf("%d %d", counters[0], counters[1]);
+    stampaErrori(lErrori, nErrori);
+
 }
+
+
