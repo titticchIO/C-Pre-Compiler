@@ -1,71 +1,78 @@
 #include "header.h"
 
 // Mattia
-char *read_file(const char *to_read) // ritorna il contenuto del file da includere, oppure del file specificato
+char *read_include_row(const char *to_read_row)
 {
-	char *start, *end, *content;
-	char opening, closure;
+	char buffer[512];
+	char *token, *start, *end;
 	char filename[256];
-	size_t length;
 	FILE *file;
 	long size;
+	char *content;
+	size_t length;
 
-	// determino i delimitatori di riga in base al tipo di inclusione: "file.h" o <file.h>
-	if ((start = strchr(to_read, '\"')) != NULL)
+	// Copia della riga perché strtok la modifica
+	strncpy(buffer, to_read_row, sizeof(buffer));
+	buffer[sizeof(buffer) - 1] = '\0';
+
+	// Verifica che la prima parola sia "#include"
+	token = strtok(buffer, " \t\n");
+	if (!token || strcmp(token, "#include") != 0)
 	{
-		opening = '\"';
-		closure = '\"';
-	}
-	else
-	{
-		// riga di inclusione non individuata, leggo il file specificato
-		file = fopen(to_read, "r");
-		if (!file)
-		{
-			printf("Impossibile aprire il file incluso.\n");
-			return NULL;
-		}
-
-		// calcolo dimensione del contenuto
-		fseek(file, 0, SEEK_END);
-		size = ftell(file);
-		rewind(file);
-
-		content = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
-		if (!content)
-		{
-			fclose(file);
-			return NULL;
-		}
-
-		// leggo tutto il contenuto del file
-		fread(content, 1, size, file);
-		content[size] = '\0';
-		fclose(file);
-		return content;
-	}
-
-	end = strchr(start + 1, closure); // ritorna il puntatore alla prima occorrenza di closure
-	if (!end)
-	{
-		printf("Errore: riga di inclusione non terminata.\n");
 		return NULL;
 	}
 
-	// calcolo la lunghezza del nome del file da includere
+	// Ottiene il secondo token: deve essere del tipo "file.h"
+	token = strtok(NULL, " \t\n");
+	if (!token || token[0] != '\"')
+	{
+		return NULL;
+	}
+
+	start = strchr(token, '\"');
+	end = strchr(start + 1, '\"');
+
+	// Estrae il nome del file e lo apre, leggendone il contenuto
 	length = end - start - 1;
 	strncpy(filename, start + 1, length);
 	filename[length] = '\0';
 
-	// apro file da includere e ne estraggo il contenuto
 	file = fopen(filename, "r");
 	if (!file)
 	{
-		printf("Impossibile aprire il file incluso.\n");
+		printf("Impossibile aprire il file incluso: %s\n", filename);
 		return NULL;
 	}
 
-	// calcolo dimensione del contenuto
+	fseek(file, 0, SEEK_END);
+	size = ftell(file);
+	rewind(file);
+	content = calloc(size + 1, 1);
+	if (!content)
+	{
+		fclose(file);
+		return NULL;
+	}
+	fread(content, 1, size, file);
+	content[size] = '\0';
+	fclose(file);
+
+	return content;
+}
+
+char *read_file(const char *to_read)
+{
+	char *content;
+	FILE *file;
+	long size;
+
+	file = fopen(to_read, "r");
+	if (!file)
+	{
+		printf("Impossibile aprire il file.\n");
+		return NULL;
+	}
+
 	fseek(file, 0, SEEK_END);
 	size = ftell(file);
 	rewind(file);
@@ -409,12 +416,13 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	free(line_copy);
 }
 
-void addErrore(char *nomeFile, int nRigaOrig, char *variable){
-    lErrori = realloc(lErrori, (nErrori + 1) * sizeof(struct Errore));
-    lErrori[nErrori].nomeFile = strdup(nomeFile); // alloca e copia la stringa
-    lErrori[nErrori].numeroRiga = nRigaOrig;
-    lErrori[nErrori].tipoVariabile = strdup(variable); // alloca e copia la stringa
-    nErrori++;
+void addErrore(char *nomeFile, int nRigaOrig, char *variable)
+{
+	lErrori = realloc(lErrori, (nErrori + 1) * sizeof(struct Errore));
+	lErrori[nErrori].nomeFile = strdup(nomeFile); // alloca e copia la stringa
+	lErrori[nErrori].numeroRiga = nRigaOrig;
+	lErrori[nErrori].tipoVariabile = strdup(variable); // alloca e copia la stringa
+	nErrori++;
 }
 
 // Flavio
@@ -436,78 +444,78 @@ bool addCommentCounter()
 
 bool commentsInLine(char *riga, bool inComment, const char *start, const char *p, int *iOutput, char *output, int *nRigaOrig, char *nomeFile)
 {
-    bool alreadyAdded = false;
-    int lenr = p - start;
-    strncpy(riga, start, lenr);
-    riga[lenr] = '\0'; // aggiungi terminatore
+	bool alreadyAdded = false;
+	int lenr = p - start;
+	strncpy(riga, start, lenr);
+	riga[lenr] = '\0'; // aggiungi terminatore
 
-    if (detCommentsAllLine(riga))
-    {
-        alreadyAdded = addCommentCounter();
-        return inComment;
-    }
+	if (detCommentsAllLine(riga))
+	{
+		alreadyAdded = addCommentCounter();
+		return inComment;
+	}
 
 	char *line_copy = strdup(riga);
-    char rigaPulita[1024] = {0}; // buffer temporaneo per la riga senza commenti
-    int iPulita = 0;
-    bool wroteSomething = false;
+	char rigaPulita[1024] = {0}; // buffer temporaneo per la riga senza commenti
+	int iPulita = 0;
+	bool wroteSomething = false;
 	while (discard_segment(line_copy, '"', '"'))
 		;
 
-    for (int i = 0; riga[i] != '\0'; i++)
-    {
-        if (line_copy[i] == '/')
-        {
-            if (line_copy[i + 1] == '/')
-            {
-                if (!alreadyAdded)
-                    alreadyAdded = addCommentCounter();
-                break;
-            }
-            if (line_copy[i + 1] == '*')
-            {
-                if (!alreadyAdded)
-                    alreadyAdded = addCommentCounter();
-                inComment = true;
-            }
-        }
+	for (int i = 0; riga[i] != '\0'; i++)
+	{
+		if (line_copy[i] == '/')
+		{
+			if (line_copy[i + 1] == '/')
+			{
+				if (!alreadyAdded)
+					alreadyAdded = addCommentCounter();
+				break;
+			}
+			if (line_copy[i + 1] == '*')
+			{
+				if (!alreadyAdded)
+					alreadyAdded = addCommentCounter();
+				inComment = true;
+			}
+		}
 
-        if (!inComment)
-        {
-            rigaPulita[iPulita++] = riga[i];
-            wroteSomething = true;
-        }
+		if (!inComment)
+		{
+			rigaPulita[iPulita++] = riga[i];
+			wroteSomething = true;
+		}
 
-        if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*')
-        {
-            if (!alreadyAdded)
-                alreadyAdded = addCommentCounter();
-            inComment = false;
-        }
-    }
+		if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*')
+		{
+			if (!alreadyAdded)
+				alreadyAdded = addCommentCounter();
+			inComment = false;
+		}
+	}
 
-    // Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
-    if (!inComment)
-    {
-        if (wroteSomething || strlen(riga) == 0)
-            rigaPulita[iPulita++] = '\n';
-    }
-    else if (!alreadyAdded)
-    {
-        alreadyAdded = addCommentCounter();
-    }
+	// Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
+	if (!inComment)
+	{
+		if (wroteSomething || strlen(riga) == 0)
+			rigaPulita[iPulita++] = '\n';
+	}
+	else if (!alreadyAdded)
+	{
+		alreadyAdded = addCommentCounter();
+	}
 
-    // Ora copia la riga pulita nell'output generale
-    memcpy(output + *iOutput, rigaPulita, iPulita);
-    *iOutput += iPulita;
-    rigaPulita[iPulita] = '\0';
+	// Ora copia la riga pulita nell'output generale
+	memcpy(output + *iOutput, rigaPulita, iPulita);
+	*iOutput += iPulita;
+	rigaPulita[iPulita] = '\0';
 
 	while (discard_segment(rigaPulita, '"', '"'))
 		;
-    //if not null nel controllo degli include nella riga fai questo sotto
-    count_variables(rigaPulita, nRigaOrig, nomeFile);
+	// if not null nel controllo degli include nella riga fai questo sotto
+	count_variables(rigaPulita, nRigaOrig, nomeFile);
 
-    return inComment;
+	return inComment;
 }
 
 char *manageComments(char *originale, char *nomeFile)
