@@ -1,0 +1,55 @@
+Numero di variabili controllate: n
+###############################################################
+Numero di variabili invalide: m
+###############################################################
+1. Identificatore non valido {name} alla riga x del file y
+2. Identificatore non valido {name} alla riga x del file y
+...
+...
+m-1. Identificatore non valido {name} alla riga x del file y
+m. Identificatore non valido {name} alla riga x del file y
+###############################################################
+Numero di righe di commento eliminate: x
+###############################################################
+Numero di file inclusi: h
+###############################################################
+Dimensioni file di input {nome}: x byte, y righe
+###############################################################
+1. Dimensioni file incluso {nome}: x byte, y righe
+2. Dimensioni file incluso {nome}: x byte, y righe
+...
+...
+h-1. Dimensioni file incluso {nome}: x byte, y righe
+h. Dimensioni file incluso {nome}: x byte, y righe
+###############################################################
+Dimensioni output: x byte, y righe
+
+###############################################################
+###############################################################
+###############################################################
+
+Numero di commenti eliminati: x
+###############################################################
+Numero di variabili controllate: n
+###############################################################
+Numero di variabili invalide: m
+###############################################################
+1. Identificatore non valido {name} alla riga x del file y
+2. Identificatore non valido {name} alla riga x del file y
+...
+...
+m-1. Identificatore non valido {name} alla riga x del file y
+m. Identificatore non valido {name} alla riga x del file y
+###############################################################
+Dimensioni file di input {nome}: x byte, y righe
+###############################################################
+Dimensioni output: x byte, y righe
+###############################################################
+Numero di file inclusi: h
+###############################################################
+1. Dimensioni file incluso {nome}: x byte, y righe
+2. Dimensioni file incluso {nome}: x byte, y righe
+...
+...
+h-1. Dimensioni file incluso {nome}: x byte, y righe
+h. Dimensioni file incluso {nome}: x byte, y righe
