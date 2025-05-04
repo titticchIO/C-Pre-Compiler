@@ -2,71 +2,82 @@
 #include <stdlib.h>
 #include <string.h>
 
-char *read_file(const char *to_read) // ritorna il contenuto del file da includere, oppure del file specificato
+// ASSICURARSI CHE LA RIGA INIZI CON #INCLUDE (strtok), E SEPARARE FUNZIONE LEGGI FILE DA LEGGI INCLUDE RIGA (ALTRA FUNZIONE)
+// se è una riga di include, allora ritornare il contenuto del file include, altrimenti NULL
+// fare funzione read_include_file(const char *to_read_row) e la funzione read_file(const char *to_read)
+
+char *read_include_row(const char *to_read_row)
 {
-	char *start, *end, *content;
-	char opening, closure;
+	char buffer[512];
+	char *token, *start, *end;
 	char filename[256];
-	size_t length;
 	FILE *file;
 	long size;
+	char *content;
+	size_t length;
 
-	// determino i delimitatori di riga in base al tipo di inclusione: "file.h" o <file.h>
-	if ((start = strchr(to_read, '\"')) != NULL)
+	// Copia della riga perché strtok la modifica
+	strncpy(buffer, to_read_row, sizeof(buffer));
+	buffer[sizeof(buffer) - 1] = '\0';
+
+	// Verifica che la prima parola sia "#include"
+	token = strtok(buffer, " \t\n");
+	if (!token || strcmp(token, "#include") != 0)
 	{
-		opening = '\"';
-		closure = '\"';
-	}
-	else
-	{
-		// riga di inclusione non individuata, leggo il file specificato
-		file = fopen(to_read, "r");
-		if (!file)
-		{
-			printf("Impossibile aprire il file incluso.\n");
-			return NULL;
-		}
-
-		// calcolo dimensione del contenuto
-		fseek(file, 0, SEEK_END);
-		size = ftell(file);
-		rewind(file);
-
-		content = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
-		if (!content)
-		{
-			fclose(file);
-			return NULL;
-		}
-
-		// leggo tutto il contenuto del file
-		fread(content, 1, size, file);
-		content[size] = '\0';
-		fclose(file);
-		return content;
-	}
-
-	end = strchr(start + 1, closure); // ritorna il puntatore alla prima occorrenza di closure
-	if (!end)
-	{
-		printf("Errore: riga di inclusione non terminata.\n");
 		return NULL;
 	}
 
-	// calcolo la lunghezza del nome del file da includere
+	// Ottiene il secondo token: deve essere del tipo "file.h"
+	token = strtok(NULL, " \t\n");
+	if (!token || token[0] != '\"')
+	{
+		return NULL;
+	}
+
+	start = strchr(token, '\"');
+	end = strchr(start + 1, '\"');
+
+	// Estrae il nome del file e lo apre, leggendone il contenuto
 	length = end - start - 1;
 	strncpy(filename, start + 1, length);
 	filename[length] = '\0';
 
-	// apro file da includere e ne estraggo il contenuto
 	file = fopen(filename, "r");
 	if (!file)
 	{
-		printf("Impossibile aprire il file incluso.\n");
+		printf("Impossibile aprire il file incluso: %s\n", filename);
 		return NULL;
 	}
 
-	// calcolo dimensione del contenuto
+	fseek(file, 0, SEEK_END);
+	size = ftell(file);
+	rewind(file);
+	content = calloc(size + 1, 1);
+	if (!content)
+	{
+		fclose(file);
+		return NULL;
+	}
+	fread(content, 1, size, file);
+	content[size] = '\0';
+	fclose(file);
+
+	return content;
+}
+
+char *read_file(const char *to_read)
+{
+	char *content;
+	FILE *file;
+	long size;
+
+	file = fopen(to_read, "r");
+	if (!file)
+	{
+		printf("Impossibile aprire il file.\n");
+		return NULL;
+	}
+
 	fseek(file, 0, SEEK_END);
 	size = ftell(file);
 	rewind(file);

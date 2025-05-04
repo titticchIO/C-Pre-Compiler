@@ -34,7 +34,8 @@ struct verbose
 extern int counters[4]; // numero variabili controllate, variabili invalide, righe commento, file include
 
 // Mattia
-char *read_include_file(const char *include_row); // ritorna il contenuto del file da includere
+char *read_include_file(const char *to_read_row); // ritorna il contenuto del file da includere
+char *read_file(const char *to_read);             // ritorna il contenuto del file specificato
 int *file_size(const char *filename);             // ritorna dimenensione = [numero di righe, dimensione in byte]
 
 // Daniele
