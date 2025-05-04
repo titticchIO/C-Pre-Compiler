@@ -41,14 +41,14 @@ int *file_size(const char *filename);             // ritorna dimenensione = [num
 bool is_keyword(char variabile[]);                                 // Ritorna true se l'identificatore è una keyword riservata
 int is_invalid(char variabile[]);                                  // Ritorna 1 se l'identificatore è invalido, 0 altrimenti
 char *trim(const char *str);                                       // Isola l'identificatore
+void replace(char *s, int start, int end);                         // Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
+int discard_segment(char *s, char starter, char ending);           // Elimina segmenti delimitati da starter e ending
 char **get_variabili(const char *riga, int *count);                // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 void free_tokens(char **tokens, int count);                        // Libera la memoria occupata dall'array tokens
 void count_variables(char line[], int *nRigaOrig, char *nomeFile); // Conta le variabili e gli errori in una riga
-void addErrore(char *nomeFile, int nRigaOrig, char *variable);
-void replace(char *s, int start, int end);               // Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
-int discard_segment(char *s, char starter, char ending); // Elimina segmenti delimitati da starter e ending
 
 // Flavio
+void addErrore(char *nomeFile, int nRigaOrig, char *variable);
 bool detCommentsAllLine(char *stringa);                                                                                                        // Determina se una riga è interamente un commento
 bool addCommentCounter();                                                                                                                      // Incrementa il contatore dei commenti
 bool commentsInLine(char *riga, bool inComment, const char *start, const char *p, int *iOutput, char *output, int *nRigaOrig, char *nomeFile); // Gestisce i commenti in una riga
