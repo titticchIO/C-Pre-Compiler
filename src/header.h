@@ -17,7 +17,7 @@ struct Errore
 struct Errore *lErrori;
 int nErrori;
 
-struct verbose
+struct Verbose
 {
     int comments_deleted;
     int variables_found;
@@ -30,7 +30,7 @@ struct verbose
     int files_included;
     // struct Includes *includes;
 };
-
+struct Verbose verbose;
 extern int counters[4]; // numero variabili controllate, variabili invalide, righe commento, file include
 
 // Mattia

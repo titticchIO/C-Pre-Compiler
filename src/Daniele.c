@@ -291,7 +291,9 @@ void process_file(char *filename)
 	/*
 	char* file_text;
 	char* noComments;
-
+	int *filesize=file_size(filename);
+	verbose.input_file_bytes=filesize[1];
+	verbose.input_file_lines=filesize[0];
 	char* file_text=read_file(filename)
 	if (!file_text){
 		printf("Errore nella lettura del file %s", filename);
