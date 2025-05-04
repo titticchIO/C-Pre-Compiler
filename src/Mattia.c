@@ -2,18 +2,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-// ASSICURARSI CHE LA RIGA INIZI CON #INCLUDE (strtok), E SEPARARE FUNZIONE LEGGI FILE DA LEGGI INCLUDE RIGA (ALTRA FUNZIONE)
-// se è una riga di include, allora ritornare il contenuto del file include, altrimenti NULL
-// fare funzione read_include_file(const char *to_read_row) e la funzione read_file(const char *to_read)
-
-char *read_include_row(const char *to_read_row)
+char *read_include_filename(const char *to_read_row)
 {
 	char buffer[512];
 	char *token, *start, *end;
-	char filename[256];
-	FILE *file;
-	long size;
-	char *content;
+	char *filename;
 	size_t length;
 
 	// Copia della riga perché strtok la modifica
@@ -37,32 +30,12 @@ char *read_include_row(const char *to_read_row)
 	start = strchr(token, '\"');
 	end = strchr(start + 1, '\"');
 
-	// Estrae il nome del file e lo apre, leggendone il contenuto
+	// Estrae il nome del file e lo ritorna
 	length = end - start - 1;
+	filename = malloc(length + 1);
 	strncpy(filename, start + 1, length);
 	filename[length] = '\0';
-
-	file = fopen(filename, "r");
-	if (!file)
-	{
-		printf("Impossibile aprire il file incluso: %s\n", filename);
-		return NULL;
-	}
-
-	fseek(file, 0, SEEK_END);
-	size = ftell(file);
-	rewind(file);
-	content = calloc(size + 1, 1);
-	if (!content)
-	{
-		fclose(file);
-		return NULL;
-	}
-	fread(content, 1, size, file);
-	content[size] = '\0';
-	fclose(file);
-
-	return content;
+	return filename;
 }
 
 char *read_file(const char *to_read)
