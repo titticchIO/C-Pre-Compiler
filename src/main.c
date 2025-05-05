@@ -26,7 +26,7 @@ int main()
     else
         printf("Errore: impossibile leggere il file incluso.\n");
 
-    no_commenti = manageComments(testo, include_riga);
+    no_commenti = manageFile(testo, include_riga);
     if (no_commenti)
     {
         printf("%s", no_commenti);

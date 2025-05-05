@@ -419,7 +419,7 @@ bool addCommentCounter()
 	return true;
 }
 
-bool commentsInLine(char *riga, bool inComment, const char *start, const char *p, int *iOutput, char *output, int *nRigaOrig, char *nomeFile)
+bool manageLine(char *riga, bool inComment, const char *start, const char *p, int *iOutput, char *output, int *nRigaOrig, char *nomeFile)
 {
 	bool alreadyAdded = false;
 	int lenr = p - start;
@@ -490,12 +490,14 @@ bool commentsInLine(char *riga, bool inComment, const char *start, const char *p
 	while (discard_segment(rigaPulita, '"', '"'))
 		;
 	// if not null nel controllo degli include nella riga fai questo sotto
-	count_variables(rigaPulita, nRigaOrig, nomeFile);
+	if (read_include_filename(riga) == NULL) count_variables(rigaPulita, nRigaOrig, nomeFile);
+	else {} //process_file di daniele
+	
 
 	return inComment;
 }
 
-char *manageComments(char *originale, char *nomeFile)
+char *manageFile(char *originale, char *nomeFile)
 {
 	size_t len = strlen(originale); // prendo la lunghezza della stringa originale
 	char *output = malloc(len + 1); // alloco al massimo spazio dell'originale + 1
@@ -510,7 +512,7 @@ char *manageComments(char *originale, char *nomeFile)
 
 	while ((p = strchr(start, '\n')) != NULL)
 	{
-		inComment = commentsInLine(riga, inComment, start, p, &iOutput, output, &nRigaOrig, nomeFile);
+		inComment = manageLine(riga, inComment, start, p, &iOutput, output, &nRigaOrig, nomeFile);
 		start = p + 1;
 		nRigaOrig += 1;
 	}
@@ -519,7 +521,7 @@ char *manageComments(char *originale, char *nomeFile)
 	if (*start != '\0')
 	{
 		const char *pend = start + strlen(start);
-		inComment = commentsInLine(riga, inComment, start, pend, &iOutput, output, &nRigaOrig, nomeFile);
+		inComment = manageLine(riga, inComment, start, pend, &iOutput, output, &nRigaOrig, nomeFile);
 		nRigaOrig += 1;
 	}
 
