@@ -382,8 +382,10 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 			// printf("%d\n", *nRigaOrig);
 			// printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
 			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
-			counters[0]++;
-			counters[1] += is_invalid(variables[i]);
+			verbose.variables_found++;
+			verbose.invalid_variables += is_invalid(variables[i]);
+			// counters[0]++;
+			// counters[1] += is_invalid(variables[i]);
 			addErrore(nomeFile, *nRigaOrig, variables[i]);
 		}
 		free_tokens(variables, count);
@@ -392,14 +394,30 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	// Libera la memoria allocata per la copia della linea
 	free(line_copy);
 }
+
+void process_file(char *filename)
+{
+	char* file_text;
+	char* noComments;
+	int *filesize=file_size(filename);
+	// verbose.input_file_bytes=filesize[1];
+	// verbose.input_file_lines=filesize[0];
+	file_text=read_file(filename);
+	if (!file_text){
+		printf("Errore nella lettura del file %s", filename);
+		exit(-1);
+	}
+	noComments=manageFile(file_text, filename);
+}
+
 // Flavio
 
 void addErrore(char *nomeFile, int nRigaOrig, char *variable)
 {
-	lErrori = realloc(lErrori, (nErrori + 1) * sizeof(struct Errore));
-	lErrori[nErrori].nomeFile = strdup(nomeFile); // alloca e copia la stringa
-	lErrori[nErrori].numeroRiga = nRigaOrig;
-	lErrori[nErrori].tipoVariabile = strdup(variable); // alloca e copia la stringa
+	verbose.errori = realloc(verbose.errori, (nErrori + 1) * sizeof(struct Errore));
+	verbose.errori[nErrori].nomeFile = strdup(nomeFile); // alloca e copia la stringa
+	verbose.errori[nErrori].numeroRiga = nRigaOrig;
+	verbose.errori[nErrori].identificatore = strdup(variable); // alloca e copia la stringa
 	nErrori++;
 }
 
@@ -414,8 +432,9 @@ bool detCommentsAllLine(char *stringa)
 }
 
 bool addCommentCounter()
-{
-	counters[2] += 1;
+{	
+	verbose.comments_deleted++;
+	//counters[2] += 1;
 	return true;
 }
 
@@ -490,8 +509,12 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 	while (discard_segment(rigaPulita, '"', '"'))
 		;
 	// if not null nel controllo degli include nella riga fai questo sotto
-	if (read_include_filename(riga) == NULL) count_variables(rigaPulita, nRigaOrig, nomeFile);
-	else {} //process_file di daniele
+	char *include = read_include_filename(riga);
+	if (include == NULL) count_variables(rigaPulita, nRigaOrig, nomeFile);
+	else {
+		verbose.files_included++;
+		process_file(include);
+	} //process_file di daniele
 	
 
 	return inComment;
@@ -514,7 +537,7 @@ char *manageFile(char *originale, char *nomeFile)
 	{
 		inComment = manageLine(riga, inComment, start, p, &iOutput, output, &nRigaOrig, nomeFile);
 		start = p + 1;
-		nRigaOrig += 1;
+		nRigaOrig++;
 	}
 
 	// Gestione dell'ultima riga (se non termina con '\n')
@@ -522,9 +545,10 @@ char *manageFile(char *originale, char *nomeFile)
 	{
 		const char *pend = start + strlen(start);
 		inComment = manageLine(riga, inComment, start, pend, &iOutput, output, &nRigaOrig, nomeFile);
-		nRigaOrig += 1;
+		nRigaOrig++;
 	}
 
 	output[iOutput] = '\0';
+	
 	return output;
 }

@@ -1,4 +1,4 @@
-#include <test2.h>
+#include "test2.h"
 // programma di esempio aritmetica dei puntatori
 int main() {
 

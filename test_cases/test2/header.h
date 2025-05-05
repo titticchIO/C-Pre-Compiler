@@ -11,7 +11,7 @@ struct Errore
 {
     char *nomeFile;
     int numeroRiga;
-    char *tipoVariabile;
+    char *identificatore;
 };
 
 struct Errore *lErrori;
@@ -19,16 +19,15 @@ int nErrori;
 
 struct Verbose
 {
-    int comments_deleted;
-    int variables_found;
-    int invalid_variables;
-    struct Errore *errori;
-    int input_file_bytes;
-    int input_file_lines;
-    int output_file_bytes;
+    int comments_deleted;   //fatto
+    int variables_found;    //fatto
+    int invalid_variables;   //fatto
+    struct Errore *errori;   //fatto
+    int input_file_bytes;   //fatto
+    int input_file_lines;   //fatto
+    int output_file_bytes;  
     int output_file_lines;
-    int files_included;
-    // struct Includes *includes;
+    int files_included;  //fatto
 };
 struct Verbose verbose;
 extern int counters[4]; // numero variabili controllate, variabili invalide, righe commento, file include
