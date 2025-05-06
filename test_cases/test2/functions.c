@@ -397,17 +397,18 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 
 void process_file(char *filename)
 {
-	char* file_text;
-	char* noComments;
-	int *filesize=file_size(filename);
+	char *file_text;
+	char *noComments;
+	int *filesize = file_size(filename);
 	// verbose.input_file_bytes=filesize[1];
 	// verbose.input_file_lines=filesize[0];
-	file_text=read_file(filename);
-	if (!file_text){
+	file_text = read_file(filename);
+	if (!file_text)
+	{
 		printf("Errore nella lettura del file %s", filename);
 		exit(-1);
 	}
-	noComments=manageFile(file_text, filename);
+	noComments = manageFile(file_text, filename);
 }
 
 // Flavio
@@ -432,9 +433,9 @@ bool detCommentsAllLine(char *stringa)
 }
 
 bool addCommentCounter()
-{	
+{
 	verbose.comments_deleted++;
-	//counters[2] += 1;
+	// counters[2] += 1;
 	return true;
 }
 
@@ -510,12 +511,13 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 		;
 	// if not null nel controllo degli include nella riga fai questo sotto
 	char *include = read_include_filename(riga);
-	if (include == NULL) count_variables(rigaPulita, nRigaOrig, nomeFile);
-	else {
+	if (include == NULL)
+		count_variables(rigaPulita, nRigaOrig, nomeFile);
+	else
+	{
 		verbose.files_included++;
 		process_file(include);
-	} //process_file di daniele
-	
+	}
 
 	return inComment;
 }
@@ -549,6 +551,6 @@ char *manageFile(char *originale, char *nomeFile)
 	}
 
 	output[iOutput] = '\0';
-	
+
 	return output;
 }
