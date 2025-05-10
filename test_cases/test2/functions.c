@@ -1,4 +1,9 @@
 #include "header.h"
+#include <malloc.h>
+
+char *output = NULL;
+int iOutput = 0;
+int lenOld = 0;
 
 // Mattia
 char *read_include_filename(const char *to_read_row)
@@ -341,14 +346,15 @@ void free_tokens(char **tokens, int count)
 
 void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 {
+	char *line_copy = strdup(line);
 	// Remove whitespaces from the front and end of the line
-	while (isspace((unsigned char)*line))
-		line++;
-	char *end = line + strlen(line) - 1;
-	while (end > line && isspace((unsigned char)*end))
+	while (isspace((unsigned char)*line_copy))
+		line_copy++;
+	char *end = line_copy + strlen(line) - 1;
+	while (end > line_copy && isspace((unsigned char)*end))
 		end--;
 	end[1] = '\0'; // Aggiungi il terminatore di stringa
-	if (line[strlen(line) - 1] != ';')
+	if (line_copy[strlen(line_copy) - 1] != ';')
 	{
 		return;
 	}
@@ -357,8 +363,7 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	char *partial;
 	char *saveptr; // Puntatore per strtok_r
 
-	// Crea una copia della linea per evitare di modificare l'originale
-	char *line_copy = strdup(line);
+	
 	if (!line_copy)
 	{
 		fprintf(stderr, "Errore di allocazione memoria\n");
@@ -395,7 +400,7 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	free(line_copy);
 }
 
-void process_file(char *filename)
+void process_file(char *filename, bool first)
 {
 	char *file_text;
 	char *noComments;
@@ -403,6 +408,7 @@ void process_file(char *filename)
 	// verbose.input_file_bytes=filesize[1];
 	// verbose.input_file_lines=filesize[0];
 	file_text = read_file(filename);
+	//if (first == true) output = malloc(strlen(file_text) + 1);
 	if (!file_text)
 	{
 		printf("Errore nella lettura del file %s", filename);
@@ -439,7 +445,7 @@ bool addCommentCounter()
 	return true;
 }
 
-bool manageLine(char *riga, bool inComment, const char *start, const char *p, int *iOutput, char *output, int *nRigaOrig, char *nomeFile)
+bool manageLine(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile)
 {
 	bool alreadyAdded = false;
 	int lenr = p - start;
@@ -502,42 +508,47 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 		alreadyAdded = addCommentCounter();
 	}
 
-	// Ora copia la riga pulita nell'output generale
-	memcpy(output + *iOutput, rigaPulita, iPulita);
-	*iOutput += iPulita;
-	rigaPulita[iPulita] = '\0';
-
-	while (discard_segment(rigaPulita, '"', '"'))
-		;
-	// if not null nel controllo degli include nella riga fai questo sotto
 	char *include = read_include_filename(riga);
-	if (include == NULL)
+	if (include == NULL){
 		count_variables(rigaPulita, nRigaOrig, nomeFile);
+		int lOutput = strlen(output);
+		strcat(output, rigaPulita); 
+		
+	}
 	else
 	{
 		verbose.files_included++;
-		process_file(include);
+		process_file(include, false);
 	}
-
 	return inComment;
 }
 
 char *manageFile(char *originale, char *nomeFile)
 {
-	size_t len = strlen(originale); // prendo la lunghezza della stringa originale
-	char *output = malloc(len + 1); // alloco al massimo spazio dell'originale + 1
+	size_t lennew = strlen(originale); // prendo la lunghezza della stringa originale
+	size_t size_needed_for_realloc = lenOld + lennew + 1;
+	if (output == NULL)
+	{
+		output = malloc(size_needed_for_realloc); // alloco spazio per la nuova stringa
+		output[0] = '\0'; // inizializzo la stringa a vuota
+	}
+	else
+	{
+		output = realloc(output, size_needed_for_realloc); // alloco al massimo spazio dell'originale + 1
+	}
+	printf("Allocated size: %zu\n", malloc_usable_size(output));
+	lenOld = size_needed_for_realloc;
 
 	const char *start = originale;
 	const char *p;
 	char riga[1024]; // buffer per contenere una riga
 
 	bool inComment = false; // indica se stiamo all'interno dei commenti
-	int iOutput = 0;		// indice dell'output
 	int nRigaOrig = 1;
 
 	while ((p = strchr(start, '\n')) != NULL)
 	{
-		inComment = manageLine(riga, inComment, start, p, &iOutput, output, &nRigaOrig, nomeFile);
+		inComment = manageLine(riga, inComment, start, p, &nRigaOrig, nomeFile);
 		start = p + 1;
 		nRigaOrig++;
 	}
@@ -546,11 +557,8 @@ char *manageFile(char *originale, char *nomeFile)
 	if (*start != '\0')
 	{
 		const char *pend = start + strlen(start);
-		inComment = manageLine(riga, inComment, start, pend, &iOutput, output, &nRigaOrig, nomeFile);
+		inComment = manageLine(riga, inComment, start, pend, &nRigaOrig, nomeFile);
 		nRigaOrig++;
 	}
-
-	output[iOutput] = '\0';
-
 	return output;
 }
