@@ -49,8 +49,9 @@ int main()
 
     // printf("%d %d", counters[0], counters[1]);
     // stampaErrori(verbose.errori, nErrori);
+    // filepath: /home/flavio/Documenti/Git/Homework1Repo/test_cases/test2/functions.c
 
-    process_file("test2.c");
+    process_file("test2.c", true);
 
     // Stampa tutti i campi della struct verbose
     printf("Verbose:\n");
@@ -68,7 +69,7 @@ int main()
         printf("  errori:\n");
         stampaErrori(verbose.errori, verbose.invalid_variables);
     }
-
+    printf("%s", output);
 }
 
 
