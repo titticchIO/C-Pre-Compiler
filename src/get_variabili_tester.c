@@ -11,6 +11,7 @@ void replace(char *s, int start, int end);
 char **get_variabili(const char *riga, int *count);
 void free_tokens(char **tokens, int count);
 void count_variables(char line[]);
+void test_single_line(const char *line);
 
 const char *test_cases[] = {
     // Variabili semplici
@@ -142,14 +143,50 @@ void test_count_variables(const char *test_cases[], int num_cases)
     }
 }
 
+void test_single_line(const char *line)
+{
+    printf("\n🧪 Test su singola riga:\n  Riga: \"%s\"\n", line);
+
+    // Test di count_variables
+    char *mutable_line = strdup(line);
+    if (!mutable_line)
+    {
+        fprintf(stderr, "Errore di allocazione memoria\n");
+        return;
+    }
+    printf("\n🔍 Risultato di count_variables:\n");
+    count_variables(mutable_line);
+    free(mutable_line);
+
+    // Test di get_variabili
+    int count = 0;
+    char **vars = get_variabili(line, &count);
+    if (!vars)
+    {
+        printf("\n⚠️ Nessuna variabile estratta (riga ignorata o non valida)\n");
+        return;
+    }
+
+    printf("\n🔍 Risultato di get_variabili:\n");
+    for (int i = 0; i < count; i++)
+    {
+        int invalid = is_invalid(vars[i]);
+        printf("  ➤ Variabile %d: '%s' | %s\n", i + 1, vars[i],
+               invalid ? "Invalida❌" : "Valida✅");
+    }
+    free_tokens(vars, count);
+}
+
 // Test delle funzioni get_variabili e is_valid
 int main()
 {
     int num_cases = sizeof(test_cases) / sizeof(test_cases[0]);
-    test_get_variables(test_cases, num_cases);
+    // test_get_variables(test_cases, num_cases);
     // test_count_variables(test_cases, num_cases);
-    char line[] = "for (int i=0; i<10; i++){}";
-    count_variables(line);
+
+    // Test su una singola riga
+    const char *single_line = "float global=0.0; ";
+    test_single_line(single_line);
 
     return 0;
 }
