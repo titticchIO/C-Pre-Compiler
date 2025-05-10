@@ -13,9 +13,9 @@ COSE DA FARE:
 int manage_args(char* args, char* input_file, char* output_file):
   Itera su args e ne valuta gli elementi:
     1. Se trova -i input_file = stringa successiva
-      1.1 Se trova -in=stringa input_file=stringa (split su =)
+      1.1 Se trova --in=stringa input_file=stringa (split su =)
     2. Se trova -o output_file = stringa successiva
-      2.1 Se trova -out=stringa input_file=stringa (split su =)
+      2.1 Se trova --out=stringa onput_file=stringa (split su =)
     3. Se trova -v o --verbose ritorna 1 (dopo aver scorso tutto l'array ovviamente)
       3.1 Se alla fine non ha trovato -v o --verbose ritorna 0
     4. Se trova un formato non valido ritorna -1
@@ -35,3 +35,16 @@ Mattia:
 char[] gestisci_include(riga)
 
 int[righe, byte] dim_file(file)
+
+
+main(){
+  string input,output
+  verbose=leggi_args(input, output_file): bool (verbose) //Todo
+  process_file()
+  if output_file==null:
+    printf(output)
+  else:
+    write(output_file, output)
+  if verbose:
+    stampa_verbose()
+}
