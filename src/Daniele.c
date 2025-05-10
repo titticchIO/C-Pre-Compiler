@@ -235,23 +235,6 @@ void free_tokens(char **tokens, int count)
 
 void count_variables(char line[])
 {
-	// Remove whitespaces from the front and end of the line
-	while (isspace((unsigned char)*line))
-		line++;
-	char *end = line + strlen(line) - 1;
-	while (end > line && isspace((unsigned char)*end))
-		end--;
-	end[1] = '\0'; // Aggiungi il terminatore di stringa
-
-	if (line[strlen(line) - 1] != ';')
-	{
-		return;
-	}
-	int vars = 0, errs = 0;
-	int count = 0;
-	char *partial;
-	char *saveptr; // Puntatore per strtok_r
-
 	// Crea una copia della linea per evitare di modificare l'originale
 	char *line_copy = strdup(line);
 	if (!line_copy)
@@ -259,6 +242,22 @@ void count_variables(char line[])
 		fprintf(stderr, "Errore di allocazione memoria\n");
 		return;
 	}
+	// Remove whitespaces from the front and end of the line
+	while (isspace((unsigned char)*line_copy))
+		line_copy++;
+	char *end = line_copy + strlen(line_copy) - 1;
+	while (end > line_copy && isspace((unsigned char)*end) != 0)
+		end--;
+	end[1] = '\0'; // Aggiungi il terminatore di stringa
+
+	if (line_copy[strlen(line_copy) - 1] != ';')
+	{
+		return;
+	}
+	int vars = 0, errs = 0;
+	int count = 0;
+	char *partial;
+	char *saveptr; // Puntatore per strtok_r
 
 	// Discard arrays and strings from the line
 	while (discard_segment(line_copy, '{', '}'))
@@ -281,9 +280,6 @@ void count_variables(char line[])
 	}
 
 	printf("Vars: %d\nErrs: %d\n", vars, errs);
-
-	// Libera la memoria allocata per la copia della linea
-	free(line_copy);
 }
 
 void process_file(char *filename)

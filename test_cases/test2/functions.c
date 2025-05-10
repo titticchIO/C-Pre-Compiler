@@ -347,11 +347,16 @@ void free_tokens(char **tokens, int count)
 void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 {
 	char *line_copy = strdup(line);
+	if (!line_copy)
+	{
+		fprintf(stderr, "Errore di allocazione memoria\n");
+		return;
+	}
 	// Remove whitespaces from the front and end of the line
 	while (isspace((unsigned char)*line_copy))
 		line_copy++;
-	char *end = line_copy + strlen(line) - 1;
-	while (end > line_copy && isspace((unsigned char)*end))
+	char *end = line_copy + strlen(line_copy) - 1;
+	while (end > line_copy && isspace((unsigned char)*end) != 0)
 		end--;
 	end[1] = '\0'; // Aggiungi il terminatore di stringa
 	if (line_copy[strlen(line_copy) - 1] != ';')
@@ -362,13 +367,6 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	int count = 0;
 	char *partial;
 	char *saveptr; // Puntatore per strtok_r
-
-	
-	if (!line_copy)
-	{
-		fprintf(stderr, "Errore di allocazione memoria\n");
-		return;
-	}
 
 	// Discard arrays and strings from the line
 	while (discard_segment(line_copy, '{', '}'))
@@ -388,16 +386,15 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 			// printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
 			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			verbose.variables_found++;
-			verbose.invalid_variables += is_invalid(variables[i]);
-			// counters[0]++;
-			// counters[1] += is_invalid(variables[i]);
-			addErrore(nomeFile, *nRigaOrig, variables[i]);
+			if (is_invalid(variables[i]))
+			{
+				verbose.invalid_variables++;
+				addErrore(nomeFile, *nRigaOrig, variables[i]);
+			}
 		}
 		free_tokens(variables, count);
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
-	// Libera la memoria allocata per la copia della linea
-	free(line_copy);
 }
 
 void process_file(char *filename, bool first)
@@ -408,7 +405,7 @@ void process_file(char *filename, bool first)
 	// verbose.input_file_bytes=filesize[1];
 	// verbose.input_file_lines=filesize[0];
 	file_text = read_file(filename);
-	//if (first == true) output = malloc(strlen(file_text) + 1);
+	// if (first == true) output = malloc(strlen(file_text) + 1);
 	if (!file_text)
 	{
 		printf("Errore nella lettura del file %s", filename);
@@ -509,11 +506,11 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 	}
 
 	char *include = read_include_filename(riga);
-	if (include == NULL){
+	if (include == NULL)
+	{
 		count_variables(rigaPulita, nRigaOrig, nomeFile);
 		int lOutput = strlen(output);
-		strcat(output, rigaPulita); 
-		
+		strcat(output, rigaPulita);
 	}
 	else
 	{
@@ -530,7 +527,7 @@ char *manageFile(char *originale, char *nomeFile)
 	if (output == NULL)
 	{
 		output = malloc(size_needed_for_realloc); // alloco spazio per la nuova stringa
-		output[0] = '\0'; // inizializzo la stringa a vuota
+		output[0] = '\0';						  // inizializzo la stringa a vuota
 	}
 	else
 	{
