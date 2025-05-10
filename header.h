@@ -11,6 +11,9 @@ extern char *output;
 extern int iOutput;
 extern int lOld;
 
+extern char *fInput;
+extern char *fOutput;
+
 struct Errore
 {
     char *nomeFile;
@@ -57,5 +60,7 @@ bool detCommentsAllLine(char *stringa);                                         
 bool addCommentCounter();                                                                                                                      // Incrementa il contatore dei commenti
 bool manageLine(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Gestisce i commenti in una riga
 char *manageFile(char *originale, char *nomeFile);                                                                                         // Rimuove i commenti da una stringa
+
+void stampaErrori(struct Errore errori[], int dimensione);
 
 #endif
