@@ -26,18 +26,17 @@ int nErrori;
 
 struct Verbose
 {
-    int comments_deleted;   //fatto
-    int variables_found;    //fatto
-    int invalid_variables;   //fatto
-    struct Errore *errori;   //fatto
-    int input_file_bytes;   //fatto
-    int input_file_lines;   //fatto
-    int output_file_bytes;  
+    int comments_deleted;  // fatto
+    int variables_found;   // fatto
+    int invalid_variables; // fatto
+    struct Errore *errori; // fatto
+    int input_file_bytes;  // fatto
+    int input_file_lines;  // fatto
+    int output_file_bytes;
     int output_file_lines;
-    int files_included;  //fatto
+    int files_included; // fatto
 };
 struct Verbose verbose;
-extern int counters[4]; // numero variabili controllate, variabili invalide, righe commento, file include
 
 // Mattia
 char *read_include_filename(const char *to_read_row); // ritorna il nome del file da includere
@@ -56,10 +55,10 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile); // Conta le v
 
 // Flavio
 void addErrore(char *nomeFile, int nRigaOrig, char *variable);
-bool detCommentsAllLine(char *stringa);                                                                                                        // Determina se una riga è interamente un commento
-bool addCommentCounter();                                                                                                                      // Incrementa il contatore dei commenti
+bool detCommentsAllLine(char *stringa);                                                                        // Determina se una riga è interamente un commento
+bool addCommentCounter();                                                                                      // Incrementa il contatore dei commenti
 bool manageLine(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Gestisce i commenti in una riga
-char *manageFile(char *originale, char *nomeFile);                                                                                         // Rimuove i commenti da una stringa
+char *manageFile(char *originale, char *nomeFile);                                                             // Rimuove i commenti da una stringa
 
 void stampaErrori(struct Errore errori[], int dimensione);
 
