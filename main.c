@@ -16,5 +16,5 @@ int main(int argv, char *args[])
     if (fOutput == NULL)
         printf("%s", output);
     else
-        write(); // DA FAREEEE PER MATTIA
+        write_in_output_file(); // DA FAREEEE PER MATTIA
 }

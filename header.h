@@ -47,6 +47,7 @@ struct Verbose verbose;
 char *read_include_filename(const char *to_read_row); // ritorna il nome del file da includere
 char *read_file(const char *to_read);                 // ritorna il contenuto del file specificato
 int *file_size(const char *filename);                 // ritorna dimenensione = [numero di righe, dimensione in byte]
+void write_in_output_file();                          // scrive nel file di output il codice processato
 
 // Daniele
 bool is_keyword(char variabile[]);                                 // Ritorna true se l'identificatore è una keyword riservata

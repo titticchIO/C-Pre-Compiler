@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "header.h"
 
 char *read_include_filename(const char *to_read_row)
 {
@@ -109,4 +110,17 @@ int *file_size(const char *filename) // ritorna dimenensione = [numero di righe,
 	fclose(file);
 	return rows_size;
 	return 0;
+}
+
+void write_in_output_file()
+{
+	FILE *file;
+	file = fopen(fOutput, "w");
+	if (file == NULL)
+	{
+		perror("Errore nell'apertura del file");
+		return;
+	}
+	fprintf(file, "%s", output);
+	fclose(file);
 }

@@ -514,7 +514,7 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 	}
 	else
 	{
-		verbose.files_included++;
+		// verbose.files_included++;
 		process_file(include, false);
 	}
 	return inComment;
@@ -559,67 +559,92 @@ char *manageFile(char *originale, char *nomeFile)
 	return output;
 }
 
-void printVerbose(){
+void printVerbose()
+{
 	printf("Verbose:\n");
-    printf("  comments_deleted: %d\n", verbose.comments_deleted);
-    printf("  variables_found: %d\n", verbose.variables_found);
-    printf("  invalid_variables: %d\n", verbose.invalid_variables);
-    printf("  input_file_bytes: %d\n", verbose.input_file_bytes);
-    printf("  input_file_lines: %d\n", verbose.input_file_lines);
-    printf("  output_file_bytes: %d\n", verbose.output_file_bytes);
-    printf("  output_file_lines: %d\n", verbose.output_file_lines);
-    printf("  files_included: %d\n", verbose.files_included);
-	if (verbose.errori && verbose.invalid_variables > 0) {
-        printf("  errori:\n");
-        stampaErrori(verbose.errori, verbose.invalid_variables);
-    }
+	printf("  comments_deleted: %d\n", verbose.comments_deleted);
+	printf("  variables_found: %d\n", verbose.variables_found);
+	printf("  invalid_variables: %d\n", verbose.invalid_variables);
+	printf("  input_file_bytes: %d\n", verbose.input_file_bytes);
+	printf("  input_file_lines: %d\n", verbose.input_file_lines);
+	printf("  output_file_bytes: %d\n", verbose.output_file_bytes);
+	printf("  output_file_lines: %d\n", verbose.output_file_lines);
+	// printf("  files_included: %d\n", verbose.files_included);
+	if (verbose.errori && verbose.invalid_variables > 0)
+	{
+		printf("  errori:\n");
+		stampaErrori(verbose.errori, verbose.invalid_variables);
+	}
 }
 
-void stampaErrori(struct Errore errori[], int dimensione) {
-    for (int i = 0; i < dimensione; i++) {
-        printf("Errore %d:\n", i + 1);
-        printf("  File: %s\n", errori[i].nomeFile);
-        printf("  Riga: %d\n", errori[i].numeroRiga);
-        printf("  Tipo Variabile: %s\n\n", errori[i].identificatore);
-    }
+void stampaErrori(struct Errore errori[], int dimensione)
+{
+	for (int i = 0; i < dimensione; i++)
+	{
+		printf("Errore %d:\n", i + 1);
+		printf("  File: %s\n", errori[i].nomeFile);
+		printf("  Riga: %d\n", errori[i].numeroRiga);
+		printf("  Tipo Variabile: %s\n\n", errori[i].identificatore);
+	}
 }
 
-void init_verbose() {
-    verbose.comments_deleted = 0;
-    verbose.variables_found = 0;
-    verbose.invalid_variables = 0;
-    verbose.errori = NULL;
-    verbose.input_file_bytes = 0;
-    verbose.input_file_lines = 0;
-    verbose.output_file_bytes = 0;
-    verbose.output_file_lines = 0;
-    verbose.files_included = 0;
+void init_verbose()
+{
+	verbose.comments_deleted = 0;
+	verbose.variables_found = 0;
+	verbose.invalid_variables = 0;
+	verbose.errori = NULL;
+	verbose.input_file_bytes = 0;
+	verbose.input_file_lines = 0;
+	verbose.output_file_bytes = 0;
+	verbose.output_file_lines = 0;
+	// verbose.files_included = 0;
 }
 
-bool leggi_args(int argv, char *args[]){
+bool leggi_args(int argv, char *args[])
+{
 	bool verb = false;
-	for (int i = 0; i < argv; i++){
+	for (int i = 0; i < argv; i++)
+	{
 		char *attuale = args[i];
 		// printf("%s\n", attuale);
-		if (strcmp(attuale, "-i") == 0) fInput = args[i+1];  //-i
-		else if (strstr(attuale, "--in") != NULL) {  //--in
+		if (strcmp(attuale, "-i") == 0)
+			fInput = args[i + 1]; //-i
+		else if (strstr(attuale, "--in") != NULL)
+		{ //--in
 			char *valore = strchr(attuale, '=');
-            if (valore && *(valore + 1) != '\0') {
-                fInput = valore + 1;
-            }
-		}     
-		else if (strcmp(attuale, "-o") == 0) fOutput = args[i+1];
+			if (valore && *(valore + 1) != '\0')
+			{
+				fInput = valore + 1;
+			}
+		}
+		else if (strcmp(attuale, "-o") == 0)
+			fOutput = args[i + 1];
 
-		else if (strstr(attuale, "--in") != NULL) {  //--out
+		else if (strstr(attuale, "--in") != NULL)
+		{ //--out
 			char *valore = strchr(attuale, '=');
-            if (valore && *(valore + 1) != '\0') {
-                fOutput = valore + 1;
-            }
-		}     
+			if (valore && *(valore + 1) != '\0')
+			{
+				fOutput = valore + 1;
+			}
+		}
 
-		else if (strcmp(attuale, "-v") == 0 || strcmp(attuale, "--verbose") == 0) verb = true;
-	}	
-    return verb;
+		else if (strcmp(attuale, "-v") == 0 || strcmp(attuale, "--verbose") == 0)
+			verb = true;
+	}
+	return verb;
 }
 
-void write(){}
+void write_in_output_file()
+{
+	FILE *file;
+	file = fopen(fOutput, "w");
+	if (file == NULL)
+	{
+		perror("Errore nell'apertura del file");
+		return;
+	}
+	fprintf(file, "%s", output);
+	fclose(file);
+}
