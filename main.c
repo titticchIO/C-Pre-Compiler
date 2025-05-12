@@ -9,6 +9,9 @@ int main(int argv, char *args[])
 {
     init_verbose();
     bool verb = leggi_args(argv, args); // DA SISTEMARE PER MATTIA
+    // Imposta verbose.file_sizes[0] con le dimensioni del file di input
+    int *finput_sizes = file_size(fInput);
+    addFile(fInput, finput_sizes[1], finput_sizes[0]);
     process_file(fInput, true);
     // Stampa tutti i campi della struct verbose
     if (verb)

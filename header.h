@@ -39,6 +39,7 @@ struct Verbose
     int input_file_lines;  // fatto
     int output_file_bytes;
     int output_file_lines;
+    int files_included;
     struct File_sizes *file_sizes;
 };
 struct Verbose verbose;
