@@ -114,6 +114,19 @@ int *file_size(const char *filename) // ritorna dimenensione = [numero di righe,
 	return rows_size;
 }
 
+void write_in_output_file()
+{
+	FILE *file;
+	file = fopen(fOutput, "w");
+	if (file == NULL)
+	{
+		perror("Errore nell'apertura del file");
+		return;
+	}
+	fprintf(file, "%s", output);
+	fclose(file);
+}
+
 // Daniele
 /*
 1. Il primo carattere in un identificatore deve essere una lettera o
@@ -617,6 +630,7 @@ void init_verbose()
 	verbose.input_file_lines = 0;
 	verbose.output_file_bytes = 0;
 	verbose.output_file_lines = 0;
+	verbose.files_included = 0;
 	verbose.file_sizes = NULL;
 }
 
