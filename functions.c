@@ -585,38 +585,33 @@ char *manageFile(char *originale, char *nomeFile)
 
 void printVerbose()
 {
-	printf("Verbose:\n");
-	printf("\tcomments_deleted: %d\n", verbose.comments_deleted);
-	printf("\tvariables_found: %d\n", verbose.variables_found);
-	printf("\tinvalid_variables: %d\n", verbose.invalid_variables);
-	printf("\tinput_file_bytes: %d\n", verbose.file_sizes[0].bytes);
-	printf("\tinput_file_lines: %d\n", verbose.file_sizes[0].lines);
-	printf("\toutput_file_bytes: %d\n", verbose.output_file_bytes);
-	printf("\toutput_file_lines: %d\n", verbose.output_file_lines);
-	printf("\tfiles_included: %d\n", verbose.files_included);
+	fprintf(stderr, "Verbose:\n");
+	fprintf(stderr, "\tcomments_deleted: %d\n", verbose.comments_deleted);
+	fprintf(stderr, "\tvariables_found: %d\n", verbose.variables_found);
+	fprintf(stderr, "\tinvalid_variables: %d\n", verbose.invalid_variables);
+	fprintf(stderr, "\tinput_file_bytes: %d\n", verbose.file_sizes[0].bytes);
+	fprintf(stderr, "\tinput_file_lines: %d\n", verbose.file_sizes[0].lines);
+	fprintf(stderr, "\toutput_file_bytes: %d\n", verbose.output_file_bytes);
+	fprintf(stderr, "\toutput_file_lines: %d\n", verbose.output_file_lines);
+	fprintf(stderr, "\tfiles_included: %d\n", verbose.files_included);
 	if (verbose.files_included > 0)
 	{
 
 		for (int i = 1; i < verbose.files_included; i++)
 		{
-			printf("\t\t%s: %d bytes, %d lines\n", verbose.file_sizes[i].name, verbose.file_sizes[i].bytes, verbose.file_sizes[i].lines);
+			fprintf(stderr, "\t\t%s: %d bytes, %d lines\n", verbose.file_sizes[i].name, verbose.file_sizes[i].bytes, verbose.file_sizes[i].lines);
 		}
 	}
 	if (verbose.errori && verbose.invalid_variables > 0)
 	{
-		printf("\tInvalid Variables:\n");
-		stampaErrori(verbose.errori, verbose.invalid_variables);
-	}
-}
-
-void stampaErrori(struct Errore errori[], int dimensione)
-{
-	for (int i = 0; i < dimensione; i++)
-	{
-		printf("\tError %d:\n", i + 1);
-		printf("\t\tIdentifier: %s\n", errori[i].identificatore);
-		printf("\t\tFile: %s\n", errori[i].nomeFile);
-		printf("\t\tLine: %d\n", errori[i].numeroRiga);
+		fprintf(stderr, "\tInvalid Variables:\n");
+		for (int i = 0; i < verbose.invalid_variables; i++)
+		{
+			fprintf(stderr, "\tError %d:\n", i + 1);
+			fprintf(stderr, "\t\tIdentifier: %s\n", verbose.errori[i].identificatore);
+			fprintf(stderr, "\t\tFile: %s\n", verbose.errori[i].nomeFile);
+			fprintf(stderr, "\t\tLine: %d\n", verbose.errori[i].numeroRiga);
+		}
 	}
 }
 
@@ -668,5 +663,3 @@ bool leggi_args(int argv, char *args[])
 	}
 	return verb;
 }
-
-void write() {}
