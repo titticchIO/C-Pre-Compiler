@@ -13,6 +13,7 @@ int main(int argv, char *args[])
     int *finput_sizes = file_size(fInput);
     addFile(fInput, finput_sizes[1], finput_sizes[0]);
     process_file(fInput, true);
+    addDimOutput();
     // Stampa tutti i campi della struct verbose
     if (verb)
         printVerbose();

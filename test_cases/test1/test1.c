@@ -50,6 +50,6 @@ int main(int argc, char *args[])
 		global_counter++;
 	}
 	average = average / (float)global_counter;
-	square_error = sqrt(average);
+	square error = sqrt(average);
 	return 0;
 }
