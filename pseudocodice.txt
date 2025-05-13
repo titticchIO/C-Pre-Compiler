@@ -2,13 +2,10 @@ Inserire qui eventuale pseudocodice:
 
 COSE DA FARE:
   1. Funzione manage_args() (vedi pseudocodice sotto)
-  2. Gestione stringhe maledette: prima di processare una riga bisogna crearne una copia
-      e cancellare eventuali stringhe, per evitare di eliminare stringhe o trovare include
-      all'interno. Esempi: a = "stringa ciao ciao //commento fake "; || s = "#include "fake.c""
-  3. Eliminare la gestione degli include con <>, servono solo quelli con "" - FATTO
-  4. Stabilire una struttura/strategia per il verbose
-  5. Spiegone della parte delle variabili
-  6. Stampare verbose su standard output
+  2. Stampare verbose su standard error
+  3. Aggiungere le dimensioni dell'output al verbose
+  4. Funzione discard_types (vedi sotto)
+  5. Aggiungere un array di variabili valide
 
 int manage_args(char* args, char* input_file, char* output_file):
   Itera su args e ne valuta gli elementi:
@@ -48,3 +45,13 @@ main(){
   if verbose:
     stampa_verbose()
 }
+
+
+
+Funzioni da fare:
+  discard_types(token: string): tipi eliminati: int{
+    //elimina i tipi base e i modificatori dall'inizio della stringa
+    //Restituisce il numero di tipi/modificatori eliminati
+
+    Esempio: discard_types("unsigned long int nome variabile=5;") ritorna 3 e modifica in "nome variabile=5;"
+  }

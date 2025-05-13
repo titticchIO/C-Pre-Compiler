@@ -51,7 +51,7 @@ char *read_file(const char *to_read)
 	file = fopen(to_read, "r");
 	if (!file)
 	{
-		printf("Impossibile aprire il file.\n");
+		printf("Impossibile aprire il file %s.\n", to_read);
 		return NULL;
 	}
 
@@ -84,7 +84,7 @@ int *file_size(const char *filename) // ritorna dimenensione = [numero di righe,
 	file = fopen(filename, "r");
 	if (!file)
 	{
-		printf("Impossibile aprire il file.\n");
+		printf("Impossibile aprire il file %s.\n", file);
 		return NULL;
 	}
 
@@ -530,9 +530,13 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 	char *include = read_include_filename(riga);
 	if (include == NULL)
 	{
-		count_variables(rigaPulita, nRigaOrig, nomeFile);
-		int lOutput = strlen(output);
-		strcat(output, rigaPulita);
+		if (strlen(rigaPulita) != 0)
+		{
+			count_variables(rigaPulita, nRigaOrig, nomeFile);
+			int lOutput = strlen(output);
+			strcat(output, rigaPulita);
+			verbose.output_file_lines += 1;
+		}
 	}
 	else
 	{
@@ -662,4 +666,9 @@ bool leggi_args(int argv, char *args[])
 			verb = true;
 	}
 	return verb;
+}
+
+void addDimOutput()
+{
+	verbose.output_file_bytes = strlen(output);
 }
