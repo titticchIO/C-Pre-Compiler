@@ -598,15 +598,15 @@ void printVerbose()
 	fprintf(stderr, "\tcomments_deleted: %d\n", verbose.comments_deleted);
 	fprintf(stderr, "\tvariables_found: %d\n", verbose.variables_found);
 	fprintf(stderr, "\tinvalid_variables: %d\n", verbose.invalid_variables);
-	fprintf(stderr, "\tinput_file_bytes: %d\n", verbose.file_sizes[0].bytes);
-	fprintf(stderr, "\tinput_file_lines: %d\n", verbose.file_sizes[0].lines);
+	fprintf(stderr, "\tinput_file_bytes: %d\n", verbose.file_sizes[verbose.files_included - 1].bytes);
+	fprintf(stderr, "\tinput_file_lines: %d\n", verbose.file_sizes[verbose.files_included - 1].lines);
 	fprintf(stderr, "\toutput_file_bytes: %d\n", verbose.output_file_bytes);
 	fprintf(stderr, "\toutput_file_lines: %d\n", verbose.output_file_lines);
-	fprintf(stderr, "\tfiles_included: %d\n", verbose.files_included);
+	fprintf(stderr, "\tfiles_included: %d\n", verbose.files_included - 1);
 	if (verbose.files_included > 0)
 	{
 
-		for (int i = 1; i < verbose.files_included; i++)
+		for (int i = 0; i < verbose.files_included - 1; i++)
 		{
 			fprintf(stderr, "\t\t%s: %d bytes, %d lines\n", verbose.file_sizes[i].name, verbose.file_sizes[i].bytes, verbose.file_sizes[i].lines);
 		}
