@@ -5,20 +5,36 @@ int nErrori = 0;
 char *fInput = NULL;
 char *fOutput = NULL;
 
-int main(int argv, char *args[])
-{
-    init_verbose();
-    bool verb = leggi_args(argv, args); // DA SISTEMARE PER MATTIA
-    // Imposta verbose.file_sizes[0] con le dimensioni del file di input
-    int *finput_sizes = file_size(fInput);
-    addFile(fInput, finput_sizes[1], finput_sizes[0]);
+// int main(int argv, char *args[])
+// {
+//     init_verbose();
+//     bool verb = leggi_args(argv, args); // DA SISTEMARE PER MATTIA
+//     // Imposta verbose.file_sizes[0] con le dimensioni del file di input
+//     // int *finput_sizes = file_size(fInput);
+//     // addFile(fInput, finput_sizes[1], finput_sizes[0]);
+//     process_file(fInput, true);
+//     addDimOutput();
+//     // Stampa tutti i campi della struct verbose
+//     if (verb)
+//         printVerbose();
+//     if (fOutput == NULL)
+//         printf("%s", output);
+//     else
+//         write_in_output_file(); // DA FAREEEE PER MATTIA
+// }
+
+int main(){
+    char *input[] = {
+        "-i", "test2.c", "-v"
+    };
+    int linput = 3;
+    bool verb = leggi_args(linput, input); // DA SISTEMARE PER MATTIA
     process_file(fInput, true);
     addDimOutput();
-    // Stampa tutti i campi della struct verbose
     if (verb)
         printVerbose();
     if (fOutput == NULL)
         printf("%s", output);
     else
         write_in_output_file(); // DA FAREEEE PER MATTIA
-}
+};

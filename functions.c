@@ -84,7 +84,7 @@ int *file_size(const char *filename) // ritorna dimenensione = [numero di righe,
 	file = fopen(filename, "r");
 	if (!file)
 	{
-		printf("Impossibile aprire il file %s.\n", file);
+		// printf("Impossibile aprire il file %s.\n", file);
 		return NULL;
 	}
 
@@ -542,7 +542,7 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 	{
 
 		int *sizes = file_size(include);
-		addFile(include, sizes[1], sizes[0]);
+		// addFile(include, sizes[1], sizes[0]);
 		process_file(include, false);
 	}
 	return inComment;
@@ -550,6 +550,8 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 
 char *manageFile(char *originale, char *nomeFile)
 {
+	int bytes = strlen(originale);
+	int lines = 0;
 	size_t lennew = strlen(originale); // prendo la lunghezza della stringa originale
 	size_t size_needed_for_realloc = lenOld + lennew + 1;
 	if (output == NULL)
@@ -575,6 +577,7 @@ char *manageFile(char *originale, char *nomeFile)
 		inComment = manageLine(riga, inComment, start, p, &nRigaOrig, nomeFile);
 		start = p + 1;
 		nRigaOrig++;
+		lines++;
 	}
 
 	// Gestione dell'ultima riga (se non termina con '\n')
@@ -583,7 +586,9 @@ char *manageFile(char *originale, char *nomeFile)
 		const char *pend = start + strlen(start);
 		inComment = manageLine(riga, inComment, start, pend, &nRigaOrig, nomeFile);
 		nRigaOrig++;
+		lines++;
 	}
+	addFile(nomeFile, bytes, lines);
 	return output;
 }
 
