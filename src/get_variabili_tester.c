@@ -185,7 +185,7 @@ int main()
     // test_count_variables(test_cases, num_cases);
 
     // Test su una singola riga
-    const char *single_line = "	int n=5;\n";
+    const char *single_line = "long long int n=5;\n";
     test_single_line(single_line);
 
     return 0;

@@ -134,6 +134,16 @@ int discard_segment(char *s, char starter, char ending)
 	}
 	return 0;
 }
+// Controlla se la stringa è già presente nell'array
+bool contains(char **array, char *s)
+{
+	for (int i = 0; array[i] != NULL; i++)
+	{
+		if (strcmp(array[i], s) == 0)
+			return true;
+	}
+	return false;
+}
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(const char *riga, int *count)
@@ -167,7 +177,7 @@ char **get_variabili(const char *riga, int *count)
 		return NULL;
 	}
 
-	char *type = strtok(str, " ");
+	char *type = strtok(riga, " ");
 	const char *delim = ",";
 	char *token = strtok(NULL, delim);
 	if (token != NULL)
@@ -193,15 +203,22 @@ char **get_variabili(const char *riga, int *count)
 		return NULL;
 	}
 
-	char *end = token + strlen(token);
-	// Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
-	while (end > token && *end != ' ')
+	// Estrai il primo token
+	token = trim(strtok(str, delim));
+	// Controlla se ci sono dei tipi base
+	int base_types = discard_types(token);
+	if (base_types == 0)
 	{
-		end--;
+		/* Controlla se il token è già presente nell'array
+			if (contains(verbose.variables, token)){
+				printf("Already in variables!\n");
+				free(str);
+				return NULL;
+			}else{
+				//Rimuovi la prima parola
+				discard_word(token);
+			} */
 	}
-	if (*end == ' ')
-		token = end + 1;
-
 	while (token != NULL)
 	{
 		// Se lo spazio nell'array è finito allocane altro
