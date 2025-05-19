@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <ctype.h>
 
+extern bool verb;
+
 extern char *output;
 extern int iOutput;
 extern int lOld;

@@ -475,11 +475,11 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 			// printf("%d\n", *nRigaOrig);
 			// printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
 			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
-			verbose.variables_found++;
+			if (verb) verbose.variables_found++;
 			if (is_invalid(variables[i]))
 			{
-				verbose.invalid_variables++;
-				addErrore(nomeFile, *nRigaOrig, variables[i]);
+				if (verb) verbose.invalid_variables++;
+				if (verb) addErrore(nomeFile, *nRigaOrig, variables[i]);
 			}
 		}
 		free_tokens(variables, count);
@@ -492,10 +492,7 @@ void process_file(char *filename, bool first)
 	char *file_text;
 	char *noComments;
 	int *filesize = file_size(filename);
-	// verbose.input_file_bytes=filesize[1];
-	// verbose.input_file_lines=filesize[0];
 	file_text = read_file(filename);
-	// if (first == true) output = malloc(strlen(file_text) + 1);
 	if (!file_text)
 	{
 		printf("Errore nella lettura del file %s", filename);
@@ -536,8 +533,7 @@ bool detCommentsAllLine(char *stringa)
 
 bool addCommentCounter()
 {
-	verbose.comments_deleted++;
-	// counters[2] += 1;
+	if (verb) verbose.comments_deleted++;
 	return true;
 }
 
@@ -612,7 +608,7 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 			count_variables(rigaPulita, nRigaOrig, nomeFile);
 			int lOutput = strlen(output);
 			strcat(output, rigaPulita);
-			verbose.output_file_lines += 1;
+			if (verb) verbose.output_file_lines += 1;
 		}
 	}
 	else
@@ -665,7 +661,7 @@ char *manageFile(char *originale, char *nomeFile)
 		nRigaOrig++;
 		lines++;
 	}
-	addFile(nomeFile, bytes, lines);
+	if (verb) addFile(nomeFile, bytes, lines);
 	return output;
 }
 
@@ -717,7 +713,6 @@ void init_verbose()
 
 bool leggi_args(int argv, char *args[])
 {
-	bool verb = false;
 	for (int i = 0; i < argv; i++)
 	{
 		char *attuale = args[i];
@@ -752,5 +747,5 @@ bool leggi_args(int argv, char *args[])
 
 void addDimOutput()
 {
-	verbose.output_file_bytes = strlen(output);
+	if (verb) verbose.output_file_bytes = strlen(output);
 }
