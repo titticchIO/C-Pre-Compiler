@@ -8,6 +8,8 @@
 #include <ctype.h>
 
 // Global variables
+
+extern bool verb;
 extern char *output;
 extern int iOutput;
 extern int lOld;
@@ -49,10 +51,13 @@ struct Verbose
 struct Verbose verbose;
 
 // Mattia
+
 char *read_include_filename(const char *to_read_row); // Returns the name of the file to include
 char *read_file(const char *to_read);                 // Returns the content of the specified file
 int *file_size(const char *filename);                 // Returns dimensions = [number of lines, size in bytes]
 void write_in_output_file();                          // Writes the processed code to the output file
+void discard_word(char *line);                        // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
+int discard_types(char *line);                        // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
 
 // Daniele
 bool is_keyword(char variabile[]);                                 // Returns true if the identifier is a reserved keyword
@@ -60,7 +65,7 @@ int is_invalid(char variabile[]);                                  // Returns 1 
 char *trim(const char *str);                                       // Isolates the identifier
 void replace(char *s, int start, int end);                         // Replaces the interval [start, end] of string s with spaces
 int discard_segment(char *s, char starter, char ending);           // Removes segments delimited by starter and ending
-char **get_variabili(const char *riga, int *count);                // Extracts variable identifiers from a line and returns them in an array
+char **get_variabili(char *riga, int *count);                      // Extracts variable identifiers from a line and returns them in an array
 void free_tokens(char **tokens, int count);                        // Frees the memory occupied by the tokens array
 void count_variables(char line[], int *nRigaOrig, char *nomeFile); // Counts variables and errors in a line
 

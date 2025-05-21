@@ -127,6 +127,83 @@ void write_in_output_file()
 	fclose(file);
 }
 
+void discard_word(char *line) // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
+{
+	char *token = strtok(line, " \t");
+	if (token != NULL)
+	{
+		char *rest = strtok(NULL, "");
+		if (rest != NULL)
+		{
+			// copia il resto della stringa all'inizio
+			while (*rest == ' ' || *rest == '\t')
+				rest++; // salta eventuali spazi dopo la parola
+			strcpy(line, rest);
+		}
+		else
+		{
+			// se non c'è altro dopo la prima parola, la stringa diventa vuota
+			line[0] = '\0';
+		}
+	}
+}
+
+int discard_types(char *line) // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
+{
+	char *keywords[] = {"else", "long", "switch", "break", "case", "return", "for", "continue",
+						"goto", "sizeof", "volatile", "default", "if", "while", "do"};
+	size_t num_keywords = sizeof(keywords) / sizeof(keywords[0]);
+
+	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short",
+					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
+					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
+	size_t num_types = sizeof(types) / sizeof(types[0]);
+
+	int count = 0;
+	while (1) // il ciclo infinito termina quando non si trovano più token
+	{
+		// usa una copia per non compromettere line
+		char temp[256];
+		strncpy(temp, line, sizeof(temp));
+		temp[sizeof(temp) - 1] = '\0';
+
+		// trova il primo token
+		char *token = strtok(temp, " \t");
+		if (!token)
+			break;
+
+		// verifica che il token sia un tipo o una keyword
+		int is_type = 0, is_keyword = 0;
+		for (size_t i = 0; i < num_types; i++)
+			if (strcmp(token, types[i]) == 0)
+				is_type = 1;
+
+		for (size_t i = 0; i < num_keywords; i++)
+			if (strcmp(token, keywords[i]) == 0)
+				is_keyword = 1;
+
+		// conteggio
+		if (is_type)
+		{
+			discard_word(line);
+			count++;
+		}
+		else if (is_keyword)
+		{
+			discard_word(line);
+		}
+		else
+		{
+			break;
+		}
+	}
+	char *end = strpbrk(line, " =;\t\n");
+	if (end != NULL)
+		*end = '\0';
+
+	return count;
+}
+
 // Daniele
 /*
 1. Il primo carattere in un identificatore deve essere una lettera o
@@ -410,6 +487,11 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 			{
 				verbose.invalid_variables_count++;
 				addErrore(nomeFile, *nRigaOrig, variables[i]);
+
+				// printf("%s\n", nomeFile);
+				// printf("%d\n", *nRigaOrig);
+				// printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
+				// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			}
 			else
 			{
@@ -444,10 +526,7 @@ void process_file(char *filename, bool first)
 	char *file_text;
 	char *noComments;
 	int *filesize = file_size(filename);
-	// verbose.input_file_bytes=filesize[1];
-	// verbose.input_file_lines=filesize[0];
 	file_text = read_file(filename);
-	// if (first == true) output = malloc(strlen(file_text) + 1);
 	if (!file_text)
 	{
 		printf("Errore nella lettura del file %s", filename);
@@ -488,8 +567,8 @@ bool detCommentsAllLine(char *stringa)
 
 bool addCommentCounter()
 {
-	verbose.comments_deleted++;
-	// counters[2] += 1;
+	if (verb)
+		verbose.comments_deleted++;
 	return true;
 }
 
@@ -564,7 +643,8 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 			count_variables(rigaPulita, nRigaOrig, nomeFile);
 			int lOutput = strlen(output);
 			strcat(output, rigaPulita);
-			verbose.output_file_lines += 1;
+			if (verb)
+				verbose.output_file_lines += 1;
 		}
 	}
 	else
@@ -617,7 +697,8 @@ char *manageFile(char *originale, char *nomeFile)
 		nRigaOrig++;
 		lines++;
 	}
-	addFile(nomeFile, bytes, lines);
+	if (verb)
+		addFile(nomeFile, bytes, lines);
 	return output;
 }
 
@@ -670,7 +751,6 @@ void init_verbose()
 
 bool leggi_args(int argv, char *args[])
 {
-	bool verb = false;
 	for (int i = 0; i < argv; i++)
 	{
 		char *attuale = args[i];
@@ -705,5 +785,6 @@ bool leggi_args(int argv, char *args[])
 
 void addDimOutput()
 {
-	verbose.output_file_bytes = strlen(output);
+	if (verb)
+		verbose.output_file_bytes = strlen(output);
 }

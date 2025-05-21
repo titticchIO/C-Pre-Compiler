@@ -4,6 +4,7 @@
 int nErrori = 0;
 char *fInput = NULL;
 char *fOutput = NULL;
+bool verb = false;
 
 // int main(int argv, char *args[])
 // {
@@ -25,10 +26,10 @@ char *fOutput = NULL;
 
 int main()
 {
-    char *input[] = {
-        "-i", "test2.c"};
+    char *input[] = {"-i", "test2.c"};
+
     int linput = 3;
-    bool verb = leggi_args(linput, input); // DA SISTEMARE PER MATTIA
+    leggi_args(linput, input); // DA SISTEMARE PER MATTIA
     process_file(fInput, true);
     addDimOutput();
     if (verb)

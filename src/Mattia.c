@@ -124,3 +124,80 @@ void write_in_output_file()
 	fprintf(file, "%s", output);
 	fclose(file);
 }
+
+void discard_word(char *line) // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
+{
+	char *token = strtok(line, " \t");
+	if (token != NULL)
+	{
+		char *rest = strtok(NULL, "");
+		if (rest != NULL)
+		{
+			// copia il resto della stringa all'inizio
+			while (*rest == ' ' || *rest == '\t')
+				rest++; // salta eventuali spazi dopo la parola
+			strcpy(line, rest);
+		}
+		else
+		{
+			// se non c'è altro dopo la prima parola, la stringa diventa vuota
+			line[0] = '\0';
+		}
+	}
+}
+
+int discard_types(char *line) // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
+{
+	char *keywords[] = {"else", "long", "switch", "break", "case", "return", "for", "continue",
+						"goto", "sizeof", "volatile", "default", "if", "while", "do"};
+	size_t num_keywords = sizeof(keywords) / sizeof(keywords[0]);
+
+	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short",
+					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
+					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
+	size_t num_types = sizeof(types) / sizeof(types[0]);
+
+	int count = 0;
+	while (1) // il ciclo infinito termina quando non si trovano più token
+	{
+		// usa una copia per non compromettere line
+		char temp[256];
+		strncpy(temp, line, sizeof(temp));
+		temp[sizeof(temp) - 1] = '\0';
+
+		// trova il primo token
+		char *token = strtok(temp, " \t");
+		if (!token)
+			break;
+
+		// verifica che il token sia un tipo o una keyword
+		int is_type = 0, is_keyword = 0;
+		for (size_t i = 0; i < num_types; i++)
+			if (strcmp(token, types[i]) == 0)
+				is_type = 1;
+
+		for (size_t i = 0; i < num_keywords; i++)
+			if (strcmp(token, keywords[i]) == 0)
+				is_keyword = 1;
+
+		// conteggio
+		if (is_type)
+		{
+			discard_word(line);
+			count++;
+		}
+		else if (is_keyword)
+		{
+			discard_word(line);
+		}
+		else
+		{
+			break;
+		}
+	}
+	char *end = strpbrk(line, " =;\t\n");
+	if (end != NULL)
+		*end = '\0';
+
+	return count;
+}
