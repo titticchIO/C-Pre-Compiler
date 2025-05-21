@@ -134,7 +134,7 @@ int discard_segment(char *s, char starter, char ending)
 	}
 	return 0;
 }
-// Controlla se la stringa è già presente nell'array
+// Controlla se la stringa s è già presente nell'array
 bool contains(char **array, char *s)
 {
 	for (int i = 0; array[i] != NULL; i++)

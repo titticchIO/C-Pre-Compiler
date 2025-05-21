@@ -26,7 +26,7 @@ bool verb = false;
 
 int main()
 {
-    char *input[] = {"-i", "test2.c"};
+    char *input[] = {"-i", "test2.c", "-v"};
 
     int linput = 3;
     leggi_args(linput, input); // DA SISTEMARE PER MATTIA

@@ -335,6 +335,16 @@ int discard_segment(char *s, char starter, char ending)
 	}
 	return 0;
 }
+// Controlla se la stringa s è già presente nell'array
+bool contains(char **array, char *s)
+{
+	for (int i = 0; array[i] != NULL; i++)
+	{
+		if (strcmp(array[i], s) == 0)
+			return true;
+	}
+	return false;
+}
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(char *riga, int *count)
@@ -462,7 +472,7 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	end[1] = '\0'; // Aggiungi il terminatore di stringa
 	if (line_copy[strlen(line_copy) - 1] != ';')
 	{
-		free(line_copy);
+		// free(line_copy);
 		return;
 	}
 	int count = 0;
@@ -518,7 +528,7 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 		free_tokens(variables, count);
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
-	free(line_copy);
+	// free(line_copy);
 }
 
 void process_file(char *filename, bool first)

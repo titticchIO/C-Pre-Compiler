@@ -65,6 +65,7 @@ int is_invalid(char variabile[]);                                  // Returns 1 
 char *trim(const char *str);                                       // Isolates the identifier
 void replace(char *s, int start, int end);                         // Replaces the interval [start, end] of string s with spaces
 int discard_segment(char *s, char starter, char ending);           // Removes segments delimited by starter and ending
+bool contains(char **array, char *s);                              // Controlla se la stringa s è già presente nell'array
 char **get_variabili(char *riga, int *count);                      // Extracts variable identifiers from a line and returns them in an array
 void free_tokens(char **tokens, int count);                        // Frees the memory occupied by the tokens array
 void count_variables(char line[], int *nRigaOrig, char *nomeFile); // Counts variables and errors in a line
