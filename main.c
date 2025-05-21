@@ -23,10 +23,10 @@ char *fOutput = NULL;
 //         write_in_output_file(); // DA FAREEEE PER MATTIA
 // }
 
-int main(){
+int main()
+{
     char *input[] = {
-        "-i", "test2.c", "-v"
-    };
+        "-i", "test2.c"};
     int linput = 3;
     bool verb = leggi_args(linput, input); // DA SISTEMARE PER MATTIA
     process_file(fInput, true);

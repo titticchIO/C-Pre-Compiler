@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <ctype.h>
 
+// Global variables
 extern char *output;
 extern int iOutput;
 extern int lOld;
@@ -14,59 +15,70 @@ extern int lOld;
 extern char *fInput;
 extern char *fOutput;
 
+// Data structures
 struct Errore
 {
-    char *nomeFile;
-    int numeroRiga;
-    char *identificatore;
+    char *nomeFile;       // Name of the file
+    int numeroRiga;       // Line number
+    char *identificatore; // Identifier
 };
-int nErrori;
+int nErrori; // Number of errors
 
 struct File_sizes
 {
-    char *name;
-    int bytes;
-    int lines;
+    char *name; // File name
+    int bytes;  // File size in bytes
+    int lines;  // Number of lines in the file
 };
 
 struct Verbose
 {
-    int comments_deleted;  // fatto
-    int variables_found;   // fatto
-    int invalid_variables; // fatto
-    struct Errore *errori; // fatto
-    int input_file_bytes;  // fatto
-    int input_file_lines;  // fatto
-    int output_file_bytes;
-    int output_file_lines;
-    int files_included;
-    struct File_sizes *file_sizes;
+    int comments_deleted;             // Number of comments deleted
+    int variables_found;              // Number of variables found
+    char **valid_variables;           // Array of valid variables
+    int valid_variables_count;        // Number of valid variables
+    int invalid_variables_count;      // Number of invalid variables
+    struct Errore *invalid_variables; // Array of invalid variables
+    int input_file_bytes;             // Input file size in bytes
+    int input_file_lines;             // Number of lines in the input file
+    int output_file_bytes;            // Output file size in bytes
+    int output_file_lines;            // Number of lines in the output file
+    int files_included;               // Number of included files
+    struct File_sizes *file_sizes;    // Array of file sizes
 };
 struct Verbose verbose;
 
 // Mattia
-char *read_include_filename(const char *to_read_row); // ritorna il nome del file da includere
-char *read_file(const char *to_read);                 // ritorna il contenuto del file specificato
-int *file_size(const char *filename);                 // ritorna dimenensione = [numero di righe, dimensione in byte]
-void write_in_output_file();                          // scrive nel file di output il codice processato
+char *read_include_filename(const char *to_read_row); // Returns the name of the file to include
+char *read_file(const char *to_read);                 // Returns the content of the specified file
+int *file_size(const char *filename);                 // Returns dimensions = [number of lines, size in bytes]
+void write_in_output_file();                          // Writes the processed code to the output file
 
 // Daniele
-bool is_keyword(char variabile[]);                                 // Ritorna true se l'identificatore è una keyword riservata
-int is_invalid(char variabile[]);                                  // Ritorna 1 se l'identificatore è invalido, 0 altrimenti
-char *trim(const char *str);                                       // Isola l'identificatore
-void replace(char *s, int start, int end);                         // Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
-int discard_segment(char *s, char starter, char ending);           // Elimina segmenti delimitati da starter e ending
-char **get_variabili(const char *riga, int *count);                // Estrae gli identificatori di variabili da una riga e li restituisce in un array
-void free_tokens(char **tokens, int count);                        // Libera la memoria occupata dall'array tokens
-void count_variables(char line[], int *nRigaOrig, char *nomeFile); // Conta le variabili e gli errori in una riga
+bool is_keyword(char variabile[]);                                 // Returns true if the identifier is a reserved keyword
+int is_invalid(char variabile[]);                                  // Returns 1 if the identifier is invalid, 0 otherwise
+char *trim(const char *str);                                       // Isolates the identifier
+void replace(char *s, int start, int end);                         // Replaces the interval [start, end] of string s with spaces
+int discard_segment(char *s, char starter, char ending);           // Removes segments delimited by starter and ending
+char **get_variabili(const char *riga, int *count);                // Extracts variable identifiers from a line and returns them in an array
+void free_tokens(char **tokens, int count);                        // Frees the memory occupied by the tokens array
+void count_variables(char line[], int *nRigaOrig, char *nomeFile); // Counts variables and errors in a line
 
 // Flavio
-void addErrore(char *nomeFile, int nRigaOrig, char *variable);
-bool detCommentsAllLine(char *stringa);                                                                        // Determina se una riga è interamente un commento
-bool addCommentCounter();                                                                                      // Incrementa il contatore dei commenti
-bool manageLine(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Gestisce i commenti in una riga
-char *manageFile(char *originale, char *nomeFile);                                                             // Rimuove i commenti da una stringa
+void addErrore(char *nomeFile, int nRigaOrig, char *variable);                                                 // Adds an error to the list
+bool detCommentsAllLine(char *stringa);                                                                        // Determines if a line is entirely a comment
+bool addCommentCounter();                                                                                      // Increments the comment counter
+bool manageLine(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Manages comments in a line
+char *manageFile(char *originale, char *nomeFile);                                                             // Removes comments from a string
 
-void stampaErrori(struct Errore errori[], int dimensione);
+void stampaErrori(struct Errore invalid_variables[], int dimensione); // Prints the list of errors
+
+// Additional functions
+void process_file(char *filename, bool first);     // Processes a file
+void addFile(char *fileName, int size, int lines); // Adds a file to the verbose structure
+void printVerbose();                               // Prints verbose information
+void init_verbose();                               // Initializes the verbose structure
+bool leggi_args(int argv, char *args[]);           // Reads command-line arguments
+void addDimOutput();                               // Updates the output file size in the verbose structure
 
 #endif

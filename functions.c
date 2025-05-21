@@ -260,7 +260,7 @@ int discard_segment(char *s, char starter, char ending)
 }
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
-char **get_variabili(const char *riga, int *count)
+char **get_variabili(char *riga, int *count)
 {
 	// Crea una copia della stringa (strtok modifica la stringa che gli viene passata)
 	char *str = strdup(riga);
@@ -291,7 +291,7 @@ char **get_variabili(const char *riga, int *count)
 		return NULL;
 	}
 
-	char *type = strtok(str, " ");
+	char *type = strtok(riga, " ");
 	const char *delim = ",";
 	char *token = strtok(NULL, delim);
 	if (token != NULL)
@@ -317,14 +317,25 @@ char **get_variabili(const char *riga, int *count)
 		return NULL;
 	}
 
-	char *end = token + strlen(token);
-	// Finchè non è finita la riga, imposta token al prossimo segmento fino a ','
-	while (end > token && *end != ' ')
+	// Estrai il primo token
+	token = trim(strtok(str, delim));
+	// Controlla se ci sono dei tipi base
+	int base_types = discard_types(token);
+	if (base_types == 0)
 	{
-		end--;
+		/* Controlla se il token è già presente nell'array*/
+		if (contains(verbose.valid_variables, token))
+		{
+			printf("Already in valid_variables!\n");
+			free(str);
+			return NULL;
+		}
+		else
+		{
+			// Rimuovi la prima parola
+			discard_word(token);
+		}
 	}
-	if (*end == ' ')
-		token = end + 1;
 
 	while (token != NULL)
 	{
@@ -374,9 +385,9 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	end[1] = '\0'; // Aggiungi il terminatore di stringa
 	if (line_copy[strlen(line_copy) - 1] != ';')
 	{
+		free(line_copy);
 		return;
 	}
-	int vars = 0, errs = 0;
 	int count = 0;
 	char *partial;
 	char *saveptr; // Puntatore per strtok_r
@@ -394,20 +405,38 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 		char **variables = get_variabili(partial, &count);
 		for (int i = 0; i < count; i++)
 		{
-			// printf("%s\n", nomeFile);
-			// printf("%d\n", *nRigaOrig);
-			// printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
-			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			verbose.variables_found++;
 			if (is_invalid(variables[i]))
 			{
-				verbose.invalid_variables++;
+				verbose.invalid_variables_count++;
 				addErrore(nomeFile, *nRigaOrig, variables[i]);
+			}
+			else
+			{
+				// Aggiungi variables[i] a verbose.variables
+				verbose.valid_variables = realloc(verbose.valid_variables, (verbose.valid_variables_count + 1) * sizeof(char *));
+				if (!verbose.valid_variables)
+				{
+					fprintf(stderr, "Errore di allocazione memoria\n");
+					free_tokens(variables, count);
+					free(line_copy);
+					return;
+				}
+				verbose.valid_variables[verbose.valid_variables_count] = strdup(variables[i]);
+				if (!verbose.valid_variables[verbose.valid_variables_count])
+				{
+					fprintf(stderr, "Errore di allocazione memoria\n");
+					free_tokens(variables, count);
+					free(line_copy);
+					return;
+				}
+				verbose.valid_variables_count++;
 			}
 		}
 		free_tokens(variables, count);
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
+	free(line_copy);
 }
 
 void process_file(char *filename, bool first)
@@ -440,10 +469,10 @@ void addFile(char *fileName, int size, int lines)
 
 void addErrore(char *nomeFile, int nRigaOrig, char *variable)
 {
-	verbose.errori = realloc(verbose.errori, (nErrori + 1) * sizeof(struct Errore));
-	verbose.errori[nErrori].nomeFile = strdup(nomeFile); // alloca e copia la stringa
-	verbose.errori[nErrori].numeroRiga = nRigaOrig;
-	verbose.errori[nErrori].identificatore = strdup(variable); // alloca e copia la stringa
+	verbose.invalid_variables = realloc(verbose.invalid_variables, (nErrori + 1) * sizeof(struct Errore));
+	verbose.invalid_variables[nErrori].nomeFile = strdup(nomeFile); // alloca e copia la stringa
+	verbose.invalid_variables[nErrori].numeroRiga = nRigaOrig;
+	verbose.invalid_variables[nErrori].identificatore = strdup(variable); // alloca e copia la stringa
 	nErrori++;
 }
 
@@ -597,7 +626,7 @@ void printVerbose()
 	fprintf(stderr, "Verbose:\n");
 	fprintf(stderr, "\tcomments_deleted: %d\n", verbose.comments_deleted);
 	fprintf(stderr, "\tvariables_found: %d\n", verbose.variables_found);
-	fprintf(stderr, "\tinvalid_variables: %d\n", verbose.invalid_variables);
+	fprintf(stderr, "\tinvalid_variables: %d\n", verbose.invalid_variables_count);
 	fprintf(stderr, "\tinput_file_bytes: %d\n", verbose.file_sizes[verbose.files_included - 1].bytes);
 	fprintf(stderr, "\tinput_file_lines: %d\n", verbose.file_sizes[verbose.files_included - 1].lines);
 	fprintf(stderr, "\toutput_file_bytes: %d\n", verbose.output_file_bytes);
@@ -611,15 +640,15 @@ void printVerbose()
 			fprintf(stderr, "\t\t%s: %d bytes, %d lines\n", verbose.file_sizes[i].name, verbose.file_sizes[i].bytes, verbose.file_sizes[i].lines);
 		}
 	}
-	if (verbose.errori && verbose.invalid_variables > 0)
+	if (verbose.invalid_variables && verbose.invalid_variables_count > 0)
 	{
 		fprintf(stderr, "\tInvalid Variables:\n");
-		for (int i = 0; i < verbose.invalid_variables; i++)
+		for (int i = 0; i < verbose.invalid_variables_count; i++)
 		{
 			fprintf(stderr, "\tError %d:\n", i + 1);
-			fprintf(stderr, "\t\tIdentifier: %s\n", verbose.errori[i].identificatore);
-			fprintf(stderr, "\t\tFile: %s\n", verbose.errori[i].nomeFile);
-			fprintf(stderr, "\t\tLine: %d\n", verbose.errori[i].numeroRiga);
+			fprintf(stderr, "\t\tIdentifier: %s\n", verbose.invalid_variables[i].identificatore);
+			fprintf(stderr, "\t\tFile: %s\n", verbose.invalid_variables[i].nomeFile);
+			fprintf(stderr, "\t\tLine: %d\n", verbose.invalid_variables[i].numeroRiga);
 		}
 	}
 }
@@ -628,8 +657,9 @@ void init_verbose()
 {
 	verbose.comments_deleted = 0;
 	verbose.variables_found = 0;
-	verbose.invalid_variables = 0;
-	verbose.errori = NULL;
+	verbose.valid_variables = NULL;
+	verbose.invalid_variables_count = 0;
+	verbose.invalid_variables = NULL;
 	verbose.input_file_bytes = 0;
 	verbose.input_file_lines = 0;
 	verbose.output_file_bytes = 0;
