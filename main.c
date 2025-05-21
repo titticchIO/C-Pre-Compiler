@@ -26,9 +26,9 @@ bool verb = false;
 
 int main()
 {
-    char *input[] = {"-i", "test2.c", "-v"};
+    char *input[] = {"-i", "test2.c", "-v", "--out=test_verbose.txt"};
 
-    int linput = 3;
+    int linput = 4;
     leggi_args(linput, input); // DA SISTEMARE PER MATTIA
     process_file(fInput, true);
     addDimOutput();

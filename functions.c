@@ -335,26 +335,43 @@ int discard_segment(char *s, char starter, char ending)
 	}
 	return 0;
 }
-// Controlla se la stringa s è già presente nell'array
-bool contains(char **array, char *s)
+
+// Controlla se la stringa s è già presente nell'array (usando la dimensione)
+bool contains(char **array, int count, char *s)
 {
-	for (int i = 0; array[i] != NULL; i++)
+	if (array != NULL && s != NULL)
 	{
-		if (strcmp(array[i], s) == 0)
-			return true;
+		for (int i = 0; i < count; i++)
+		{
+			if (array[i] && strcmp(array[i], s) == 0)
+				return true;
+		}
 	}
 	return false;
 }
 
+char **get_invalid_variables()
+{
+	if (verbose.invalid_variables_count == 0 || verbose.invalid_variables == NULL)
+		return NULL;
+
+	char **list = malloc(verbose.invalid_variables_count * sizeof(char *));
+	if (!list)
+		return NULL;
+
+	for (int i = 0; i < verbose.invalid_variables_count; i++)
+		list[i] = strdup(verbose.invalid_variables[i].identificatore);
+
+	return list;
+}
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(char *riga, int *count)
 {
-	// Crea una copia della stringa (strtok modifica la stringa che gli viene passata)
+	// Crea una copia della stringa per la tokenizzazione
 	char *str = strdup(riga);
 	if (!str)
 		return NULL;
 
-	// Crea un array di variabili
 	int capacity = 10;
 	int size = 0;
 	char **variabili = malloc(capacity * sizeof(char *));
@@ -366,31 +383,20 @@ char **get_variabili(char *riga, int *count)
 
 	char *open_parentesis = strchr(str, '(');
 	char *equals = strchr(str, '=');
-	/* Se la riga contiene parentesi aperte e chiuse
-	e non contiene un uguale oppure contiene un uguale
-	dopo la parentesi aperta non è una
-	riga di dichiarazione di variabile */
 	if (open_parentesis != NULL && strchr(str, ')') != NULL &&
 		(equals == NULL || open_parentesis < equals))
 	{
-		// printf("Not a declaration! (1)\n");
 		free(str);
 		return NULL;
 	}
 
+	// Tokenizza per trovare il tipo e la lista delle variabili
 	char *type = strtok(riga, " ");
 	const char *delim = ",";
 	char *token = strtok(NULL, delim);
-	if (token != NULL)
-	{
-		token = trim(token);
-	}
-	/* Se la riga rientra nei seguenti casi non è una riga di dichiarazione di variabili, ritorna NULL:
-		- La prima parola è "return", "enum", "union" o "typedef"
-		- La prima parola contiene "="
-		- La seconda parola è NULL o vuota (inizia con "=")
-	*/
+
 	if (
+		!type ||
 		strcmp(type, "return") == 0 ||
 		strcmp(type, "enum") == 0 ||
 		strcmp(type, "union") == 0 ||
@@ -399,34 +405,47 @@ char **get_variabili(char *riga, int *count)
 		token == NULL ||
 		strcmp(token, "") == 0)
 	{
-		// printf("Not a declaration! (2)\n");
 		free(str);
 		return NULL;
 	}
-
-	// Estrai il primo token
-	token = trim(strtok(str, delim));
-	// Controlla se ci sono dei tipi base
-	int base_types = discard_types(token);
+	token = strtok(str, delim);
+	/*// Primo token: copia token in first_token e poi trimmalo
+	char *first_token_raw = strdup(token);
+	if (!first_token_raw)
+	{
+		free(str);
+		free(variabili);
+		return NULL;
+	}
+	char *first_token = trim(first_token_raw);
+	free(first_token_raw);
+	if (!first_token)
+	{
+		free(str);
+		free(variabili);
+		return NULL;
+	}
+	int base_types = discard_types(first_token);
 	if (base_types == 0)
 	{
-		/* Controlla se il token è già presente nell'array*/
-		if (contains(verbose.valid_variables, token))
+		// Se first_token è tra le variabili già trovate ritorna null;
+		if (contains(verbose.valid_variables, verbose.valid_variables_count, first_token) || contains(get_invalid_variables(), verbose.invalid_variables_count, first_token))
 		{
-			printf("Already in valid_variables!\n");
 			free(str);
+			free(first_token);
+			free(variabili);
 			return NULL;
 		}
 		else
 		{
-			// Rimuovi la prima parola
-			discard_word(token);
+			discard_word(first_token);
 		}
 	}
-
-	while (token != NULL)
+	variabili[size++] = trim(first_token);
+*/
+	// Token successivi: solo trim
+	while ((token = strtok(NULL, delim)) != NULL)
 	{
-		// Se lo spazio nell'array è finito allocane altro
 		if (size >= capacity)
 		{
 			capacity *= 2;
@@ -434,19 +453,16 @@ char **get_variabili(char *riga, int *count)
 			if (!variabili)
 				break;
 		}
-		// Elimina * e spazi dagli estremi del token
 		char *trimmed = trim(token);
 		if (trimmed)
-			// Aggiungi il token all'array
 			variabili[size++] = trimmed;
-		// Passa al prossimo token
-		token = strtok(NULL, delim);
 	}
 
 	free(str);
 	*count = size;
 	return variabili;
 }
+
 void free_tokens(char **tokens, int count)
 {
 	// Libera lo spazio occupato dall'array
@@ -493,15 +509,14 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 		for (int i = 0; i < count; i++)
 		{
 			verbose.variables_found++;
+			// printf("%s\n", nomeFile);
+			// printf("%d\n", *nRigaOrig);
+			// printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
+			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			if (is_invalid(variables[i]))
 			{
 				verbose.invalid_variables_count++;
 				addErrore(nomeFile, *nRigaOrig, variables[i]);
-
-				// printf("%s\n", nomeFile);
-				// printf("%d\n", *nRigaOrig);
-				// printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
-				// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			}
 			else
 			{
@@ -778,7 +793,7 @@ bool leggi_args(int argv, char *args[])
 		else if (strcmp(attuale, "-o") == 0)
 			fOutput = args[i + 1];
 
-		else if (strstr(attuale, "--in") != NULL)
+		else if (strstr(attuale, "--out") != NULL)
 		{ //--out
 			char *valore = strchr(attuale, '=');
 			if (valore && *(valore + 1) != '\0')
