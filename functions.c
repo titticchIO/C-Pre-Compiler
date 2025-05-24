@@ -126,29 +126,31 @@ void write_in_output_file()
 	fprintf(file, "%s", output);
 	fclose(file);
 }
-
-void discard_word(char *line) // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
+// elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
+char *discard_word(const char *line)
 {
-	char *token = strtok(line, " \t");
+	char *line_copy = strdup(line);
+	if (!line_copy)
+		return NULL;
+	char *token = strtok(line_copy, " \t");
 	if (token != NULL)
 	{
 		char *rest = strtok(NULL, "");
 		if (rest != NULL)
 		{
-			// copia il resto della stringa all'inizio
 			while (*rest == ' ' || *rest == '\t')
-				rest++; // salta eventuali spazi dopo la parola
-			strcpy(line, rest);
+				rest++;
+			memmove(line_copy, rest, strlen(rest) + 1);
 		}
 		else
 		{
-			// se non c'è altro dopo la prima parola, la stringa diventa vuota
-			line[0] = '\0';
+			line_copy[0] = '\0';
 		}
 	}
+	return line_copy; // nuova stringa modificata
 }
-
-int discard_types(char *line) // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
+// elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
+char *discard_types(const char *line, int *base_types)
 {
 	char *keywords[] = {"else", "long", "switch", "break", "case", "return", "for", "continue",
 						"goto", "sizeof", "volatile", "default", "if", "while", "do"};
@@ -160,48 +162,62 @@ int discard_types(char *line) // elimina le parole prima dell'identificatore dal
 	size_t num_types = sizeof(types) / sizeof(types[0]);
 
 	int count = 0;
-	while (1) // il ciclo infinito termina quando non si trovano più token
-	{
-		// usa una copia per non compromettere line
-		char temp[256];
-		strncpy(temp, line, sizeof(temp));
-		temp[sizeof(temp) - 1] = '\0';
+	char *line_copy = strdup(line);
+	if (!line_copy)
+		return NULL;
 
-		// trova il primo token
-		char *token = strtok(temp, " \t");
+	while (1)
+	{
+		char *token = strtok(line_copy, " \t");
 		if (!token)
 			break;
 
-		// verifica che il token sia un tipo o una keyword
 		int is_type = 0, is_keyword = 0;
 		for (size_t i = 0; i < num_types; i++)
 			if (strcmp(token, types[i]) == 0)
 				is_type = 1;
-
 		for (size_t i = 0; i < num_keywords; i++)
 			if (strcmp(token, keywords[i]) == 0)
 				is_keyword = 1;
 
-		// conteggio
+		char *next = strtok(NULL, "");
 		if (is_type)
 		{
-			discard_word(line);
 			count++;
+			if (next)
+			{
+				while (*next == ' ' || *next == '\t')
+					next++;
+				memmove(line_copy, next, strlen(next) + 1);
+			}
+			else
+			{
+				line_copy[0] = '\0';
+			}
 		}
 		else if (is_keyword)
 		{
-			discard_word(line);
+			if (next)
+			{
+				while (*next == ' ' || *next == '\t')
+					next++;
+				memmove(line_copy, next, strlen(next) + 1);
+			}
+			else
+			{
+				line_copy[0] = '\0';
+			}
 		}
 		else
 		{
 			break;
 		}
 	}
-	char *end = strpbrk(line, " =;\t\n");
+	char *end = strpbrk(line_copy, " =;\t\n");
 	if (end != NULL)
 		*end = '\0';
-
-	return count;
+	*base_types = count;
+	return line_copy; // nuova stringa modificata
 }
 
 // Daniele
@@ -248,12 +264,14 @@ int is_invalid(char variabile[])
 // Isola l'identificatore
 char *trim(const char *str)
 {
+	// Crea una copia interna della stringa di input
+	const char *start = str;
 	// Salta spazi e * iniziali
-	while (isspace((unsigned char)*str) || *str == '*')
-		str++;
+	while (isspace((unsigned char)*start) || *start == '*')
+		start++;
 
 	// Imposta end alla posizione di = se presente altrimenti alla fine
-	const char *assign = strchr(str, '=');
+	const char *assign = strchr(start, '=');
 	const char *end;
 	if (assign != NULL)
 	{
@@ -265,21 +283,20 @@ char *trim(const char *str)
 	}
 	else
 	{
-		end = str + strlen(str);
+		end = start + strlen(start);
 	}
 
 	// Imposta end al primo carattere diverso da spazio ; { }
-
-	while (end > str && strchr(" ;", *(end - 1)))
+	while (end > start && strchr(" ;", *(end - 1)))
 		end--;
 
 	// Copia la stringa iniziale in result fino ad end
-	size_t len = end - str;
+	size_t len = end - start;
 	char *result = malloc(len + 1);
 	if (!result)
 		return NULL;
 
-	strncpy(result, str, len);
+	strncpy(result, start, len);
 	result[len] = '\0';
 
 	// Cerca un pattern finale tipo [numeri] e rimuovilo
@@ -367,7 +384,6 @@ char **get_invalid_variables()
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(char *riga, int *count)
 {
-	// Crea una copia della stringa per la tokenizzazione
 	char *str = strdup(riga);
 	if (!str)
 		return NULL;
@@ -387,13 +403,21 @@ char **get_variabili(char *riga, int *count)
 		(equals == NULL || open_parentesis < equals))
 	{
 		free(str);
+		free(variabili);
 		return NULL;
 	}
 
-	// Tokenizza per trovare il tipo e la lista delle variabili
-	char *type = strtok(riga, " ");
-	const char *delim = ",";
-	char *token = strtok(NULL, delim);
+	char *type_end = strchr(str, ' ');
+	if (!type_end)
+	{
+		free(str);
+		free(variabili);
+		return NULL;
+	}
+	size_t type_len = type_end - str;
+	char type[64];
+	strncpy(type, str, type_len);
+	type[type_len] = '\0';
 
 	if (
 		!type ||
@@ -401,15 +425,15 @@ char **get_variabili(char *riga, int *count)
 		strcmp(type, "enum") == 0 ||
 		strcmp(type, "union") == 0 ||
 		strcmp(type, "typedef") == 0 ||
-		strchr(type, '=') != NULL ||
-		token == NULL ||
-		strcmp(token, "") == 0)
+		strchr(type, '=') != NULL)
 	{
 		free(str);
+		free(variabili);
 		return NULL;
 	}
-	token = strtok(str, delim);
-	/*// Primo token: copia token in first_token e poi trimmalo
+
+	char *token = strtok(str, ",");
+	// Primo token: copia token in first_token e poi trimmalo
 	char *first_token_raw = strdup(token);
 	if (!first_token_raw)
 	{
@@ -425,26 +449,50 @@ char **get_variabili(char *riga, int *count)
 		free(variabili);
 		return NULL;
 	}
-	int base_types = discard_types(first_token);
+	int base_types = 0;
+	char *first_token_no_types = discard_types(first_token, &base_types);
+	free(first_token);
+	if (!first_token_no_types)
+	{
+		free(str);
+		free(variabili);
+		return NULL;
+	}
 	if (base_types == 0)
 	{
-		// Se first_token è tra le variabili già trovate ritorna null;
-		if (contains(verbose.valid_variables, verbose.valid_variables_count, first_token) || contains(get_invalid_variables(), verbose.invalid_variables_count, first_token))
+		if (contains(verbose.valid_variables, verbose.valid_variables_count, first_token_no_types) ||
+			contains(get_invalid_variables(), verbose.invalid_variables_count, first_token_no_types))
 		{
 			free(str);
-			free(first_token);
+			free(first_token_no_types);
 			free(variabili);
 			return NULL;
 		}
 		else
 		{
-			discard_word(first_token);
+			char *tmp = discard_word(first_token_no_types);
+			free(first_token_no_types);
+			first_token_no_types = tmp;
+			if (!first_token_no_types)
+			{
+				free(str);
+				free(variabili);
+				return NULL;
+			}
 		}
 	}
-	variabili[size++] = trim(first_token);
-*/
+	char *final_trim = trim(first_token_no_types);
+	free(first_token_no_types);
+	if (!final_trim)
+	{
+		free(str);
+		free(variabili);
+		return NULL;
+	}
+	variabili[size++] = final_trim;
+
 	// Token successivi: solo trim
-	while ((token = strtok(NULL, delim)) != NULL)
+	while ((token = strtok(NULL, ",")) != NULL)
 	{
 		if (size >= capacity)
 		{

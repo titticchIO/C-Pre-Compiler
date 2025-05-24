@@ -21,7 +21,7 @@ bool verb = false;
 //     if (fOutput == NULL)
 //         printf("%s", output);
 //     else
-//         write_in_output_file(); // DA FAREEEE PER MATTIA
+//         write_in_output_file();
 // }
 
 int main()
@@ -29,7 +29,7 @@ int main()
     char *input[] = {"-i", "test2.c", "-v", "--out=test_verbose.txt"};
 
     int linput = 4;
-    leggi_args(linput, input); // DA SISTEMARE PER MATTIA
+    leggi_args(linput, input); 
     process_file(fInput, true);
     addDimOutput();
     if (verb)
@@ -37,5 +37,5 @@ int main()
     if (fOutput == NULL)
         printf("%s", output);
     else
-        write_in_output_file(); // DA FAREEEE PER MATTIA
+        write_in_output_file(); 
 };
