@@ -384,41 +384,42 @@ char **get_invalid_variables()
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(char *riga, int *count)
 {
+	// Copy the original string to not modify it
 	char *str = strdup(riga);
 	if (!str)
 		return NULL;
-
+	// Create an array to contain the variables
 	int capacity = 10;
 	int size = 0;
-	char **variabili = malloc(capacity * sizeof(char *));
-	if (!variabili)
+	char **variables = malloc(capacity * sizeof(char *));
+	if (!variables)
 	{
 		free(str);
 		return NULL;
 	}
-
+	// If the line contains ( and ) without any = before it is not a variable declaration line
 	char *open_parentesis = strchr(str, '(');
 	char *equals = strchr(str, '=');
 	if (open_parentesis != NULL && strchr(str, ')') != NULL &&
 		(equals == NULL || open_parentesis < equals))
 	{
 		free(str);
-		free(variabili);
+		free(variables);
 		return NULL;
 	}
-
+	// Extract the first word from the line
 	char *type_end = strchr(str, ' ');
 	if (!type_end)
 	{
 		free(str);
-		free(variabili);
+		free(variables);
 		return NULL;
 	}
 	size_t type_len = type_end - str;
 	char type[64];
 	strncpy(type, str, type_len);
 	type[type_len] = '\0';
-
+	// If it is among "return", "enum", "union" or typedef ignore the line
 	if (
 		!type ||
 		strcmp(type, "return") == 0 ||
@@ -428,35 +429,42 @@ char **get_variabili(char *riga, int *count)
 		strchr(type, '=') != NULL)
 	{
 		free(str);
-		free(variabili);
+		free(variables);
 		return NULL;
 	}
-
+	// Tokenize the line on the ','
 	char *g_v_saveptr;
 	char *token = strtok_r(str, ",", &g_v_saveptr);
 	int first = true;
+	// Iterate through the tokens
 	do
 	{
+		// Trim the token
 		char *trimmed = trim(token);
 		if (!trimmed)
 		{
 			printf("Error while trimming");
 			continue;
 		}
+		// Additional procedure for the first token
 		if (first)
 		{
 			first = false;
 			int base_types = 1;
+			// Discard the types before the variable
 			trimmed = discard_types(trimmed, &base_types);
+			// If there are no  base types
 			if (base_types == 0)
 			{
+				// Check if the entire token is a previously found variable
 				if (contains(verbose.valid_variables, verbose.valid_variables_count, trimmed) ||
 					contains(get_invalid_variables(), verbose.invalid_variables_count, trimmed))
 				{
 					free(str);
-					free(variabili);
+					free(variables);
 					return NULL;
 				}
+				// If not remove the first word (the custom type)
 				else
 				{
 					trimmed = trim(discard_word(trimmed));
@@ -464,85 +472,26 @@ char **get_variabili(char *riga, int *count)
 			}
 			else
 			{
-				// Se sono stati trovati tipi, mantieni la stringa così com'è
+				// If the type was removed trim the token further
 				trimmed = trim(trimmed);
 			}
 		}
-
+		// If there is no space allocate some more
 		if (size >= capacity)
 		{
 			capacity *= 2;
-			variabili = realloc(variabili, capacity * sizeof(char *));
-			if (!variabili)
+			variables = realloc(variables, capacity * sizeof(char *));
+			if (!variables)
 				break;
 		}
-		variabili[size++] = trimmed;
+		// Add the variable to the array
+		variables[size++] = trimmed;
 	} while ((token = strtok_r(NULL, ",", &g_v_saveptr)) != NULL);
 
 	free(str);
 	*count = size;
-	return variabili;
+	return variables;
 }
-/*
-// Inizio parsing variabili
-	int base_types = 0;
-	char *token = strtok(line_copy, ",");
-	int found = 0;
-
-	while (token) {
-		char *trimmed = trim(token);
-		if (!trimmed) {
-			token = strtok(NULL, ",");
-			continue;
-		}
-
-		if (found == 0) {
-			// Primo token: rimuovi tipi
-			char *no_types = discard_types(trimmed, &base_types);
-			free(trimmed);
-			if (!no_types) {
-				token = strtok(NULL, ",");
-				continue;
-			}
-
-			if (base_types == 0) {
-				if (contains(variabili, *count, no_types)) {
-					free(no_types);
-					free(line_copy);
-					for (int i = 0; i < *count; i++)
-						free(variabili[i]);
-					free(variabili);
-					return NULL;
-				}
-				char *no_word = discard_word(no_types);
-				free(no_types);
-				trimmed = trim(no_word);
-				free(no_word);
-			} else {
-				trimmed = no_types;
-			}
-		}
-
-		if (*count >= capacity) {
-			capacity *= 2;
-			char **temp = realloc(variabili, capacity * sizeof(char *));
-			if (!temp) {
-				free(trimmed);
-				break;
-			}
-			variabili = temp;
-		}
-
-		variabili[*count] = trimmed;
-		(*count)++;
-		found++;
-		token = strtok(NULL, ",");
-	}
-
-	free(line_copy);
-	return variabili;
-}
- */
 
 void free_tokens(char **tokens, int count)
 {
@@ -841,6 +790,7 @@ void printVerbose()
 
 void init_verbose()
 {
+	nErrori = 0;
 	verbose.comments_deleted = 0;
 	verbose.variables_found = 0;
 	verbose.valid_variables = NULL;

@@ -24,7 +24,7 @@ struct Errore
     int numeroRiga;       // Line number
     char *identificatore; // Identifier
 };
-int nErrori; // Number of errors
+extern int nErrori; // Number of errors
 
 struct File_sizes
 {
