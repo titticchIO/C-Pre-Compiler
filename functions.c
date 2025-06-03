@@ -165,10 +165,10 @@ char *discard_types(const char *line, int *base_types)
 	char *line_copy = strdup(line);
 	if (!line_copy)
 		return NULL;
-
+	char *d_t_saveptr;
 	while (1)
 	{
-		char *token = strtok(line_copy, " \t");
+		char *token = strtok_r(line_copy, " \t", &d_t_saveptr);
 		if (!token)
 			break;
 
@@ -180,7 +180,7 @@ char *discard_types(const char *line, int *base_types)
 			if (strcmp(token, keywords[i]) == 0)
 				is_keyword = 1;
 
-		char *next = strtok(NULL, "");
+		char *next = strtok_r(NULL, "", &d_t_saveptr);
 		if (is_type)
 		{
 			count++;
@@ -432,68 +432,43 @@ char **get_variabili(char *riga, int *count)
 		return NULL;
 	}
 
-	char *token = strtok(str, ",");
-	// Primo token: copia token in first_token e poi trimmalo
-	char *first_token_raw = strdup(token);
-	if (!first_token_raw)
+	char *g_v_saveptr;
+	char *token = strtok_r(str, ",", &g_v_saveptr);
+	int first = true;
+	do
 	{
-		free(str);
-		free(variabili);
-		return NULL;
-	}
-	char *first_token = trim(first_token_raw);
-	free(first_token_raw);
-	if (!first_token)
-	{
-		free(str);
-		free(variabili);
-		return NULL;
-	}
-	int base_types = 0;
-	char *first_token_no_types = discard_types(first_token, &base_types);
-	free(first_token);
-	if (!first_token_no_types)
-	{
-		free(str);
-		free(variabili);
-		return NULL;
-	}
-	if (base_types == 0)
-	{
-		if (contains(verbose.valid_variables, verbose.valid_variables_count, first_token_no_types) ||
-			contains(get_invalid_variables(), verbose.invalid_variables_count, first_token_no_types))
+		char *trimmed = trim(token);
+		if (!trimmed)
 		{
-			free(str);
-			free(first_token_no_types);
-			free(variabili);
-			return NULL;
+			printf("Error while trimming");
+			continue;
 		}
-		else
+		if (first)
 		{
-			char *tmp = discard_word(first_token_no_types);
-			free(first_token_no_types);
-			first_token_no_types = tmp;
-			if (!first_token_no_types)
+			first = false;
+			int base_types = 1;
+			trimmed = discard_types(trimmed, &base_types);
+			if (base_types == 0)
 			{
-				free(str);
-				free(variabili);
-				return NULL;
+				if (contains(verbose.valid_variables, verbose.valid_variables_count, trimmed) ||
+					contains(get_invalid_variables(), verbose.invalid_variables_count, trimmed))
+				{
+					free(str);
+					free(variabili);
+					return NULL;
+				}
+				else
+				{
+					trimmed = trim(discard_word(trimmed));
+				}
+			}
+			else
+			{
+				// Se sono stati trovati tipi, mantieni la stringa così com'è
+				trimmed = trim(trimmed);
 			}
 		}
-	}
-	char *final_trim = trim(first_token_no_types);
-	free(first_token_no_types);
-	if (!final_trim)
-	{
-		free(str);
-		free(variabili);
-		return NULL;
-	}
-	variabili[size++] = final_trim;
 
-	// Token successivi: solo trim
-	while ((token = strtok(NULL, ",")) != NULL)
-	{
 		if (size >= capacity)
 		{
 			capacity *= 2;
@@ -501,15 +476,73 @@ char **get_variabili(char *riga, int *count)
 			if (!variabili)
 				break;
 		}
-		char *trimmed = trim(token);
-		if (trimmed)
-			variabili[size++] = trimmed;
-	}
+		variabili[size++] = trimmed;
+	} while ((token = strtok_r(NULL, ",", &g_v_saveptr)) != NULL);
 
 	free(str);
 	*count = size;
 	return variabili;
 }
+/*
+// Inizio parsing variabili
+	int base_types = 0;
+	char *token = strtok(line_copy, ",");
+	int found = 0;
+
+	while (token) {
+		char *trimmed = trim(token);
+		if (!trimmed) {
+			token = strtok(NULL, ",");
+			continue;
+		}
+
+		if (found == 0) {
+			// Primo token: rimuovi tipi
+			char *no_types = discard_types(trimmed, &base_types);
+			free(trimmed);
+			if (!no_types) {
+				token = strtok(NULL, ",");
+				continue;
+			}
+
+			if (base_types == 0) {
+				if (contains(variabili, *count, no_types)) {
+					free(no_types);
+					free(line_copy);
+					for (int i = 0; i < *count; i++)
+						free(variabili[i]);
+					free(variabili);
+					return NULL;
+				}
+				char *no_word = discard_word(no_types);
+				free(no_types);
+				trimmed = trim(no_word);
+				free(no_word);
+			} else {
+				trimmed = no_types;
+			}
+		}
+
+		if (*count >= capacity) {
+			capacity *= 2;
+			char **temp = realloc(variabili, capacity * sizeof(char *));
+			if (!temp) {
+				free(trimmed);
+				break;
+			}
+			variabili = temp;
+		}
+
+		variabili[*count] = trimmed;
+		(*count)++;
+		found++;
+		token = strtok(NULL, ",");
+	}
+
+	free(line_copy);
+	return variabili;
+}
+ */
 
 void free_tokens(char **tokens, int count)
 {
@@ -591,7 +624,6 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 		free_tokens(variables, count);
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
-	// free(line_copy);
 }
 
 void process_file(char *filename, bool first)
