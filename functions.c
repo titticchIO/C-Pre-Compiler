@@ -152,10 +152,6 @@ char *discard_word(const char *line)
 // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
 char *discard_types(const char *line, int *base_types)
 {
-	char *keywords[] = {"else", "long", "switch", "break", "case", "return", "for", "continue",
-						"goto", "sizeof", "volatile", "default", "if", "while", "do"};
-	size_t num_keywords = sizeof(keywords) / sizeof(keywords[0]);
-
 	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short",
 					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
 					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
@@ -165,61 +161,57 @@ char *discard_types(const char *line, int *base_types)
 	char *line_copy = strdup(line);
 	if (!line_copy)
 		return NULL;
-	char *d_t_saveptr;
-	while (1)
+
+	char *p = line_copy;
+	// Salta spazi iniziali
+	while (*p && isspace((unsigned char)*p))
+		p++;
+
+	char *first_non_type = p;
+
+	// Rimuovi solo i tipi base all'inizio
+	while (*p)
 	{
-		char *token = strtok_r(line_copy, " \t", &d_t_saveptr);
-		if (!token)
+		// Trova la fine della prossima parola
+		char *word_start = p;
+		while (*p && !isspace((unsigned char)*p))
+			p++;
+		size_t word_len = p - word_start;
+		if (word_len == 0)
 			break;
 
-		int is_type = 0, is_keyword = 0;
-		for (size_t i = 0; i < num_types; i++)
-			if (strcmp(token, types[i]) == 0)
-				is_type = 1;
-		for (size_t i = 0; i < num_keywords; i++)
-			if (strcmp(token, keywords[i]) == 0)
-				is_keyword = 1;
+		char word[64];
+		strncpy(word, word_start, word_len);
+		word[word_len] = '\0';
 
-		char *next = strtok_r(NULL, "", &d_t_saveptr);
+		int is_type = 0;
+		for (size_t i = 0; i < num_types; i++)
+			if (strcmp(word, types[i]) == 0)
+				is_type = 1;
+
 		if (is_type)
 		{
 			count++;
-			if (next)
-			{
-				while (*next == ' ' || *next == '\t')
-					next++;
-				memmove(line_copy, next, strlen(next) + 1);
-			}
-			else
-			{
-				line_copy[0] = '\0';
-			}
-		}
-		else if (is_keyword)
-		{
-			if (next)
-			{
-				while (*next == ' ' || *next == '\t')
-					next++;
-				memmove(line_copy, next, strlen(next) + 1);
-			}
-			else
-			{
-				line_copy[0] = '\0';
-			}
 		}
 		else
 		{
+			// Non è un tipo base: fermati qui
+			first_non_type = word_start;
 			break;
 		}
-	}
-	char *end = strpbrk(line_copy, " =;\t\n");
-	if (end != NULL)
-		*end = '\0';
-	*base_types = count;
-	return line_copy; // nuova stringa modificata
-}
 
+		// Salta eventuali spazi dopo la parola
+		while (*p && isspace((unsigned char)*p))
+			p++;
+
+		first_non_type = p;
+	}
+
+	char *result = strdup(first_non_type);
+	free(line_copy);
+	*base_types = count;
+	return result;
+}
 // Daniele
 /*
 1. Il primo carattere in un identificatore deve essere una lettera o
@@ -340,7 +332,7 @@ int discard_segment(char *s, char starter, char ending)
 	char *start = strchr(s, starter);
 	if (start == NULL)
 		return 0;
-	char *end = strchr(start + 1, ending);
+	char *end = strrchr(s, ending);
 	char *equals = strchr(s, '=');
 
 	if (equals != NULL && start != NULL && end != NULL && start < end)
@@ -450,7 +442,7 @@ char **get_variabili(char *riga, int *count)
 		if (first)
 		{
 			first = false;
-			int base_types = 1;
+			int base_types = 0;
 			// Discard the types before the variable
 			trimmed = discard_types(trimmed, &base_types);
 			// If there are no  base types
@@ -536,13 +528,14 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	while (partial != NULL)
 	{
 		char **variables = get_variabili(partial, &count);
+		printf("Riga %d: %s\n", *nRigaOrig, partial);
 		for (int i = 0; i < count; i++)
 		{
 			verbose.variables_found++;
 			// printf("%s\n", nomeFile);
 			// printf("%d\n", *nRigaOrig);
-			// printf("Riga: %s\n  ➤ Variabile %d: '%s' | %s\n", line, i + 1, variables[i],
-			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
+			printf("➤ Variabile %d: '%s' | %s\n", i + 1, variables[i],
+				   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			if (is_invalid(variables[i]))
 			{
 				verbose.invalid_variables_count++;
@@ -572,6 +565,7 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 		}
 		free_tokens(variables, count);
 		partial = strtok_r(NULL, ";", &saveptr);
+		printf("\n");
 	}
 }
 

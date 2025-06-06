@@ -26,10 +26,10 @@ bool verb = false;
 
 int main()
 {
-    char *input[] = {"-i", "test2.c", "-v", "--out=test_verbose.txt"};
-
+    char *input[] = {"-i", "test1.c", "-v", "--out=test_output.txt"};
+    // char *input[] = {"-i", "test_single_line.c", "-v", "--out=test_output.txt"};
     int linput = 4;
-    leggi_args(linput, input); 
+    leggi_args(linput, input);
     process_file(fInput, true);
     addDimOutput();
     if (verb)
@@ -37,5 +37,5 @@ int main()
     if (fOutput == NULL)
         printf("%s", output);
     else
-        write_in_output_file(); 
+        write_in_output_file();
 };
