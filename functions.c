@@ -156,8 +156,11 @@ char *discard_types(const char *line, int *base_types)
 					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
 					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
 	size_t num_types = sizeof(types) / sizeof(types[0]);
-
 	int count = 0;
+	int is_type;
+	char word[64];
+	char *result = NULL;
+
 	char *line_copy = strdup(line);
 	if (!line_copy)
 		return NULL;
@@ -166,7 +169,6 @@ char *discard_types(const char *line, int *base_types)
 	// Salta spazi iniziali
 	while (*p && isspace((unsigned char)*p))
 		p++;
-
 	char *first_non_type = p;
 
 	// Rimuovi solo i tipi base all'inizio
@@ -176,19 +178,19 @@ char *discard_types(const char *line, int *base_types)
 		char *word_start = p;
 		while (*p && !isspace((unsigned char)*p))
 			p++;
+
+		// Estrai la parola
 		size_t word_len = p - word_start;
 		if (word_len == 0)
 			break;
-
-		char word[64];
 		strncpy(word, word_start, word_len);
 		word[word_len] = '\0';
 
-		int is_type = 0;
+		// Conteggio dei tipi
+		is_type = 0;
 		for (size_t i = 0; i < num_types; i++)
 			if (strcmp(word, types[i]) == 0)
 				is_type = 1;
-
 		if (is_type)
 		{
 			count++;
@@ -199,15 +201,12 @@ char *discard_types(const char *line, int *base_types)
 			first_non_type = word_start;
 			break;
 		}
-
 		// Salta eventuali spazi dopo la parola
 		while (*p && isspace((unsigned char)*p))
 			p++;
-
 		first_non_type = p;
 	}
-
-	char *result = strdup(first_non_type);
+	result = strdup(first_non_type);
 	free(line_copy);
 	*base_types = count;
 	return result;

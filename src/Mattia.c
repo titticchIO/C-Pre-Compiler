@@ -146,58 +146,65 @@ void discard_word(char *line) // elimina dalla riga la prima parola (compresi sp
 	}
 }
 
-int discard_types(char *line) // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
+// elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
+char *discard_types(const char *line, int *base_types)
 {
-	char *keywords[] = {"else", "long", "switch", "break", "case", "return", "for", "continue",
-						"goto", "sizeof", "volatile", "default", "if", "while", "do"};
-	size_t num_keywords = sizeof(keywords) / sizeof(keywords[0]);
-
 	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short",
 					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
 					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
 	size_t num_types = sizeof(types) / sizeof(types[0]);
-
 	int count = 0;
-	while (1) // il ciclo infinito termina quando non si trovano più token
+	int is_type;
+	char word[64];
+	char *result = NULL;
+
+	char *line_copy = strdup(line);
+	if (!line_copy)
+		return NULL;
+
+	char *p = line_copy;
+	// Salta spazi iniziali
+	while (*p && isspace((unsigned char)*p))
+		p++;
+	char *first_non_type = p;
+
+	// Rimuovi solo i tipi base all'inizio
+	while (*p)
 	{
-		// usa una copia per non compromettere line
-		char temp[256];
-		strncpy(temp, line, sizeof(temp));
-		temp[sizeof(temp) - 1] = '\0';
+		// Trova la fine della prossima parola
+		char *word_start = p;
+		while (*p && !isspace((unsigned char)*p))
+			p++;
 
-		// trova il primo token
-		char *token = strtok(temp, " \t");
-		if (!token)
+		// Estrai la parola
+		size_t word_len = p - word_start;
+		if (word_len == 0)
 			break;
+		strncpy(word, word_start, word_len);
+		word[word_len] = '\0';
 
-		// verifica che il token sia un tipo o una keyword
-		int is_type = 0, is_keyword = 0;
+		// Conteggio dei tipi
+		is_type = 0;
 		for (size_t i = 0; i < num_types; i++)
-			if (strcmp(token, types[i]) == 0)
+			if (strcmp(word, types[i]) == 0)
 				is_type = 1;
-
-		for (size_t i = 0; i < num_keywords; i++)
-			if (strcmp(token, keywords[i]) == 0)
-				is_keyword = 1;
-
-		// conteggio
 		if (is_type)
 		{
-			discard_word(line);
 			count++;
-		}
-		else if (is_keyword)
-		{
-			discard_word(line);
 		}
 		else
 		{
+			// Non è un tipo base: fermati qui
+			first_non_type = word_start;
 			break;
 		}
+		// Salta eventuali spazi dopo la parola
+		while (*p && isspace((unsigned char)*p))
+			p++;
+		first_non_type = p;
 	}
-	char *end = strpbrk(line, " =;\t\n");
-	if (end != NULL)
-		*end = '\0';
-
-	return count;
+	result = strdup(first_non_type);
+	free(line_copy);
+	*base_types = count;
+	return result;
 }

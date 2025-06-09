@@ -24,12 +24,12 @@ bool verb = false;
 //         write_in_output_file();
 // }
 
-int main()
+int main(int argc, char *argv[])
 {
-    char *input[] = {"-i", "test1.c", "-v", "--out=test_output.txt"};
+    // char *input[] = {"-i", "test1.c", "-v", "--out=test_output.txt"};
     // char *input[] = {"-i", "test_single_line.c", "-v", "--out=test_output.txt"};
-    int linput = 4;
-    leggi_args(linput, input);
+    // int linput = 4;
+    leggi_args(argc, argv);
     process_file(fInput, true);
     addDimOutput();
     if (verb)
