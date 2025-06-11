@@ -11,7 +11,6 @@
 
 extern bool verb;
 extern char *output;
-extern int iOutput;
 extern int lOld;
 
 extern char *fInput;
@@ -52,9 +51,8 @@ struct Verbose verbose;
 
 // Mattia
 
-char *read_include_filename(const char *to_read_row);   // Returns the name of the file to include
+char *extract_filename(const char *to_read_row);        // Returns the name of the file to include
 char *read_file(const char *to_read);                   // Returns the content of the specified file
-int *file_size(const char *filename);                   // Returns dimensions = [number of lines, size in bytes]
 void write_in_output_file();                            // Writes the processed code to the output file
 char *discard_word(const char *line);                   // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
 char *discard_types(const char *line, int *base_types); // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
@@ -85,7 +83,7 @@ void process_file(char *filename, bool first);     // Processes a file
 void addFile(char *fileName, int size, int lines); // Adds a file to the verbose structure
 void printVerbose();                               // Prints verbose information
 void init_verbose();                               // Initializes the verbose structure
-bool leggi_args(int argv, char *args[]);           // Reads command-line arguments
+void read_args(int argv, char *args[]);            // Reads command-line arguments
 void addDimOutput();                               // Updates the output file size in the verbose structure
 
 #endif

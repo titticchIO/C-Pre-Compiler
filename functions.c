@@ -2,11 +2,10 @@
 #include <malloc.h>
 
 char *output = NULL;
-int iOutput = 0;
 int lenOld = 0;
 
 // Mattia
-char *read_include_filename(const char *to_read_row)
+char *extract_filename(const char *to_read_row)
 {
 	char buffer[512];
 	char *token, *start, *end;
@@ -71,47 +70,6 @@ char *read_file(const char *to_read)
 	content[size] = '\0';
 	fclose(file);
 	return content;
-}
-
-int *file_size(const char *filename) // ritorna dimenensione = [numero di righe, dimensione in byte]
-{
-	int *rows_size; // array che contiene due elementi (righe file e dimensione in byte)
-	int c;
-	int rows = 0;
-	long size;
-	FILE *file;
-
-	file = fopen(filename, "r");
-	if (!file)
-	{
-		// printf("Impossibile aprire il file %s.\n", file);
-		return NULL;
-	}
-
-	rows_size = malloc(2 * sizeof(int)); // allocazione dinamica della memoria
-
-	// calcolo la dimensione del file con fseek(),ftell()
-	fseek(file, 0, SEEK_END);
-	size = ftell(file);
-	rewind(file);
-	// conteggio righe
-	while ((c = fgetc(file)) != EOF) // leggo ogni carattere e se '\n', -> riga finita
-	{
-		if (c == '\n')
-		{
-			rows++;
-		}
-	}
-
-	// se il file non è vuoto e non termina con \n, aggiungi 1 per l'ultima riga
-	if (size > 0 && c != '\n')
-	{
-		rows++;
-	}
-	rows_size[0] = rows;
-	rows_size[1] = size;
-	fclose(file);
-	return rows_size;
 }
 
 void write_in_output_file()
@@ -240,7 +198,7 @@ bool is_keyword(char variabile[])
 // Ritorna 1 se l'identificatore è invalido, 0 altrimenti
 int is_invalid(char variabile[])
 {
-	if (isdigit(variabile[0]) || is_keyword(variabile) || strlen(variabile) > 31)
+	if (isdigit(variabile[0]) || is_keyword(variabile) || strlen(variabile) > 31 || strlen(variabile) == 0)
 	{
 		return 1;
 	}
@@ -527,14 +485,14 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	while (partial != NULL)
 	{
 		char **variables = get_variabili(partial, &count);
-		printf("Riga %d: %s\n", *nRigaOrig, partial);
+		// printf("Riga %d: %s\n", *nRigaOrig, partial);
 		for (int i = 0; i < count; i++)
 		{
 			verbose.variables_found++;
 			// printf("%s\n", nomeFile);
 			// printf("%d\n", *nRigaOrig);
-			printf("➤ Variabile %d: '%s' | %s\n", i + 1, variables[i],
-				   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
+			// printf("➤ Variabile %d: '%s' | %s\n", i + 1, variables[i],
+			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
 			if (is_invalid(variables[i]))
 			{
 				verbose.invalid_variables_count++;
@@ -564,22 +522,19 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 		}
 		free_tokens(variables, count);
 		partial = strtok_r(NULL, ";", &saveptr);
-		printf("\n");
 	}
 }
 
 void process_file(char *filename, bool first)
 {
 	char *file_text;
-	char *noComments;
-	int *filesize = file_size(filename);
 	file_text = read_file(filename);
 	if (!file_text)
 	{
 		printf("Errore nella lettura del file %s", filename);
 		exit(-1);
 	}
-	noComments = manageFile(file_text, filename);
+	manageFile(file_text, filename);
 }
 
 void addFile(char *fileName, int size, int lines)
@@ -682,7 +637,7 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 		alreadyAdded = addCommentCounter();
 	}
 
-	char *include = read_include_filename(riga);
+	char *include = extract_filename(riga);
 	if (include == NULL)
 	{
 		if (strlen(rigaPulita) != 0)
@@ -696,9 +651,6 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 	}
 	else
 	{
-
-		int *sizes = file_size(include);
-		// addFile(include, sizes[1], sizes[0]);
 		process_file(include, false);
 	}
 	return inComment;
@@ -781,54 +733,91 @@ void printVerbose()
 	}
 }
 
-void init_verbose()
+void read_args(int argv, char *args[])
 {
-	nErrori = 0;
-	verbose.comments_deleted = 0;
-	verbose.variables_found = 0;
-	verbose.valid_variables = NULL;
-	verbose.invalid_variables_count = 0;
-	verbose.invalid_variables = NULL;
-	verbose.input_file_bytes = 0;
-	verbose.input_file_lines = 0;
-	verbose.output_file_bytes = 0;
-	verbose.output_file_lines = 0;
-	verbose.files_included = 0;
-	verbose.file_sizes = NULL;
-}
-
-bool leggi_args(int argv, char *args[])
-{
-	for (int i = 0; i < argv; i++)
+	switch (argv - 1)
 	{
-		char *attuale = args[i];
-		// printf("%s\n", attuale);
-		if (strcmp(attuale, "-i") == 0)
-			fInput = args[i + 1]; //-i
-		else if (strstr(attuale, "--in") != NULL)
-		{ //--in
-			char *valore = strchr(attuale, '=');
-			if (valore && *(valore + 1) != '\0')
-			{
-				fInput = valore + 1;
-			}
-		}
-		else if (strcmp(attuale, "-o") == 0)
-			fOutput = args[i + 1];
-
-		else if (strstr(attuale, "--out") != NULL)
-		{ //--out
-			char *valore = strchr(attuale, '=');
-			if (valore && *(valore + 1) != '\0')
-			{
-				fOutput = valore + 1;
-			}
-		}
-
-		else if (strcmp(attuale, "-v") == 0 || strcmp(attuale, "--verbose") == 0)
+	case 0:
+		fprintf(stderr, "No arguments found\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n");
+		exit(1);
+		break;
+	case 1:
+		if (strncmp(args[1], "--in=", 5) == 0)
+			fInput = args[1] + 5;
+		else
+			fInput = args[1];
+		break;
+	case 2:
+		// un argomento deve essere -v e l'altro deve essere fInput
+		if (strcmp(args[1], "-v") == 0 || strcmp(args[2], "-v") == 0)
+		{
+			char *file = (strcmp(args[1], "-v") == 0) ? args[2] : args[1];
 			verb = true;
+			if (strncmp(file, "--in=", 5) == 0)
+				fInput = file + 5;
+			else
+				fInput = file;
+		}
+		else if (strcmp(args[1], "-i") == 0)
+		{
+			fInput = args[2];
+		}
+		else if (strncmp(args[1], "--in=", 5) == 0 && strncmp(args[2], "--out=", 6) == 0)
+		{
+			fInput = args[1] + 5;
+			fOutput = args[2] + 6;
+		}
+		else if (strncmp(args[2], "--in=", 5) == 0 && strncmp(args[1], "--out=", 6) == 0)
+		{
+			fInput = args[2] + 5;
+			fOutput = args[1] + 6;
+		}
+		else
+		{
+			fprintf(stderr, "Arguments not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n");
+			exit(1);
+		}
+		break;
+	default:
+		for (int i = 1; i < argv; i++)
+		{
+			char *attuale = args[i];
+			if (attuale[0] == '-')
+			{
+				switch (attuale[1])
+				{
+				case 'i':
+					if (attuale[2] == '\0' && i + 1 < argv)
+						fInput = args[++i];
+					break;
+				case 'o':
+					if (attuale[2] == '\0' && i + 1 < argv)
+						fOutput = args[++i];
+					break;
+				case 'v':
+					if (attuale[2] == '\0')
+						verb = true;
+					break;
+				case '-':
+					if (strncmp(attuale, "--in=", 5) == 0)
+						fInput = attuale + 5;
+					else if (strncmp(attuale, "--out=", 6) == 0)
+						fOutput = attuale + 6;
+					else if (strcmp(attuale, "--verbose") == 0)
+						verb = true;
+					break;
+				default:
+					fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", attuale);
+					exit(1);
+				}
+			}
+			else
+			{
+				fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", attuale);
+				exit(1);
+			}
+		}
 	}
-	return verb;
 }
 
 void addDimOutput()
