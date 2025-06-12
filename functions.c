@@ -5,6 +5,8 @@ char *output = NULL;
 int lenOld = 0;
 
 // Mattia
+
+// Estrae il nome del file da includere da una riga di inclusione
 char *extract_filename(const char *to_read_row)
 {
 	char buffer[512];
@@ -41,6 +43,7 @@ char *extract_filename(const char *to_read_row)
 	return filename;
 }
 
+// Estrae il testo del file specificato
 char *read_file(const char *to_read)
 {
 	char *content;
@@ -72,6 +75,7 @@ char *read_file(const char *to_read)
 	return content;
 }
 
+// Scrive il codice processato nel file di output
 void write_in_output_file()
 {
 	FILE *file;
@@ -210,7 +214,7 @@ int is_invalid(char variabile[])
 	return 0;
 }
 
-// Isola l'identificatore
+// Estrae un identificatore da un token
 char *trim(const char *str)
 {
 	// Crea una copia interna della stringa di input
@@ -283,7 +287,7 @@ void replace(char *s, int start, int end)
 		s[i] = ' ';
 }
 
-// Elimina gli array dalla stringa
+// Elimina il segmento tra i caratteri starter e ending dalla stringa s
 int discard_segment(char *s, char starter, char ending)
 {
 	char *start = strchr(s, starter);
@@ -302,7 +306,7 @@ int discard_segment(char *s, char starter, char ending)
 	return 0;
 }
 
-// Controlla se la stringa s è già presente nell'array (usando la dimensione)
+// Controlla se la stringa s è già presente nell'array
 bool contains(char **array, int count, char *s)
 {
 	if (array != NULL && s != NULL)
@@ -315,7 +319,7 @@ bool contains(char **array, int count, char *s)
 	}
 	return false;
 }
-
+// Ritorna gli identificatori non validi trovati
 char **get_invalid_variables()
 {
 	if (verbose.invalid_variables_count == 0 || verbose.invalid_variables == NULL)
@@ -330,14 +334,14 @@ char **get_invalid_variables()
 
 	return list;
 }
+
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variabili(char *riga, int *count)
 {
-	// Copy the original string to not modify it
 	char *str = strdup(riga);
 	if (!str)
 		return NULL;
-	// Create an array to contain the variables
+	// Crea un array dinamico per memorizzare le variabili
 	int capacity = 10;
 	int size = 0;
 	char **variables = malloc(capacity * sizeof(char *));
@@ -346,7 +350,7 @@ char **get_variabili(char *riga, int *count)
 		free(str);
 		return NULL;
 	}
-	// If the line contains ( and ) without any = before it is not a variable declaration line
+	// Se la riga contiene ( e ) senza un = prima di essi, non è una dichiarazione di variabili
 	char *open_parentesis = strchr(str, '(');
 	char *equals = strchr(str, '=');
 	if (open_parentesis != NULL && strchr(str, ')') != NULL &&
@@ -356,56 +360,56 @@ char **get_variabili(char *riga, int *count)
 		free(variables);
 		return NULL;
 	}
-	// Extract the first word from the line
-	char *type_end = strchr(str, ' ');
-	if (!type_end)
+	// Estrae la prima parola dalla riga
+	char *first_space = strchr(str, ' ');
+	if (!first_space)
 	{
 		free(str);
 		free(variables);
 		return NULL;
 	}
-	size_t type_len = type_end - str;
-	char type[64];
-	strncpy(type, str, type_len);
-	type[type_len] = '\0';
-	// If it is among "return", "enum", "union" or typedef ignore the line
+	size_t first_word_len = first_space - str;
+	char first_word[64];
+	strncpy(first_word, str, first_word_len);
+	first_word[first_word_len] = '\0';
+	// Se è tra "return", "enum", "union" o "typedef" ignora la riga
 	if (
-		!type ||
-		strcmp(type, "return") == 0 ||
-		strcmp(type, "enum") == 0 ||
-		strcmp(type, "union") == 0 ||
-		strcmp(type, "typedef") == 0 ||
-		strchr(type, '=') != NULL)
+		!first_word ||
+		strcmp(first_word, "return") == 0 ||
+		strcmp(first_word, "enum") == 0 ||
+		strcmp(first_word, "union") == 0 ||
+		strcmp(first_word, "typedef") == 0 ||
+		strchr(first_word, '=') != NULL)
 	{
 		free(str);
 		free(variables);
 		return NULL;
 	}
-	// Tokenize the line on the ','
+	// Tokenizza la riga sulle virgole
 	char *g_v_saveptr;
 	char *token = strtok_r(str, ",", &g_v_saveptr);
 	int first = true;
-	// Iterate through the tokens
+	// Itera sui token
 	do
 	{
-		// Trim the token
+		// Trimma il token
 		char *trimmed = trim(token);
 		if (!trimmed)
 		{
 			printf("Error while trimming");
 			continue;
 		}
-		// Additional procedure for the first token
+		// Controlli aggiuntivi per il primo token
 		if (first)
 		{
 			first = false;
 			int base_types = 0;
-			// Discard the types before the variable
+			// Conta i tipi di base e li rimuove
 			trimmed = discard_types(trimmed, &base_types);
-			// If there are no  base types
+			// Se non sono stati trovati tipi di base
 			if (base_types == 0)
 			{
-				// Check if the entire token is a previously found variable
+				// Controlla se l'intero token è una variabile trovata precedentemente
 				if (contains(verbose.valid_variables, verbose.valid_variables_count, trimmed) ||
 					contains(get_invalid_variables(), verbose.invalid_variables_count, trimmed))
 				{
@@ -413,7 +417,7 @@ char **get_variabili(char *riga, int *count)
 					free(variables);
 					return NULL;
 				}
-				// If not remove the first word (the custom type)
+				// Altrimenti rimuovi la prima parola (il tipo custom)
 				else
 				{
 					trimmed = trim(discard_word(trimmed));
@@ -421,11 +425,11 @@ char **get_variabili(char *riga, int *count)
 			}
 			else
 			{
-				// If the type was removed trim the token further
+				// Se sono stati trovati tipi di base, trimma nuovamente
 				trimmed = trim(trimmed);
 			}
 		}
-		// If there is no space allocate some more
+		// Se non c'è spazio nell'array, alloca più spazio
 		if (size >= capacity)
 		{
 			capacity *= 2;
@@ -433,7 +437,7 @@ char **get_variabili(char *riga, int *count)
 			if (!variables)
 				break;
 		}
-		// Add the variable to the array
+		// Aggiungi la variabile all'array
 		variables[size++] = trimmed;
 	} while ((token = strtok_r(NULL, ",", &g_v_saveptr)) != NULL);
 
@@ -442,15 +446,15 @@ char **get_variabili(char *riga, int *count)
 	return variables;
 }
 
+// Libera lo spazio occupato dall'array
 void free_tokens(char **tokens, int count)
 {
-	// Libera lo spazio occupato dall'array
 	for (int i = 0; i < count; i++)
 		free(tokens[i]);
 	free(tokens);
 }
-
-void count_variables(char line[], int *nRigaOrig, char *nomeFile)
+// Conta le variabili in una riga e aggiorna i contatori in verbose
+void count_variables(char line[], int *current_line_num, char *filename)
 {
 	char *line_copy = strdup(line);
 	if (!line_copy)
@@ -458,23 +462,26 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 		fprintf(stderr, "Errore di allocazione memoria\n");
 		return;
 	}
-	// Remove whitespaces from the front and end of the line
+
+	// Rimuovi gli spazi iniziali e finali dalla riga
 	while (isspace((unsigned char)*line_copy))
 		line_copy++;
 	char *end = line_copy + strlen(line_copy) - 1;
 	while (end > line_copy && isspace((unsigned char)*end) != 0)
 		end--;
-	end[1] = '\0'; // Aggiungi il terminatore di stringa
+	end[1] = '\0';
+
+	// Se la riga non termina con ;, non è una dichiarazione di variabili
 	if (line_copy[strlen(line_copy) - 1] != ';')
 	{
-		// free(line_copy);
 		return;
 	}
-	int count = 0;
+
+	int count = 0; // contatore delle variabili trovate
 	char *partial;
 	char *saveptr; // Puntatore per strtok_r
 
-	// Discard arrays and strings from the line
+	// Elimina array e stringhe dalla riga
 	while (discard_segment(line_copy, '{', '}'))
 		;
 	while (discard_segment(line_copy, '"', '"'))
@@ -484,23 +491,24 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 	partial = strtok_r(line_copy, ";", &saveptr);
 	while (partial != NULL)
 	{
+		// Estrae le variabili
 		char **variables = get_variabili(partial, &count);
-		// printf("Riga %d: %s\n", *nRigaOrig, partial);
+		// printf("Riga %d: %s\n", *current_line_num, partial);  //DEBUG
+		// Aggiorna la struct globale verbose
 		for (int i = 0; i < count; i++)
 		{
 			verbose.variables_found++;
-			// printf("%s\n", nomeFile);
-			// printf("%d\n", *nRigaOrig);
+			// printf("%s\n", filename);  //DEBUG
+			// printf("%d\n", *current_line_num);  //DEBUG
 			// printf("➤ Variabile %d: '%s' | %s\n", i + 1, variables[i],
-			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");
+			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");  //DEBUG
 			if (is_invalid(variables[i]))
 			{
 				verbose.invalid_variables_count++;
-				addErrore(nomeFile, *nRigaOrig, variables[i]);
+				add_invalid_variable(filename, *current_line_num, variables[i]);
 			}
 			else
 			{
-				// Aggiungi variables[i] a verbose.variables
 				verbose.valid_variables = realloc(verbose.valid_variables, (verbose.valid_variables_count + 1) * sizeof(char *));
 				if (!verbose.valid_variables)
 				{
@@ -520,11 +528,12 @@ void count_variables(char line[], int *nRigaOrig, char *nomeFile)
 				verbose.valid_variables_count++;
 			}
 		}
+		// Libera l'array di variabili
 		free_tokens(variables, count);
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
 }
-
+// Processa il file specificato e gestisce le inclusioni
 void process_file(char *filename, bool first)
 {
 	char *file_text;
@@ -534,9 +543,9 @@ void process_file(char *filename, bool first)
 		printf("Errore nella lettura del file %s", filename);
 		exit(-1);
 	}
-	manageFile(file_text, filename);
+	manage_file(file_text, filename);
 }
-
+// Aggiunge il file specificato alla lista dei file processati
 void addFile(char *fileName, int size, int lines)
 {
 	verbose.file_sizes = realloc(verbose.file_sizes, (verbose.files_included + 1) * sizeof(struct File_sizes));
@@ -547,17 +556,17 @@ void addFile(char *fileName, int size, int lines)
 }
 
 // Flavio
-
-void addErrore(char *nomeFile, int nRigaOrig, char *variable)
+// Aggiunge la variabile invalida alla struct verbose
+void add_invalid_variable(char *filename, int current_line_num, char *variable)
 {
 	verbose.invalid_variables = realloc(verbose.invalid_variables, (nErrori + 1) * sizeof(struct Errore));
-	verbose.invalid_variables[nErrori].nomeFile = strdup(nomeFile); // alloca e copia la stringa
-	verbose.invalid_variables[nErrori].numeroRiga = nRigaOrig;
+	verbose.invalid_variables[nErrori].nomeFile = strdup(filename); // alloca e copia la stringa
+	verbose.invalid_variables[nErrori].numeroRiga = current_line_num;
 	verbose.invalid_variables[nErrori].identificatore = strdup(variable); // alloca e copia la stringa
 	nErrori++;
 }
-
-bool detCommentsAllLine(char *stringa)
+// Controlla se l'intera riga è un commento
+bool check_comment_line(char *stringa)
 {
 	int i = 0;
 	while (stringa[i] == ' ')
@@ -567,61 +576,62 @@ bool detCommentsAllLine(char *stringa)
 	return false;
 }
 
-bool addCommentCounter()
+// Incrementa il contatore dei commenti eliminati
+bool add_comment_counter()
 {
 	if (verb)
 		verbose.comments_deleted++;
 	return true;
 }
-
-bool manageLine(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile)
+// Gestisce i commenti e le inclusioni in una riga
+bool manageLine(char *line, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile)
 {
 	bool alreadyAdded = false;
 	int lenr = p - start;
-	strncpy(riga, start, lenr);
-	riga[lenr] = '\0'; // aggiungi terminatore
+	strncpy(line, start, lenr);
+	line[lenr] = '\0'; // aggiungi terminatore
 
-	if (detCommentsAllLine(riga))
+	if (check_comment_line(line))
 	{
-		alreadyAdded = addCommentCounter();
+		alreadyAdded = add_comment_counter();
 		return inComment;
 	}
 
-	char *line_copy = strdup(riga);
+	char *line_copy = strdup(line);
 	char rigaPulita[1024] = {0}; // buffer temporaneo per la riga senza commenti
 	int iPulita = 0;
 	bool wroteSomething = false;
 	while (discard_segment(line_copy, '"', '"'))
 		;
 
-	for (int i = 0; riga[i] != '\0'; i++)
+	for (int i = 0; line[i] != '\0'; i++)
 	{
 		if (line_copy[i] == '/')
 		{
 			if (line_copy[i + 1] == '/')
 			{
 				if (!alreadyAdded)
-					alreadyAdded = addCommentCounter();
+					alreadyAdded = add_comment_counter();
 				break;
 			}
 			if (line_copy[i + 1] == '*')
 			{
 				if (!alreadyAdded)
-					alreadyAdded = addCommentCounter();
+					alreadyAdded = add_comment_counter();
 				inComment = true;
 			}
 		}
 
 		if (!inComment)
 		{
-			rigaPulita[iPulita++] = riga[i];
+			rigaPulita[iPulita++] = line[i];
 			wroteSomething = true;
 		}
 
 		if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*')
 		{
 			if (!alreadyAdded)
-				alreadyAdded = addCommentCounter();
+				alreadyAdded = add_comment_counter();
 			inComment = false;
 		}
 	}
@@ -629,15 +639,15 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 	// Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
 	if (!inComment)
 	{
-		if (wroteSomething || strlen(riga) == 0)
+		if (wroteSomething || strlen(line) == 0)
 			rigaPulita[iPulita++] = '\n';
 	}
 	else if (!alreadyAdded)
 	{
-		alreadyAdded = addCommentCounter();
+		alreadyAdded = add_comment_counter();
 	}
 
-	char *include = extract_filename(riga);
+	char *include = extract_filename(line);
 	if (include == NULL)
 	{
 		if (strlen(rigaPulita) != 0)
@@ -655,12 +665,12 @@ bool manageLine(char *riga, bool inComment, const char *start, const char *p, in
 	}
 	return inComment;
 }
-
-char *manageFile(char *originale, char *nomeFile)
+// ?
+char *manage_file(char *original, char *filename)
 {
-	int bytes = strlen(originale);
+	int bytes = strlen(original);
 	int lines = 0;
-	size_t lennew = strlen(originale); // prendo la lunghezza della stringa originale
+	size_t lennew = strlen(original); // prendo la lunghezza della stringa originale
 	size_t size_needed_for_realloc = lenOld + lennew + 1;
 	if (output == NULL)
 	{
@@ -673,7 +683,7 @@ char *manageFile(char *originale, char *nomeFile)
 	}
 	lenOld = size_needed_for_realloc;
 
-	const char *start = originale;
+	const char *start = original;
 	const char *p;
 	char riga[1024]; // buffer per contenere una riga
 
@@ -682,7 +692,7 @@ char *manageFile(char *originale, char *nomeFile)
 
 	while ((p = strchr(start, '\n')) != NULL)
 	{
-		inComment = manageLine(riga, inComment, start, p, &nRigaOrig, nomeFile);
+		inComment = manageLine(riga, inComment, start, p, &nRigaOrig, filename);
 		start = p + 1;
 		nRigaOrig++;
 		lines++;
@@ -692,15 +702,15 @@ char *manageFile(char *originale, char *nomeFile)
 	if (*start != '\0')
 	{
 		const char *pend = start + strlen(start);
-		inComment = manageLine(riga, inComment, start, pend, &nRigaOrig, nomeFile);
+		inComment = manageLine(riga, inComment, start, pend, &nRigaOrig, filename);
 		nRigaOrig++;
 		lines++;
 	}
 	if (verb)
-		addFile(nomeFile, bytes, lines);
+		addFile(filename, bytes, lines);
 	return output;
 }
-
+// Stampa le statistiche nel verbose
 void printVerbose()
 {
 	fprintf(stderr, "Verbose:\n");
@@ -732,7 +742,7 @@ void printVerbose()
 		}
 	}
 }
-
+// Legge gli argomenti della riga di comando e imposta le variabili globali
 void read_args(int argv, char *args[])
 {
 	switch (argv - 1)
@@ -819,8 +829,8 @@ void read_args(int argv, char *args[])
 		}
 	}
 }
-
-void addDimOutput()
+// Aggiunge la dimensione del file di output alla struct verbose
+void add_dim_output()
 {
 	if (verb)
 		verbose.output_file_bytes = strlen(output);

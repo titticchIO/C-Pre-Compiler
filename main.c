@@ -6,28 +6,10 @@ char *fInput = NULL;
 char *fOutput = NULL;
 bool verb = false;
 
-// int main(int argv, char *args[])
-// {
-//     init_verbose();
-//     bool verb = leggi_args(argv, args); // DA SISTEMARE PER MATTIA
-//     // Imposta verbose.file_sizes[0] con le dimensioni del file di input
-//     // int *finput_sizes = file_size(fInput);
-//     // addFile(fInput, finput_sizes[1], finput_sizes[0]);
-//     process_file(fInput, true);
-//     addDimOutput();
-//     // Stampa tutti i campi della struct verbose
-//     if (verb)
-//         printVerbose();
-//     if (fOutput == NULL)
-//         printf("%s", output);
-//     else
-//         write_in_output_file();
-// }
-
 int main(int argc, char *argv[])
 {
     // Test 1: Solo input file (output su stdout)
-    char *input[] = {"prog", "-i", "test1.c"};
+    // char *input[] = {"prog", "-i", "test1.c"};
     // Test 2: Input file con --in=
     // char *input[] = {"prog", "--in=test2.c"};
     // Test 3: Input file e output file (output su file)
@@ -49,10 +31,12 @@ int main(int argc, char *argv[])
     // Test 11: Output file con verbose
     // char *input[] = {"prog", "test1.c", "-o", "out11.txt", "-v"};
 
+    char *input[] = {"prog", "--in=test2.c", "--out=out_test.txt", "-v"};
+
     int linput = sizeof(input) / sizeof(input[0]);
     read_args(linput, input);
     process_file(fInput, true);
-    addDimOutput();
+    add_dim_output();
     if (verb)
         printVerbose();
     if (fOutput == NULL)
