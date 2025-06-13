@@ -1,5 +1,4 @@
 #include "header.h"
-#include <malloc.h>
 
 char *output = NULL;
 int lenOld = 0;
@@ -200,15 +199,15 @@ bool is_keyword(char variabile[])
 }
 
 // Ritorna 1 se l'identificatore è invalido, 0 altrimenti
-int is_invalid(char variabile[])
+int is_invalid(char variable[])
 {
-	if (isdigit(variabile[0]) || is_keyword(variabile) || strlen(variabile) > 31 || strlen(variabile) == 0)
+	if (isdigit(variable[0]) || is_keyword(variable) || strlen(variable) > 31 || strlen(variable) == 0)
 	{
 		return 1;
 	}
 
-	for (int i = 0; i < strlen(variabile); i++)
-		if (!(isalnum(variabile[i]) || variabile[i] == '_'))
+	for (int i = 0; i < strlen(variable); i++)
+		if (!(isalnum(variable[i]) || variable[i] == '_'))
 			return 1;
 
 	return 0;
@@ -330,13 +329,13 @@ char **get_invalid_variables()
 		return NULL;
 
 	for (int i = 0; i < verbose.invalid_variables_count; i++)
-		list[i] = strdup(verbose.invalid_variables[i].identificatore);
+		list[i] = strdup(verbose.invalid_variables[i].identifier);
 
 	return list;
 }
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
-char **get_variabili(char *riga, int *count)
+char **get_variables(char *riga, int *count)
 {
 	char *str = strdup(riga);
 	if (!str)
@@ -492,7 +491,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 	while (partial != NULL)
 	{
 		// Estrae le variabili
-		char **variables = get_variabili(partial, &count);
+		char **variables = get_variables(partial, &count);
 		// printf("Riga %d: %s\n", *current_line_num, partial);  //DEBUG
 		// Aggiorna la struct globale verbose
 		for (int i = 0; i < count; i++)
@@ -547,10 +546,10 @@ void process_file(char *filename, bool first)
 	manage_file(file_text, filename);
 }
 // Aggiunge il file specificato alla lista dei file processati
-void add_file(char *fileName, int size, int lines)
+void add_file(char *filename, int size, int lines)
 {
 	verbose.file_sizes = realloc(verbose.file_sizes, (verbose.files_included + 1) * sizeof(struct File_sizes));
-	verbose.file_sizes[verbose.files_included].name = strdup(fileName);
+	verbose.file_sizes[verbose.files_included].name = strdup(filename);
 	verbose.file_sizes[verbose.files_included].bytes = size;
 	verbose.file_sizes[verbose.files_included].lines = lines;
 	verbose.files_included++;
@@ -561,9 +560,9 @@ void add_file(char *fileName, int size, int lines)
 void add_invalid_variable(char *filename, int current_line_num, char *variable)
 {
 	verbose.invalid_variables = realloc(verbose.invalid_variables, (nErrori + 1) * sizeof(struct Errore));
-	verbose.invalid_variables[nErrori].nomeFile = strdup(filename); // alloca e copia la stringa
-	verbose.invalid_variables[nErrori].numeroRiga = current_line_num;
-	verbose.invalid_variables[nErrori].identificatore = strdup(variable); // alloca e copia la stringa
+	verbose.invalid_variables[nErrori].filename = strdup(filename); // alloca e copia la stringa
+	verbose.invalid_variables[nErrori].line_num = current_line_num;
+	verbose.invalid_variables[nErrori].identifier = strdup(variable); // alloca e copia la stringa
 	nErrori++;
 }
 // Controlla se l'intera riga è un commento
@@ -764,9 +763,9 @@ void print_verbose()
 					 "\t\t\tFile: %s\n"
 					 "\t\t\tLine: %d\n",
 					 i + 1,
-					 verbose.invalid_variables[i].identificatore,
-					 verbose.invalid_variables[i].nomeFile,
-					 verbose.invalid_variables[i].numeroRiga);
+					 verbose.invalid_variables[i].identifier,
+					 verbose.invalid_variables[i].filename,
+					 verbose.invalid_variables[i].line_num);
 		}
 	}
 
