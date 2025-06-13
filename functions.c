@@ -533,6 +533,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
 }
+
 // Processa il file specificato e gestisce le inclusioni
 void process_file(char *filename, bool first)
 {
@@ -546,7 +547,7 @@ void process_file(char *filename, bool first)
 	manage_file(file_text, filename);
 }
 // Aggiunge il file specificato alla lista dei file processati
-void addFile(char *fileName, int size, int lines)
+void add_file(char *fileName, int size, int lines)
 {
 	verbose.file_sizes = realloc(verbose.file_sizes, (verbose.files_included + 1) * sizeof(struct File_sizes));
 	verbose.file_sizes[verbose.files_included].name = strdup(fileName);
@@ -584,7 +585,7 @@ bool add_comment_counter()
 	return true;
 }
 // Gestisce i commenti e le inclusioni in una riga
-bool manageLine(char *line, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile)
+bool manage_line(char *line, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile)
 {
 	bool alreadyAdded = false;
 	int lenr = p - start;
@@ -692,7 +693,7 @@ char *manage_file(char *original, char *filename)
 
 	while ((p = strchr(start, '\n')) != NULL)
 	{
-		inComment = manageLine(riga, inComment, start, p, &nRigaOrig, filename);
+		inComment = manage_line(riga, inComment, start, p, &nRigaOrig, filename);
 		start = p + 1;
 		nRigaOrig++;
 		lines++;
@@ -702,46 +703,78 @@ char *manage_file(char *original, char *filename)
 	if (*start != '\0')
 	{
 		const char *pend = start + strlen(start);
-		inComment = manageLine(riga, inComment, start, pend, &nRigaOrig, filename);
+		inComment = manage_line(riga, inComment, start, pend, &nRigaOrig, filename);
 		nRigaOrig++;
 		lines++;
 	}
 	if (verb)
-		addFile(filename, bytes, lines);
+		add_file(filename, bytes, lines);
 	return output;
 }
 // Stampa le statistiche nel verbose
-void printVerbose()
+void print_verbose()
 {
-	fprintf(stderr, "Verbose:\n");
-	fprintf(stderr, "\tcomments_deleted: %d\n", verbose.comments_deleted);
-	fprintf(stderr, "\tvariables_found: %d\n", verbose.variables_found);
-	fprintf(stderr, "\tinvalid_variables: %d\n", verbose.invalid_variables_count);
-	fprintf(stderr, "\tinput_file_bytes: %d\n", verbose.file_sizes[verbose.files_included - 1].bytes);
-	fprintf(stderr, "\tinput_file_lines: %d\n", verbose.file_sizes[verbose.files_included - 1].lines);
-	fprintf(stderr, "\toutput_file_bytes: %d\n", verbose.output_file_bytes);
-	fprintf(stderr, "\toutput_file_lines: %d\n", verbose.output_file_lines);
-	fprintf(stderr, "\tfiles_included: %d\n", verbose.files_included - 1);
+	// Buffer grande per contenere tutto il verbose
+	size_t bufsize = 8192;
+	char *buffer = malloc(bufsize);
+	if (!buffer)
+		return;
+	buffer[0] = '\0';
+
+	// Scrivi le statistiche principali
+	snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
+			 "Verbose:\n"
+			 "\t🖊 Comments deleted: %d\n"
+			 "\t✅ Variables found: %d\n"
+			 "\t❌ Invalid variables: %d\n"
+			 "\t⬅️ Input file size: %d bytes, %d lines\n"
+			 "\t➡️ Output file size: %d bytes, %d lines\n"
+			 "\t🔢 %d files included:\n",
+			 verbose.comments_deleted,
+			 verbose.variables_found,
+			 verbose.invalid_variables_count,
+			 verbose.file_sizes[verbose.files_included - 1].bytes,
+			 verbose.file_sizes[verbose.files_included - 1].lines,
+			 verbose.output_file_bytes,
+			 verbose.output_file_lines,
+			 verbose.files_included - 1);
+	// ❌✅ ⬅️➡️
+	//  File inclusi (se ce ne sono)
 	if (verbose.files_included > 0)
 	{
-
 		for (int i = 0; i < verbose.files_included - 1; i++)
 		{
-			fprintf(stderr, "\t\t%s: %d bytes, %d lines\n", verbose.file_sizes[i].name, verbose.file_sizes[i].bytes, verbose.file_sizes[i].lines);
+			snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
+					 "\t\t%s: %d bytes, %d lines\n",
+					 verbose.file_sizes[i].name,
+					 verbose.file_sizes[i].bytes,
+					 verbose.file_sizes[i].lines);
 		}
 	}
+
+	// Variabili invalide (se presenti)
 	if (verbose.invalid_variables && verbose.invalid_variables_count > 0)
 	{
-		fprintf(stderr, "\tInvalid Variables:\n");
+		snprintf(buffer + strlen(buffer), bufsize - strlen(buffer), "\tInvalid Variables:\n");
 		for (int i = 0; i < verbose.invalid_variables_count; i++)
 		{
-			fprintf(stderr, "\tError %d:\n", i + 1);
-			fprintf(stderr, "\t\tIdentifier: %s\n", verbose.invalid_variables[i].identificatore);
-			fprintf(stderr, "\t\tFile: %s\n", verbose.invalid_variables[i].nomeFile);
-			fprintf(stderr, "\t\tLine: %d\n", verbose.invalid_variables[i].numeroRiga);
+			snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
+					 "\t\tError %d:\n"
+					 "\t\t\tIdentifier: %s\n"
+					 "\t\t\tFile: %s\n"
+					 "\t\t\tLine: %d\n",
+					 i + 1,
+					 verbose.invalid_variables[i].identificatore,
+					 verbose.invalid_variables[i].nomeFile,
+					 verbose.invalid_variables[i].numeroRiga);
 		}
 	}
+
+	// Stampa tutto in una sola volta
+	fprintf(stderr, "%s", buffer);
+	free(buffer);
 }
+
 // Legge gli argomenti della riga di comando e imposta le variabili globali
 void read_args(int argv, char *args[])
 {

@@ -38,7 +38,7 @@ int main(int argc, char *argv[])
     process_file(fInput, true);
     add_dim_output();
     if (verb)
-        printVerbose();
+        print_verbose();
     if (fOutput == NULL)
         printf("%s", output);
     else

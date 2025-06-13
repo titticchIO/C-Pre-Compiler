@@ -70,16 +70,16 @@ char **get_variabili(char *riga, int *count);                      // Estrae gli
 void free_tokens(char **tokens, int count);                        // Libera lo spazio occupato dall'array
 void count_variables(char line[], int *nRigaOrig, char *nomeFile); // Conta le variabili in una riga e aggiorna i contatori in verbose
 void process_file(char *filename, bool first);                     // Processa il file specificato e gestisce le inclusioni
-void addFile(char *fileName, int size, int lines);                 // Aggiunge il file specificato alla lista dei file processati
+void add_file(char *fileName, int size, int lines);                // Aggiunge il file specificato alla lista dei file processati
 
 // Flavio
-void add_invalid_variable(char *nomeFile, int nRigaOrig, char *variable);                                      // Aggiunge la variabile invalida alla struct verbose
-bool check_comment_line(char *stringa);                                                                        // Controlla se l'intera riga è un commento
-bool add_comment_counter();                                                                                    // Incrementa il contatore dei commenti eliminati
-bool manageLine(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Gestisce i commenti e le inclusioni in una riga
-char *manage_file(char *originale, char *nomeFile);                                                            // ?
-void printVerbose();                                                                                           // Stampa le statistiche nel verbose
-void read_args(int argv, char *args[]);                                                                        // Legge gli argomenti della riga di comando e imposta le variabili globali
-void add_dim_output();                                                                                         // Updates the output file size in the verbose structure
+void add_invalid_variable(char *nomeFile, int nRigaOrig, char *variable);                                       // Aggiunge la variabile invalida alla struct verbose
+bool check_comment_line(char *stringa);                                                                         // Controlla se l'intera riga è un commento
+bool add_comment_counter();                                                                                     // Incrementa il contatore dei commenti eliminati
+bool manage_line(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Gestisce i commenti e le inclusioni in una riga
+char *manage_file(char *originale, char *nomeFile);                                                             // ?
+void print_verbose();                                                                                           // Stampa le statistiche nel verbose
+void read_args(int argv, char *args[]);                                                                         // Legge gli argomenti della riga di comando e imposta le variabili globali
+void add_dim_output();                                                                                          // Updates the output file size in the verbose structure
 
 #endif
