@@ -492,15 +492,10 @@ void count_variables(char line[], int *current_line_num, char *filename)
 	{
 		// Estrae le variabili
 		char **variables = get_variables(partial, &count);
-		// printf("Riga %d: %s\n", *current_line_num, partial);  //DEBUG
 		// Aggiorna la struct globale verbose
 		for (int i = 0; i < count; i++)
 		{
 			verbose.variables_found++;
-			// printf("%s\n", filename);  //DEBUG
-			// printf("%d\n", *current_line_num);  //DEBUG
-			// printf("➤ Variabile %d: '%s' | %s\n", i + 1, variables[i],
-			// 	   is_invalid(variables[i]) ? "Invalida❌" : "Valida✅");  //DEBUG
 			if (is_invalid(variables[i]))
 			{
 				verbose.invalid_variables_count++;
@@ -860,10 +855,4 @@ void read_args(int argv, char *args[])
 			}
 		}
 	}
-}
-// Aggiunge la dimensione del file di output alla struct verbose
-void add_dim_output()
-{
-	if (verb)
-		verbose.output_file_bytes = strlen(output);
 }

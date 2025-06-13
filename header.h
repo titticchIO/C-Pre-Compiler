@@ -80,7 +80,6 @@ bool add_comment_counter();                                                     
 bool manage_line(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Gestisce i commenti e le inclusioni in una riga
 char *manage_file(char *originale, char *nomeFile);                                                             // ?
 void print_verbose();                                                                                           // Stampa le statistiche nel verbose
-void read_args(int argv, char *args[]);                                                                         // Legge gli argomenti della riga di comando e imposta le variabili globali
-void add_dim_output();                                                                                          // Updates the output file size in the verbose structure
+void read_args(int argv, char *args[]);                                                                         // Legge gli argomenti della riga di comando e imposta le variabili globali                                                                                 // Updates the output file size in the verbose structure
 
 #endif

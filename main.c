@@ -36,9 +36,11 @@ int main(int argc, char *argv[])
     int linput = sizeof(input) / sizeof(input[0]);
     read_args(linput, input);
     process_file(f_input, true);
-    add_dim_output();
     if (verb)
+    {
+        verbose.output_file_bytes = strlen(output);
         print_verbose();
+    }
     if (f_output == NULL)
         printf("%s", output);
     else
