@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
     // Test 11: Output file con verbose
     // char *input[] = {"prog", "test1.c", "-o", "out11.txt", "-v"};
 
-    char *input[] = {"prog", "--in=test2.c", "--out=out_test.txt", "-v"};
+    char *input[] = {"prog", "--in=test2.c", "-v"};
 
     int linput = sizeof(input) / sizeof(input[0]);
     read_args(linput, input);
@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
         print_verbose();
     }
     if (f_output == NULL)
-        printf("%s", output);
+        printf("\n📜 The output text is:\n%s", output);
     else
         write_in_output_file();
 };

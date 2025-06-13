@@ -1,3 +1,4 @@
+#include "test2.h"
 /*
  * per usi futuri
  */

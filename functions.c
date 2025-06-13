@@ -2,6 +2,8 @@
 
 char *output = NULL;
 int len_old = 0;
+char **processed_files = NULL;
+int processed_files_count = 0;
 
 // Mattia
 
@@ -531,8 +533,11 @@ void count_variables(char line[], int *current_line_num, char *filename)
 // Processa il file specificato e gestisce le inclusioni
 void process_file(char *filename, bool first)
 {
-	char *file_text;
-	file_text = read_file(filename);
+	if (is_in_processed_files(filename))
+		return;
+	add_to_processed_files(filename);
+
+	char *file_text = read_file(filename);
 	if (!file_text)
 	{
 		printf("Error reading file %s", filename);
@@ -656,7 +661,8 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 	}
 	else
 	{
-		process_file(include, false);
+		if (!is_in_processed_files(include))
+			process_file(include, false);
 	}
 	return in_comment;
 }
@@ -723,7 +729,7 @@ void print_verbose()
 			 "\t❌ Invalid variables: %d\n"
 			 "\t⬅️ Input file size: %d bytes, %d lines\n"
 			 "\t➡️ Output file size: %d bytes, %d lines\n"
-			 "\t🔢 %d files included:\n",
+			 "\t📋 %d files included:\n",
 			 verbose.comments_deleted,
 			 verbose.variables_found,
 			 verbose.invalid_variables_count,
@@ -732,7 +738,6 @@ void print_verbose()
 			 verbose.output_file_bytes,
 			 verbose.output_file_lines,
 			 verbose.files_included - 1);
-	// ❌✅ ⬅️➡️
 	//  File inclusi (se ce ne sono)
 	if (verbose.files_included > 0)
 	{
@@ -749,7 +754,7 @@ void print_verbose()
 	// Variabili invalide (se presenti)
 	if (verbose.invalid_variables && verbose.invalid_variables_count > 0)
 	{
-		snprintf(buffer + strlen(buffer), bufsize - strlen(buffer), "\tInvalid Variables:\n");
+		snprintf(buffer + strlen(buffer), bufsize - strlen(buffer), "\t🚫 Invalid Variables:\n");
 		for (int i = 0; i < verbose.invalid_variables_count; i++)
 		{
 			snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
@@ -855,4 +860,17 @@ void read_args(int argv, char *args[])
 			}
 		}
 	}
+}
+
+bool is_in_processed_files(const char *filename)
+{
+	for (int i = 0; i < processed_files_count; i++)
+		if (strcmp(processed_files[i], filename) == 0)
+			return true;
+	return false;
+}
+void add_to_processed_files(const char *filename)
+{
+	processed_files = realloc(processed_files, (processed_files_count + 1) * sizeof(char *));
+	processed_files[processed_files_count++] = strdup(filename);
 }

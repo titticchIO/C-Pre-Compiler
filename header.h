@@ -10,6 +10,9 @@
 
 // Global variables
 
+extern char **processed_files;
+extern int processed_files_count;
+
 extern bool verb;
 extern char *output;
 extern int l_old;
@@ -80,6 +83,8 @@ bool add_comment_counter();                                                     
 bool manage_line(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Gestisce i commenti e le inclusioni in una riga
 char *manage_file(char *originale, char *nomeFile);                                                             // ?
 void print_verbose();                                                                                           // Stampa le statistiche nel verbose
-void read_args(int argv, char *args[]);                                                                         // Legge gli argomenti della riga di comando e imposta le variabili globali                                                                                 // Updates the output file size in the verbose structure
+void read_args(int argv, char *args[]);
+bool is_in_processed_files(const char *filename);
+void add_to_processed_files(const char *filename);
 
 #endif
