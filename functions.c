@@ -52,7 +52,7 @@ char *read_file(const char *to_read)
 	file = fopen(to_read, "r");
 	if (!file)
 	{
-		printf("Impossibile aprire il file %s.\n", to_read);
+		printf("Unable to open file %s.\n", to_read);
 		return NULL;
 	}
 
@@ -81,7 +81,7 @@ void write_in_output_file()
 	file = fopen(fOutput, "w");
 	if (file == NULL)
 	{
-		perror("Errore nell'apertura del file");
+		perror("Error opening the file");
 		return;
 	}
 	fprintf(file, "%s", output);
@@ -458,7 +458,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 	char *line_copy = strdup(line);
 	if (!line_copy)
 	{
-		fprintf(stderr, "Errore di allocazione memoria\n");
+		fprintf(stderr, "Memory allocation error\n");
 		return;
 	}
 
@@ -540,7 +540,7 @@ void process_file(char *filename, bool first)
 	file_text = read_file(filename);
 	if (!file_text)
 	{
-		printf("Errore nella lettura del file %s", filename);
+		printf("Error reading file %s", filename);
 		exit(-1);
 	}
 	manage_file(file_text, filename);
