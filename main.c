@@ -1,9 +1,9 @@
 #include "header.h"
 #include "functions.c"
 
-int nErrori = 0;
-char *fInput = NULL;
-char *fOutput = NULL;
+int n_errors = 0;
+char *f_input = NULL;
+char *f_output = NULL;
 bool verb = false;
 
 int main(int argc, char *argv[])
@@ -35,11 +35,11 @@ int main(int argc, char *argv[])
 
     int linput = sizeof(input) / sizeof(input[0]);
     read_args(linput, input);
-    process_file(fInput, true);
+    process_file(f_input, true);
     add_dim_output();
     if (verb)
         print_verbose();
-    if (fOutput == NULL)
+    if (f_output == NULL)
         printf("%s", output);
     else
         write_in_output_file();

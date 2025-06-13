@@ -12,19 +12,19 @@
 
 extern bool verb;
 extern char *output;
-extern int lOld;
+extern int l_old;
 
-extern char *fInput;
-extern char *fOutput;
+extern char *f_input;
+extern char *f_output;
 
 // Data structures
-struct Errore
+struct Error
 {
     char *filename;   // Name of the file
     int line_num;     // Line number
     char *identifier; // Identifier
 };
-extern int nErrori; // Number of errors
+extern int n_errors; // Number of errors
 
 struct File_sizes
 {
@@ -35,18 +35,18 @@ struct File_sizes
 
 struct Verbose
 {
-    int comments_deleted;             // Number of comments deleted
-    int variables_found;              // Number of variables found
-    char **valid_variables;           // Array of valid variables
-    int valid_variables_count;        // Number of valid variables
-    int invalid_variables_count;      // Number of invalid variables
-    struct Errore *invalid_variables; // Array of invalid variables
-    int input_file_bytes;             // Input file size in bytes
-    int input_file_lines;             // Number of lines in the input file
-    int output_file_bytes;            // Output file size in bytes
-    int output_file_lines;            // Number of lines in the output file
-    int files_included;               // Number of included files
-    struct File_sizes *file_sizes;    // Array of file sizes
+    int comments_deleted;            // Number of comments deleted
+    int variables_found;             // Number of variables found
+    char **valid_variables;          // Array of valid variables
+    int valid_variables_count;       // Number of valid variables
+    int invalid_variables_count;     // Number of invalid variables
+    struct Error *invalid_variables; // Array of invalid variables
+    int input_file_bytes;            // Input file size in bytes
+    int input_file_lines;            // Number of lines in the input file
+    int output_file_bytes;           // Output file size in bytes
+    int output_file_lines;           // Number of lines in the output file
+    int files_included;              // Number of included files
+    struct File_sizes *file_sizes;   // Array of file sizes
 };
 struct Verbose verbose;
 

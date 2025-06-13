@@ -1,7 +1,7 @@
 #include "header.h"
 
 char *output = NULL;
-int lenOld = 0;
+int len_old = 0;
 
 // Mattia
 
@@ -78,7 +78,7 @@ char *read_file(const char *to_read)
 void write_in_output_file()
 {
 	FILE *file;
-	file = fopen(fOutput, "w");
+	file = fopen(f_output, "w");
 	if (file == NULL)
 	{
 		perror("Error opening the file");
@@ -190,10 +190,10 @@ char *keywords[] = {"auto", "else", "long", "switch", "break", "enum", "register
 int keywords_len = sizeof(keywords) / sizeof(keywords[0]);
 
 // Ritorna true se l'identificatore è una keyword riservata
-bool is_keyword(char variabile[])
+bool is_keyword(char variable[])
 {
 	for (int i = 0; i < keywords_len; i++)
-		if (strcmp(keywords[i], variabile) == 0)
+		if (strcmp(keywords[i], variable) == 0)
 			return true;
 	return false;
 }
@@ -335,9 +335,9 @@ char **get_invalid_variables()
 }
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
-char **get_variables(char *riga, int *count)
+char **get_variables(char *line, int *count)
 {
-	char *str = strdup(riga);
+	char *str = strdup(line);
 	if (!str)
 		return NULL;
 	// Crea un array dinamico per memorizzare le variabili
@@ -559,19 +559,19 @@ void add_file(char *filename, int size, int lines)
 // Aggiunge la variabile invalida alla struct verbose
 void add_invalid_variable(char *filename, int current_line_num, char *variable)
 {
-	verbose.invalid_variables = realloc(verbose.invalid_variables, (nErrori + 1) * sizeof(struct Errore));
-	verbose.invalid_variables[nErrori].filename = strdup(filename); // alloca e copia la stringa
-	verbose.invalid_variables[nErrori].line_num = current_line_num;
-	verbose.invalid_variables[nErrori].identifier = strdup(variable); // alloca e copia la stringa
-	nErrori++;
+	verbose.invalid_variables = realloc(verbose.invalid_variables, (n_errors + 1) * sizeof(struct Error));
+	verbose.invalid_variables[n_errors].filename = strdup(filename); // alloca e copia la stringa
+	verbose.invalid_variables[n_errors].line_num = current_line_num;
+	verbose.invalid_variables[n_errors].identifier = strdup(variable); // alloca e copia la stringa
+	n_errors++;
 }
 // Controlla se l'intera riga è un commento
-bool check_comment_line(char *stringa)
+bool check_comment_line(char *string)
 {
 	int i = 0;
-	while (stringa[i] == ' ')
+	while (string[i] == ' ')
 		i++;
-	if (stringa[i] == '/' && stringa[i + 1] == '/')
+	if (string[i] == '/' && string[i + 1] == '/')
 		return true;
 	return false;
 }
@@ -584,23 +584,23 @@ bool add_comment_counter()
 	return true;
 }
 // Gestisce i commenti e le inclusioni in una riga
-bool manage_line(char *line, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile)
+bool manage_line(char *line, bool in_comment, const char *start, const char *p, int *n_orig_line, char *filename)
 {
-	bool alreadyAdded = false;
+	bool already_added = false;
 	int lenr = p - start;
 	strncpy(line, start, lenr);
 	line[lenr] = '\0'; // aggiungi terminatore
 
 	if (check_comment_line(line))
 	{
-		alreadyAdded = add_comment_counter();
-		return inComment;
+		already_added = add_comment_counter();
+		return in_comment;
 	}
 
 	char *line_copy = strdup(line);
-	char rigaPulita[1024] = {0}; // buffer temporaneo per la riga senza commenti
-	int iPulita = 0;
-	bool wroteSomething = false;
+	char clean_line[1024] = {0}; // buffer temporaneo per la riga senza commenti
+	int i_cleaned = 0;
+	bool wrote_something = false;
 	while (discard_segment(line_copy, '"', '"'))
 		;
 
@@ -610,51 +610,51 @@ bool manage_line(char *line, bool inComment, const char *start, const char *p, i
 		{
 			if (line_copy[i + 1] == '/')
 			{
-				if (!alreadyAdded)
-					alreadyAdded = add_comment_counter();
+				if (!already_added)
+					already_added = add_comment_counter();
 				break;
 			}
 			if (line_copy[i + 1] == '*')
 			{
-				if (!alreadyAdded)
-					alreadyAdded = add_comment_counter();
-				inComment = true;
+				if (!already_added)
+					already_added = add_comment_counter();
+				in_comment = true;
 			}
 		}
 
-		if (!inComment)
+		if (!in_comment)
 		{
-			rigaPulita[iPulita++] = line[i];
-			wroteSomething = true;
+			clean_line[i_cleaned++] = line[i];
+			wrote_something = true;
 		}
 
 		if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*')
 		{
-			if (!alreadyAdded)
-				alreadyAdded = add_comment_counter();
-			inComment = false;
+			if (!already_added)
+				already_added = add_comment_counter();
+			in_comment = false;
 		}
 	}
 
 	// Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
-	if (!inComment)
+	if (!in_comment)
 	{
-		if (wroteSomething || strlen(line) == 0)
-			rigaPulita[iPulita++] = '\n';
+		if (wrote_something || strlen(line) == 0)
+			clean_line[i_cleaned++] = '\n';
 	}
-	else if (!alreadyAdded)
+	else if (!already_added)
 	{
-		alreadyAdded = add_comment_counter();
+		already_added = add_comment_counter();
 	}
 
 	char *include = extract_filename(line);
 	if (include == NULL)
 	{
-		if (strlen(rigaPulita) != 0)
+		if (strlen(clean_line) != 0)
 		{
-			count_variables(rigaPulita, nRigaOrig, nomeFile);
+			count_variables(clean_line, n_orig_line, filename);
 			int lOutput = strlen(output);
-			strcat(output, rigaPulita);
+			strcat(output, clean_line);
 			if (verb)
 				verbose.output_file_lines += 1;
 		}
@@ -663,7 +663,7 @@ bool manage_line(char *line, bool inComment, const char *start, const char *p, i
 	{
 		process_file(include, false);
 	}
-	return inComment;
+	return in_comment;
 }
 // ?
 char *manage_file(char *original, char *filename)
@@ -671,7 +671,7 @@ char *manage_file(char *original, char *filename)
 	int bytes = strlen(original);
 	int lines = 0;
 	size_t lennew = strlen(original); // prendo la lunghezza della stringa originale
-	size_t size_needed_for_realloc = lenOld + lennew + 1;
+	size_t size_needed_for_realloc = len_old + lennew + 1;
 	if (output == NULL)
 	{
 		output = malloc(size_needed_for_realloc); // alloco spazio per la nuova stringa
@@ -681,20 +681,20 @@ char *manage_file(char *original, char *filename)
 	{
 		output = realloc(output, size_needed_for_realloc); // alloco al massimo spazio dell'originale + 1
 	}
-	lenOld = size_needed_for_realloc;
+	len_old = size_needed_for_realloc;
 
 	const char *start = original;
 	const char *p;
-	char riga[1024]; // buffer per contenere una riga
+	char line[1024]; // buffer per contenere una riga
 
-	bool inComment = false; // indica se stiamo all'interno dei commenti
-	int nRigaOrig = 1;
+	bool in_comment = false; // indica se stiamo all'interno dei commenti
+	int n_orig_line = 1;
 
 	while ((p = strchr(start, '\n')) != NULL)
 	{
-		inComment = manage_line(riga, inComment, start, p, &nRigaOrig, filename);
+		in_comment = manage_line(line, in_comment, start, p, &n_orig_line, filename);
 		start = p + 1;
-		nRigaOrig++;
+		n_orig_line++;
 		lines++;
 	}
 
@@ -702,8 +702,8 @@ char *manage_file(char *original, char *filename)
 	if (*start != '\0')
 	{
 		const char *pend = start + strlen(start);
-		inComment = manage_line(riga, inComment, start, pend, &nRigaOrig, filename);
-		nRigaOrig++;
+		in_comment = manage_line(line, in_comment, start, pend, &n_orig_line, filename);
+		n_orig_line++;
 		lines++;
 	}
 	if (verb)
@@ -785,9 +785,9 @@ void read_args(int argv, char *args[])
 		break;
 	case 1:
 		if (strncmp(args[1], "--in=", 5) == 0)
-			fInput = args[1] + 5;
+			f_input = args[1] + 5;
 		else
-			fInput = args[1];
+			f_input = args[1];
 		break;
 	case 2:
 		// un argomento deve essere -v e l'altro deve essere fInput
@@ -796,23 +796,23 @@ void read_args(int argv, char *args[])
 			char *file = (strcmp(args[1], "-v") == 0) ? args[2] : args[1];
 			verb = true;
 			if (strncmp(file, "--in=", 5) == 0)
-				fInput = file + 5;
+				f_input = file + 5;
 			else
-				fInput = file;
+				f_input = file;
 		}
 		else if (strcmp(args[1], "-i") == 0)
 		{
-			fInput = args[2];
+			f_input = args[2];
 		}
 		else if (strncmp(args[1], "--in=", 5) == 0 && strncmp(args[2], "--out=", 6) == 0)
 		{
-			fInput = args[1] + 5;
-			fOutput = args[2] + 6;
+			f_input = args[1] + 5;
+			f_output = args[2] + 6;
 		}
 		else if (strncmp(args[2], "--in=", 5) == 0 && strncmp(args[1], "--out=", 6) == 0)
 		{
-			fInput = args[2] + 5;
-			fOutput = args[1] + 6;
+			f_input = args[2] + 5;
+			f_output = args[1] + 6;
 		}
 		else
 		{
@@ -823,39 +823,39 @@ void read_args(int argv, char *args[])
 	default:
 		for (int i = 1; i < argv; i++)
 		{
-			char *attuale = args[i];
-			if (attuale[0] == '-')
+			char *actual = args[i];
+			if (actual[0] == '-')
 			{
-				switch (attuale[1])
+				switch (actual[1])
 				{
 				case 'i':
-					if (attuale[2] == '\0' && i + 1 < argv)
-						fInput = args[++i];
+					if (actual[2] == '\0' && i + 1 < argv)
+						f_input = args[++i];
 					break;
 				case 'o':
-					if (attuale[2] == '\0' && i + 1 < argv)
-						fOutput = args[++i];
+					if (actual[2] == '\0' && i + 1 < argv)
+						f_output = args[++i];
 					break;
 				case 'v':
-					if (attuale[2] == '\0')
+					if (actual[2] == '\0')
 						verb = true;
 					break;
 				case '-':
-					if (strncmp(attuale, "--in=", 5) == 0)
-						fInput = attuale + 5;
-					else if (strncmp(attuale, "--out=", 6) == 0)
-						fOutput = attuale + 6;
-					else if (strcmp(attuale, "--verbose") == 0)
+					if (strncmp(actual, "--in=", 5) == 0)
+						f_input = actual + 5;
+					else if (strncmp(actual, "--out=", 6) == 0)
+						f_output = actual + 6;
+					else if (strcmp(actual, "--verbose") == 0)
 						verb = true;
 					break;
 				default:
-					fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", attuale);
+					fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
 					exit(1);
 				}
 			}
 			else
 			{
-				fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", attuale);
+				fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
 				exit(1);
 			}
 		}
