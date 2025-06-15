@@ -194,6 +194,7 @@ int keywords_len = sizeof(keywords) / sizeof(keywords[0]);
 // Ritorna true se l'identificatore è una keyword riservata
 bool is_keyword(char variable[])
 {
+	// confronta variabile con ogni keyword
 	for (int i = 0; i < keywords_len; i++)
 		if (strcmp(keywords[i], variable) == 0)
 			return true;
@@ -544,6 +545,7 @@ void process_file(char *filename, bool first)
 		exit(-1);
 	}
 	manage_file(file_text, filename);
+	free(file_text);
 }
 // Aggiunge il file specificato alla lista dei file processati
 void add_file(char *filename, int size, int lines)
@@ -664,6 +666,8 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		if (!is_in_processed_files(include))
 			process_file(include, false);
 	}
+	free(include);
+	free(line_copy);
 	return in_comment;
 }
 // ?
