@@ -476,6 +476,8 @@ void count_variables(char line[], int *current_line_num, char *filename)
 	// Se la riga non termina con ;, non è una dichiarazione di variabili
 	if (line_copy[strlen(line_copy) - 1] != ';')
 	{
+		if (strcmp(line_copy, "") != 0)
+			free(line_copy);
 		return;
 	}
 
@@ -527,6 +529,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 		}
 		// Libera l'array di variabili
 		free_tokens(variables, count);
+		// free(line_copy);   //Sembra essere un memory leak, ma causa un errore boh...
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
 }
