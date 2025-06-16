@@ -780,17 +780,20 @@ void read_args(int argv, char *args[])
 	switch (argv - 1)
 	{
 	case 0:
+		// Nessun argomento passato: stampa errore e termina
 		fprintf(stderr, "No arguments found\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n");
 		exit(1);
 		break;
 	case 1:
+		// Un solo argomento: se è "--in=<input>" lo assegna, altrimenti prende il valore come nome file input
 		if (strncmp(args[1], "--in=", 5) == 0)
 			f_input = args[1] + 5;
 		else
 			f_input = args[1];
 		break;
 	case 2:
-		// un argomento deve essere -v e l'altro deve essere fInput
+		// Due argomenti:
+		// Se uno dei due è "-v", abilita verbose e l'altro è il file di input (anche "--in=<input>")
 		if (strcmp(args[1], "-v") == 0 || strcmp(args[2], "-v") == 0)
 		{
 			char *file = (strcmp(args[1], "-v") == 0) ? args[2] : args[1];
@@ -800,10 +803,12 @@ void read_args(int argv, char *args[])
 			else
 				f_input = file;
 		}
+		// Se il primo è "-i", il secondo è il file di input
 		else if (strcmp(args[1], "-i") == 0)
 		{
 			f_input = args[2];
 		}
+		// Se sono nella forma "--in=<input>" e "--out=<output>", li assegna entrambi
 		else if (strncmp(args[1], "--in=", 5) == 0 && strncmp(args[2], "--out=", 6) == 0)
 		{
 			f_input = args[1] + 5;
@@ -814,6 +819,7 @@ void read_args(int argv, char *args[])
 			f_input = args[2] + 5;
 			f_output = args[1] + 6;
 		}
+		// Altrimenti, argomenti non validi
 		else
 		{
 			fprintf(stderr, "Arguments not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n");
@@ -821,6 +827,7 @@ void read_args(int argv, char *args[])
 		}
 		break;
 	default:
+		// Più di due argomenti: ciclo su tutti e gestisco le varie opzioni
 		for (int i = 1; i < argv; i++)
 		{
 			char *actual = args[i];
@@ -829,18 +836,22 @@ void read_args(int argv, char *args[])
 				switch (actual[1])
 				{
 				case 'i':
+					// "-i <input>": assegna il file di input
 					if (actual[2] == '\0' && i + 1 < argv)
 						f_input = args[++i];
 					break;
 				case 'o':
+					// "-o <output>": assegna il file di output
 					if (actual[2] == '\0' && i + 1 < argv)
 						f_output = args[++i];
 					break;
 				case 'v':
+					// "-v": abilita verbose
 					if (actual[2] == '\0')
 						verb = true;
 					break;
 				case '-':
+					// "--in=<input>", "--out=<output>", "--verbose"
 					if (strncmp(actual, "--in=", 5) == 0)
 						f_input = actual + 5;
 					else if (strncmp(actual, "--out=", 6) == 0)
@@ -849,12 +860,14 @@ void read_args(int argv, char *args[])
 						verb = true;
 					break;
 				default:
+					// Argomento non riconosciuto: errore
 					fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
 					exit(1);
 				}
 			}
 			else
 			{
+				// Argomento non valido (non inizia con '-'): errore
 				fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
 				exit(1);
 			}
