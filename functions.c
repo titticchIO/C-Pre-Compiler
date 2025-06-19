@@ -230,11 +230,7 @@ char *trim(const char *str)
 	const char *end;
 	if (assign != NULL)
 	{
-		// Se prima di = c'è +,*,/ o - end = assign-1
-		if (*(assign - 1) == '+' || *(assign - 1) == '-' || *(assign - 1) == '/' || *(assign - 1) == '*')
-			end = assign - 1;
-		else
-			end = assign;
+		end = assign;
 	}
 	else
 	{
@@ -394,6 +390,11 @@ char **get_variables(char *line, int *count)
 	// Itera sui token
 	do
 	{
+		// Se trova "+=", "-=", "/=", "*=" ignora il token
+		if (strstr(token, "+=") || strstr(token, "-=") || strstr(token, "/=") || strstr(token, "*="))
+		{
+			continue;
+		}
 		// Trimma il token
 		char *trimmed = trim(token);
 		if (!trimmed)
@@ -411,9 +412,10 @@ char **get_variables(char *line, int *count)
 			// Se non sono stati trovati tipi di base
 			if (base_types == 0)
 			{
+				char **invalid_variables = get_invalid_variables();
 				// Controlla se l'intero token è una variabile trovata precedentemente
 				if (contains(verbose.valid_variables, verbose.valid_variables_count, trimmed) ||
-					contains(get_invalid_variables(), verbose.invalid_variables_count, trimmed))
+					contains(invalid_variables, verbose.invalid_variables_count, trimmed))
 				{
 					free(str);
 					free(variables);
@@ -424,6 +426,7 @@ char **get_variables(char *line, int *count)
 				{
 					trimmed = trim(discard_word(trimmed));
 				}
+				free_array(invalid_variables, verbose.invalid_variables_count);
 			}
 			else
 			{
@@ -449,7 +452,7 @@ char **get_variables(char *line, int *count)
 }
 
 // Libera lo spazio occupato dall'array
-void free_tokens(char **tokens, int count)
+void free_array(char **tokens, int count)
 {
 	for (int i = 0; i < count; i++)
 		free(tokens[i]);
@@ -459,6 +462,7 @@ void free_tokens(char **tokens, int count)
 void count_variables(char line[], int *current_line_num, char *filename)
 {
 	char *line_copy = strdup(line);
+	char *line_copy_orig = line_copy; // salva l'originale
 	if (!line_copy)
 	{
 		fprintf(stderr, "Memory allocation error\n");
@@ -476,8 +480,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 	// Se la riga non termina con ;, non è una dichiarazione di variabili
 	if (line_copy[strlen(line_copy) - 1] != ';')
 	{
-		if (strcmp(line_copy, "") != 0)
-			free(line_copy);
+		free(line_copy_orig);
 		return;
 	}
 
@@ -512,7 +515,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 				if (!verbose.valid_variables)
 				{
 					fprintf(stderr, "Errore di allocazione memoria\n");
-					free_tokens(variables, count);
+					free_array(variables, count);
 					free(line_copy);
 					return;
 				}
@@ -520,7 +523,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 				if (!verbose.valid_variables[verbose.valid_variables_count])
 				{
 					fprintf(stderr, "Errore di allocazione memoria\n");
-					free_tokens(variables, count);
+					free_array(variables, count);
 					free(line_copy);
 					return;
 				}
@@ -528,7 +531,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 			}
 		}
 		// Libera l'array di variabili
-		free_tokens(variables, count);
+		free_array(variables, count);
 		// free(line_copy);   //Sembra essere un memory leak, ma causa un errore boh...
 		partial = strtok_r(NULL, ";", &saveptr);
 	}

@@ -71,7 +71,7 @@ bool contains(char **array, int count, char *s);                   // Controlla 
 char **get_invalid_variables();                                    // Ritorna gli identificatori non validi trovati
 bool contains(char **array, int count, char *s);                   // Controlla se la stringa s è già presente nell'array
 char **get_variables(char *riga, int *count);                      // Estrae gli identificatori di variabili da una riga e li restituisce in un array
-void free_tokens(char **tokens, int count);                        // Libera lo spazio occupato dall'array
+void free_array(char **tokens, int count);                         // Libera lo spazio occupato dall'array
 void count_variables(char line[], int *nRigaOrig, char *nomeFile); // Conta le variabili in una riga e aggiorna i contatori in verbose
 void process_file(char *filename, bool first);                     // Processa il file specificato e gestisce le inclusioni
 void add_file(char *fileName, int size, int lines);                // Aggiunge il file specificato alla lista dei file processati
