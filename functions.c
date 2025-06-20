@@ -417,9 +417,7 @@ char **get_variables(char *line, int *count)
 				if (contains(verbose.valid_variables, verbose.valid_variables_count, trimmed) ||
 					contains(invalid_variables, verbose.invalid_variables_count, trimmed))
 				{
-					free(str);
-					free(variables);
-					return NULL;
+					continue; // salta il token se è già stato trovato
 				}
 				// Altrimenti rimuovi la prima parola (il tipo custom)
 				else
@@ -443,6 +441,10 @@ char **get_variables(char *line, int *count)
 				break;
 		}
 		// Aggiungi la variabile all'array
+		if (strcmp(trimmed, "") == 0)
+		{
+			continue; // salta le stringhe vuote
+		}
 		variables[size++] = trimmed;
 	} while ((token = strtok_r(NULL, ",", &g_v_saveptr)) != NULL);
 

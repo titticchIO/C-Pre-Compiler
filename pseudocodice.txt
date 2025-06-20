@@ -53,3 +53,10 @@ Funzioni da fare:
 
     Esempio: discard_types("unsigned long int nome variabile=5;") ritorna 3 e modifica in "nome variabile=5;"
   }
+
+
+Persona paolo
+
+(square error)
+
+square_error = sqrt(average);
