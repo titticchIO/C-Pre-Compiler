@@ -45,5 +45,7 @@ int main(int argc, char *argv[])
         printf("\n📜 The output text is:\n%s", output);
     else
         write_in_output_file();
+    free(output);
+    free_array(processed_files, processed_files_count);
     return 0;
 };

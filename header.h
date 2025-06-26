@@ -81,10 +81,10 @@ void add_invalid_variable(char *nomeFile, int nRigaOrig, char *variable);       
 bool check_comment_line(char *stringa);                                                                         // Controlla se l'intera riga è un commento
 bool add_comment_counter();                                                                                     // Incrementa il contatore dei commenti eliminati
 bool manage_line(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Gestisce i commenti e le inclusioni in una riga
-char *manage_file(char *originale, char *nomeFile);                                                             // ?
+char *manage_file(char *originale, char *nomeFile);                                                             // Gestisce il file specificato, rimuovendo i commenti e risolvendo le inclusioni e ritorna il testo processato
 void print_verbose();                                                                                           // Stampa le statistiche nel verbose
-void read_args(int argv, char *args[]);
-bool is_in_processed_files(const char *filename);
-void add_to_processed_files(const char *filename);
+void read_args(int argv, char *args[]);                                                                         // Legge gli argomenti della riga di comando e imposta le variabili globali
+bool is_in_processed_files(const char *filename);                                                               // Controlla se il file specificato è già stato processato
+void add_to_processed_files(const char *filename);                                                              // Aggiunge il file specificato alla lista dei file processaati
 
 #endif

@@ -5,8 +5,6 @@ int len_old = 0;
 char **processed_files = NULL;
 int processed_files_count = 0;
 
-// Mattia
-
 // Estrae il nome del file da includere da una riga di inclusione
 char *extract_filename(const char *to_read_row)
 {
@@ -89,6 +87,7 @@ void write_in_output_file()
 	fprintf(file, "%s", output);
 	fclose(file);
 }
+
 // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
 char *discard_word(const char *line)
 {
@@ -112,6 +111,7 @@ char *discard_word(const char *line)
 	}
 	return line_copy; // nuova stringa modificata
 }
+
 // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
 char *discard_types(const char *line, int *base_types)
 {
@@ -119,31 +119,31 @@ char *discard_types(const char *line, int *base_types)
 					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
 					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
 	size_t num_types = sizeof(types) / sizeof(types[0]);
-	int count = 0;
-	int is_type;
-	char word[64];
+	size_t word_len;
+	int count, is_type;
+	char word[64], *first_non_type, *p, *word_start, *line_copy;
 	char *result = NULL;
 
-	char *line_copy = strdup(line);
+	line_copy = strdup(line);
 	if (!line_copy)
 		return NULL;
 
-	char *p = line_copy;
+	p = line_copy;
 	// Salta spazi iniziali
 	while (*p && isspace((unsigned char)*p))
 		p++;
-	char *first_non_type = p;
+	first_non_type = p;
 
 	// Rimuovi solo i tipi base all'inizio
 	while (*p)
 	{
 		// Trova la fine della prossima parola
-		char *word_start = p;
+		word_start = p;
 		while (*p && !isspace((unsigned char)*p))
 			p++;
 
 		// Estrai la parola
-		size_t word_len = p - word_start;
+		word_len = p - word_start;
 		if (word_len == 0)
 			break;
 		strncpy(word, word_start, word_len);
@@ -174,14 +174,6 @@ char *discard_types(const char *line, int *base_types)
 	*base_types = count;
 	return result;
 }
-// Daniele
-/*
-1. Il primo carattere in un identificatore deve essere una lettera o
-   underscore ( _ ) e può essere seguito solo da caratteri alfanumerici o
-   underscore
-2. Le parole chiave non possono essere utilizzate come identificatore
-3. Gli identificatori non devono avere una lunghezza superiore a 31 caratteri
-*/
 
 // clang-format off
 char *keywords[] = {"auto", "else", "long", "switch", "break", "enum", "register", "typedef", "case", "extern", "return",
@@ -317,6 +309,7 @@ bool contains(char **array, int count, char *s)
 	}
 	return false;
 }
+
 // Ritorna gli identificatori non validi trovati
 char **get_invalid_variables()
 {
@@ -460,6 +453,7 @@ void free_array(char **tokens, int count)
 		free(tokens[i]);
 	free(tokens);
 }
+
 // Conta le variabili in una riga e aggiorna i contatori in verbose
 void count_variables(char line[], int *current_line_num, char *filename)
 {
@@ -555,6 +549,7 @@ void process_file(char *filename, bool first)
 	manage_file(file_text, filename);
 	free(file_text);
 }
+
 // Aggiunge il file specificato alla lista dei file processati
 void add_file(char *filename, int size, int lines)
 {
@@ -565,7 +560,6 @@ void add_file(char *filename, int size, int lines)
 	verbose.files_included++;
 }
 
-// Flavio
 // Aggiunge la variabile invalida alla struct verbose
 void add_invalid_variable(char *filename, int current_line_num, char *variable)
 {
@@ -575,6 +569,7 @@ void add_invalid_variable(char *filename, int current_line_num, char *variable)
 	verbose.invalid_variables[n_errors].identifier = strdup(variable); // alloca e copia la stringa
 	n_errors++;
 }
+
 // Controlla se l'intera riga è un commento
 bool check_comment_line(char *string)
 {
@@ -593,6 +588,7 @@ bool add_comment_counter()
 		verbose.comments_deleted++;
 	return true;
 }
+
 // Gestisce i commenti e le inclusioni in una riga
 bool manage_line(char *line, bool in_comment, const char *start, const char *p, int *n_orig_line, char *filename)
 {
@@ -678,7 +674,8 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 	free(line_copy);
 	return in_comment;
 }
-// ?
+
+// Gestisce il file specificato, rimuovendo i commenti e risolvendo le inclusioni e ritorna il testo processato
 char *manage_file(char *original, char *filename)
 {
 	int bytes = strlen(original);
@@ -723,6 +720,7 @@ char *manage_file(char *original, char *filename)
 		add_file(filename, bytes, lines);
 	return output;
 }
+
 // Stampa le statistiche nel verbose
 void print_verbose()
 {
@@ -887,6 +885,7 @@ void read_args(int argv, char *args[])
 	}
 }
 
+// Controlla se il file specificato è già stato processato
 bool is_in_processed_files(const char *filename)
 {
 	for (int i = 0; i < processed_files_count; i++)
@@ -894,6 +893,8 @@ bool is_in_processed_files(const char *filename)
 			return true;
 	return false;
 }
+
+// Aggiunge il file specificato alla lista dei file processati
 void add_to_processed_files(const char *filename)
 {
 	processed_files = realloc(processed_files, (processed_files_count + 1) * sizeof(char *));
