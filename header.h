@@ -62,6 +62,8 @@ char *discard_word(const char *line);                   // elimina dalla riga la
 char *discard_types(const char *line, int *base_types); // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
 
 // Daniele
+
+bool already_found(char *variable);                                // Ritorna True se variable è già stata trovata
 bool is_keyword(char variabile[]);                                 // Ritorna true se l'identificatore è una keyword riservata
 int is_invalid(char variabile[]);                                  // Ritorna 1 se l'identificatore è invalido, 0 altrimenti
 char *trim(const char *str);                                       // Estrae un identificatore da un token

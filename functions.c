@@ -325,6 +325,16 @@ char **get_invalid_variables()
 
 	return list;
 }
+// Ritorna True se variable è già stata trovata
+bool already_found(char *variable)
+{
+	char **invalid_variables = get_invalid_variables();
+	// Controlla se l'intero token è una variabile trovata precedentemente
+	bool found = (contains(verbose.valid_variables, verbose.valid_variables_count, variable) ||
+				  contains(invalid_variables, verbose.invalid_variables_count, variable));
+	free_array(invalid_variables, verbose.invalid_variables_count);
+	return found;
+}
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char **get_variables(char *line, int *count)
@@ -405,10 +415,9 @@ char **get_variables(char *line, int *count)
 			// Se non sono stati trovati tipi di base
 			if (base_types == 0)
 			{
-				char **invalid_variables = get_invalid_variables();
+
 				// Controlla se l'intero token è una variabile trovata precedentemente
-				if (contains(verbose.valid_variables, verbose.valid_variables_count, trimmed) ||
-					contains(invalid_variables, verbose.invalid_variables_count, trimmed))
+				if (!already_found(trimmed))
 				{
 					continue; // salta il token se è già stato trovato
 				}
@@ -417,7 +426,6 @@ char **get_variables(char *line, int *count)
 				{
 					trimmed = trim(discard_word(trimmed));
 				}
-				free_array(invalid_variables, verbose.invalid_variables_count);
 			}
 			else
 			{
@@ -434,11 +442,8 @@ char **get_variables(char *line, int *count)
 				break;
 		}
 		// Aggiungi la variabile all'array
-		if (strcmp(trimmed, "") == 0)
-		{
-			continue; // salta le stringhe vuote
-		}
-		variables[size++] = trimmed;
+		if (strcmp(trimmed, "") != 0 && !already_found(trimmed))
+			variables[size++] = trimmed;
 	} while ((token = strtok_r(NULL, ",", &g_v_saveptr)) != NULL);
 
 	free(str);
