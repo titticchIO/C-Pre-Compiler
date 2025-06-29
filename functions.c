@@ -5,6 +5,359 @@ int len_old = 0;
 char **processed_files = NULL;
 int processed_files_count = 0;
 
+// Gestione file
+
+// Legge gli argomenti della riga di comando e imposta le variabili globali
+void read_args(int argv, char *args[])
+{
+	switch (argv - 1)
+	{
+	case 0:
+		// Nessun argomento passato: stampa errore e termina
+		fprintf(stderr, "No arguments found\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n");
+		exit(1);
+		break;
+	case 1:
+		// Un solo argomento: se è "--in=<input>" lo assegna, altrimenti prende il valore come nome file input
+		if (strncmp(args[1], "--in=", 5) == 0)
+			f_input = args[1] + 5;
+		else
+			f_input = args[1];
+		break;
+	case 2:
+		// Due argomenti:
+		// Se uno dei due è "-v", abilita verbose e l'altro è il file di input (anche "--in=<input>")
+		if (strcmp(args[1], "-v") == 0 || strcmp(args[2], "-v") == 0)
+		{
+			char *file = (strcmp(args[1], "-v") == 0) ? args[2] : args[1];
+			verb = true;
+			if (strncmp(file, "--in=", 5) == 0)
+				f_input = file + 5;
+			else
+				f_input = file;
+		}
+		// Se il primo è "-i", il secondo è il file di input
+		else if (strcmp(args[1], "-i") == 0)
+		{
+			f_input = args[2];
+		}
+		// Se sono nella forma "--in=<input>" e "--out=<output>", li assegna entrambi
+		else if (strncmp(args[1], "--in=", 5) == 0 && strncmp(args[2], "--out=", 6) == 0)
+		{
+			f_input = args[1] + 5;
+			f_output = args[2] + 6;
+		}
+		else if (strncmp(args[2], "--in=", 5) == 0 && strncmp(args[1], "--out=", 6) == 0)
+		{
+			f_input = args[2] + 5;
+			f_output = args[1] + 6;
+		}
+		// Altrimenti, argomenti non validi
+		else
+		{
+			fprintf(stderr, "Arguments not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n");
+			exit(1);
+		}
+		break;
+	default:
+		// Più di due argomenti: ciclo su tutti e gestisco le varie opzioni
+		for (int i = 1; i < argv; i++)
+		{
+			char *actual = args[i];
+			if (actual[0] == '-')
+			{
+				switch (actual[1])
+				{
+				case 'i':
+					// "-i <input>": assegna il file di input
+					if (actual[2] == '\0' && i + 1 < argv)
+						f_input = args[++i];
+					break;
+				case 'o':
+					// "-o <output>": assegna il file di output
+					if (actual[2] == '\0' && i + 1 < argv)
+						f_output = args[++i];
+					break;
+				case 'v':
+					// "-v": abilita verbose
+					if (actual[2] == '\0')
+						verb = true;
+					break;
+				case '-':
+					// "--in=<input>", "--out=<output>", "--verbose"
+					if (strncmp(actual, "--in=", 5) == 0)
+						f_input = actual + 5;
+					else if (strncmp(actual, "--out=", 6) == 0)
+						f_output = actual + 6;
+					else if (strcmp(actual, "--verbose") == 0)
+						verb = true;
+					break;
+				default:
+					// Argomento non riconosciuto: errore
+					fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
+					exit(1);
+				}
+			}
+			else
+			{
+				// Argomento non valido (non inizia con '-'): errore
+				fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
+				exit(1);
+			}
+		}
+	}
+}
+
+// Processa il file specificato e gestisce le inclusioni
+void process_file(char *filename, bool first)
+{
+	if (is_in_processed_files(filename))
+		return;
+	add_to_processed_files(filename);
+
+	char *file_text = read_file(filename);
+	if (!file_text)
+	{
+		printf("Error reading file %s", filename);
+		exit(-1);
+	}
+	manage_file(file_text, filename);
+	free(file_text);
+}
+
+// Controlla se il file specificato è già stato processato
+bool is_in_processed_files(const char *filename)
+{
+	for (int i = 0; i < processed_files_count; i++)
+		if (strcmp(processed_files[i], filename) == 0)
+			return true;
+	return false;
+}
+
+// Aggiunge il file specificato alla lista dei file processati
+void add_to_processed_files(const char *filename)
+{
+	processed_files = realloc(processed_files, (processed_files_count + 1) * sizeof(char *));
+	processed_files[processed_files_count++] = strdup(filename);
+}
+
+// Estrae il testo del file specificato
+char *read_file(const char *to_read)
+{
+	char *content;
+	FILE *file;
+	long size;
+
+	file = fopen(to_read, "r");
+	if (!file)
+	{
+		printf("Unable to open file %s.\n", to_read);
+		return NULL;
+	}
+
+	fseek(file, 0, SEEK_END);
+	size = ftell(file);
+	rewind(file);
+
+	content = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
+	if (!content)
+	{
+		fclose(file);
+		return NULL;
+	}
+
+	// leggo tutto il contenuto del file
+	fread(content, 1, size, file);
+	content[size] = '\0';
+	fclose(file);
+	return content;
+}
+
+// Gestisce il file specificato, rimuovendo i commenti e risolvendo le inclusioni e ritorna il testo processato
+char *manage_file(char *original, char *filename)
+{
+	int bytes = strlen(original);
+	int lines = 0;
+	size_t lennew = strlen(original); // prendo la lunghezza della stringa originale
+	size_t size_needed_for_realloc = len_old + lennew + 1;
+	if (output == NULL)
+	{
+		output = malloc(size_needed_for_realloc); // alloco spazio per la nuova stringa
+		output[0] = '\0';						  // inizializzo la stringa a vuota
+	}
+	else
+	{
+		output = realloc(output, size_needed_for_realloc); // alloco al massimo spazio dell'originale + 1
+	}
+	len_old = size_needed_for_realloc;
+
+	const char *start = original;
+	const char *p;
+	char line[1024]; // buffer per contenere una riga
+
+	bool in_comment = false; // indica se stiamo all'interno dei commenti
+	int n_orig_line = 1;
+
+	while ((p = strchr(start, '\n')) != NULL)
+	{
+		in_comment = manage_line(line, in_comment, start, p, &n_orig_line, filename);
+		start = p + 1;
+		n_orig_line++;
+		lines++;
+	}
+
+	// Gestione dell'ultima riga (se non termina con '\n')
+	if (*start != '\0')
+	{
+		const char *pend = start + strlen(start);
+		in_comment = manage_line(line, in_comment, start, pend, &n_orig_line, filename);
+		n_orig_line++;
+		lines++;
+	}
+	if (verb)
+		add_file_to_verbose(filename, bytes, lines);
+	return output;
+}
+
+// Scrive il codice processato nel file di output
+void write_in_output_file()
+{
+	FILE *file;
+	file = fopen(f_output, "w");
+	if (file == NULL)
+	{
+		perror("Error opening the file");
+		return;
+	}
+	fprintf(file, "%s", output);
+	fclose(file);
+}
+
+// Gestione riga
+
+// Gestisce i commenti e le inclusioni in una riga
+bool manage_line(char *line, bool in_comment, const char *start, const char *p, int *n_orig_line, char *filename)
+{
+	bool already_added = false;
+	int lenr = p - start;
+	strncpy(line, start, lenr);
+	line[lenr] = '\0'; // aggiungi terminatore
+
+	if (check_comment_line(line))
+	{
+		already_added = incr_comment_counter();
+		return in_comment;
+	}
+
+	char *line_copy = strdup(line);
+	char clean_line[1024] = {0}; // buffer temporaneo per la riga senza commenti
+	int i_cleaned = 0;
+	bool wrote_something = false;
+	while (discard_segment(line_copy, '"', '"'))
+		;
+
+	for (int i = 0; line[i] != '\0'; i++)
+	{
+		if (line_copy[i] == '/')
+		{
+			if (line_copy[i + 1] == '/')
+			{
+				if (!already_added)
+					already_added = incr_comment_counter();
+				break;
+			}
+			if (line_copy[i + 1] == '*')
+			{
+				if (!already_added)
+					already_added = incr_comment_counter();
+				in_comment = true;
+			}
+		}
+
+		if (!in_comment)
+		{
+			clean_line[i_cleaned++] = line[i];
+			wrote_something = true;
+		}
+
+		if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*')
+		{
+			if (!already_added)
+				already_added = incr_comment_counter();
+			in_comment = false;
+		}
+	}
+
+	// Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
+	if (!in_comment)
+	{
+		if (wrote_something || strlen(line) == 0)
+			clean_line[i_cleaned++] = '\n';
+	}
+	else if (!already_added)
+	{
+		already_added = incr_comment_counter();
+	}
+
+	char *include = extract_filename(line);
+	if (include == NULL)
+	{
+		if (strlen(clean_line) != 0)
+		{
+			count_variables(clean_line, n_orig_line, filename);
+			int lOutput = strlen(output);
+			strcat(output, clean_line);
+			if (verb)
+				verbose.output_file_lines += 1;
+		}
+	}
+	else
+	{
+		if (!is_in_processed_files(include))
+			process_file(include, false);
+	}
+	free(include);
+	free(line_copy);
+	return in_comment;
+}
+
+// Controlla se l'intera riga è un commento
+bool check_comment_line(char *string)
+{
+	int i = 0;
+	while (string[i] == ' ')
+		i++;
+	if (string[i] == '/' && string[i + 1] == '/')
+		return true;
+	return false;
+}
+
+// Elimina il segmento tra i caratteri starter e ending dalla stringa s
+int discard_segment(char *s, char starter, char ending)
+{
+	char *start = strchr(s, starter);
+	if (start == NULL)
+		return 0;
+	char *end = strrchr(s, ending);
+	char *equals = strchr(s, '=');
+
+	if (equals != NULL && start != NULL && end != NULL && start < end)
+	{
+		int start_idx = start - s;
+		int end_idx = end - s;
+		replace(s, start_idx, end_idx);
+		return 1;
+	}
+	return 0;
+}
+
+// Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
+void replace(char *s, int start, int end)
+{
+	for (int i = start; i <= end; i++)
+		s[i] = ' ';
+}
+
 // Estrae il nome del file da includere da una riga di inclusione
 char *extract_filename(const char *to_read_row)
 {
@@ -42,298 +395,84 @@ char *extract_filename(const char *to_read_row)
 	return filename;
 }
 
-// Estrae il testo del file specificato
-char *read_file(const char *to_read)
-{
-	char *content;
-	FILE *file;
-	long size;
+// Gestione variabili
 
-	file = fopen(to_read, "r");
-	if (!file)
-	{
-		printf("Unable to open file %s.\n", to_read);
-		return NULL;
-	}
-
-	fseek(file, 0, SEEK_END);
-	size = ftell(file);
-	rewind(file);
-
-	content = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
-	if (!content)
-	{
-		fclose(file);
-		return NULL;
-	}
-
-	// leggo tutto il contenuto del file
-	fread(content, 1, size, file);
-	content[size] = '\0';
-	fclose(file);
-	return content;
-}
-
-// Scrive il codice processato nel file di output
-void write_in_output_file()
-{
-	FILE *file;
-	file = fopen(f_output, "w");
-	if (file == NULL)
-	{
-		perror("Error opening the file");
-		return;
-	}
-	fprintf(file, "%s", output);
-	fclose(file);
-}
-
-// elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
-char *discard_word(const char *line)
+// Conta le variabili in una riga e aggiorna i contatori in verbose
+void count_variables(char line[], int *current_line_num, char *filename)
 {
 	char *line_copy = strdup(line);
+	char *line_copy_orig = line_copy; // salva l'originale
 	if (!line_copy)
-		return NULL;
-	char *token = strtok(line_copy, " \t");
-	if (token != NULL)
 	{
-		char *rest = strtok(NULL, "");
-		if (rest != NULL)
-		{
-			while (*rest == ' ' || *rest == '\t')
-				rest++;
-			memmove(line_copy, rest, strlen(rest) + 1);
-		}
-		else
-		{
-			line_copy[0] = '\0';
-		}
-	}
-	return line_copy; // nuova stringa modificata
-}
-
-// elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
-char *discard_types(const char *line, int *base_types)
-{
-	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short",
-					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
-					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
-	size_t num_types = sizeof(types) / sizeof(types[0]);
-	size_t word_len;
-	int count, is_type;
-	char word[64], *first_non_type, *p, *word_start, *line_copy;
-	char *result = NULL;
-
-	line_copy = strdup(line);
-	if (!line_copy)
-		return NULL;
-
-	p = line_copy;
-	// Salta spazi iniziali
-	while (*p && isspace((unsigned char)*p))
-		p++;
-	first_non_type = p;
-
-	// Rimuovi solo i tipi base all'inizio
-	while (*p)
-	{
-		// Trova la fine della prossima parola
-		word_start = p;
-		while (*p && !isspace((unsigned char)*p))
-			p++;
-
-		// Estrai la parola
-		word_len = p - word_start;
-		if (word_len == 0)
-			break;
-		strncpy(word, word_start, word_len);
-		word[word_len] = '\0';
-
-		// Conteggio dei tipi
-		is_type = 0;
-		for (size_t i = 0; i < num_types; i++)
-			if (strcmp(word, types[i]) == 0)
-				is_type = 1;
-		if (is_type)
-		{
-			count++;
-		}
-		else
-		{
-			// Non è un tipo base: fermati qui
-			first_non_type = word_start;
-			break;
-		}
-		// Salta eventuali spazi dopo la parola
-		while (*p && isspace((unsigned char)*p))
-			p++;
-		first_non_type = p;
-	}
-	result = strdup(first_non_type);
-	free(line_copy);
-	*base_types = count;
-	return result;
-}
-
-// clang-format off
-char *keywords[] = {"auto", "else", "long", "switch", "break", "enum", "register", "typedef", "case", "extern", "return",
-    "union", "char", "float", "short", "unsigned", "const", "for", "signed", "void", "continue", "goto", "sizeof", "volatile",
-    "default", "if", "static", "while", "do", "int", "struct", "_Packed", "double"};
-// clang-format on
-
-int keywords_len = sizeof(keywords) / sizeof(keywords[0]);
-
-// Ritorna true se l'identificatore è una keyword riservata
-bool is_keyword(char variable[])
-{
-	// confronta variabile con ogni keyword
-	for (int i = 0; i < keywords_len; i++)
-		if (strcmp(keywords[i], variable) == 0)
-			return true;
-	return false;
-}
-
-// Ritorna 1 se l'identificatore è invalido, 0 altrimenti
-int is_invalid(char variable[])
-{
-	if (isdigit(variable[0]) || is_keyword(variable) || strlen(variable) > 31 || strlen(variable) == 0)
-	{
-		return 1;
+		fprintf(stderr, "Memory allocation error\n");
+		return;
 	}
 
-	for (int i = 0; i < strlen(variable); i++)
-		if (!(isalnum(variable[i]) || variable[i] == '_'))
-			return 1;
-
-	return 0;
-}
-
-// Estrae un identificatore da un token
-char *trim(const char *str)
-{
-	// Crea una copia interna della stringa di input
-	const char *start = str;
-	// Salta spazi e * iniziali
-	while (isspace((unsigned char)*start) || *start == '*')
-		start++;
-
-	// Imposta end alla posizione di = se presente altrimenti alla fine
-	const char *assign = strchr(start, '=');
-	const char *end;
-	if (assign != NULL)
-	{
-		end = assign;
-	}
-	else
-	{
-		end = start + strlen(start);
-	}
-
-	// Imposta end al primo carattere diverso da spazio ; { }
-	while (end > start && strchr(" ;", *(end - 1)))
+	// Rimuovi gli spazi iniziali e finali dalla riga
+	while (isspace((unsigned char)*line_copy))
+		line_copy++;
+	char *end = line_copy + strlen(line_copy) - 1;
+	while (end > line_copy && isspace((unsigned char)*end) != 0)
 		end--;
+	end[1] = '\0';
 
-	// Copia la stringa iniziale in result fino ad end
-	size_t len = end - start;
-	char *result = malloc(len + 1);
-	if (!result)
-		return NULL;
-
-	strncpy(result, start, len);
-	result[len] = '\0';
-
-	// Cerca un pattern finale tipo [numeri] e rimuovilo
-	size_t rlen = strlen(result);
-	char *bracket_open = strrchr(result, '[');
-	char *bracket_close = strrchr(result, ']');
-
-	if (bracket_open && bracket_close && bracket_close > bracket_open)
+	// Se la riga non termina con ;, non è una dichiarazione di variabili
+	if (line_copy[strlen(line_copy) - 1] != ';')
 	{
-		// Controlla se tra le parentesi ci sono solo numeri
-		bool all_digits = true;
-		for (char *p = bracket_open + 1; p < bracket_close; p++)
-		{
-			if (!isdigit(*p))
-			{
-				all_digits = false;
-				break;
-			}
-		}
-
-		if (all_digits)
-		{
-			// Tronca la stringa prima della [
-			*bracket_open = '\0';
-		}
+		free(line_copy_orig);
+		return;
 	}
 
-	return result;
-}
+	int count = 0; // contatore delle variabili trovate
+	char *partial;
+	char *saveptr; // Puntatore per strtok_r
 
-// Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
-void replace(char *s, int start, int end)
-{
-	for (int i = start; i <= end; i++)
-		s[i] = ' ';
-}
+	// Elimina array e stringhe dalla riga
+	while (discard_segment(line_copy, '{', '}'))
+		;
+	while (discard_segment(line_copy, '"', '"'))
+		;
 
-// Elimina il segmento tra i caratteri starter e ending dalla stringa s
-int discard_segment(char *s, char starter, char ending)
-{
-	char *start = strchr(s, starter);
-	if (start == NULL)
-		return 0;
-	char *end = strrchr(s, ending);
-	char *equals = strchr(s, '=');
-
-	if (equals != NULL && start != NULL && end != NULL && start < end)
+	// Usa strtok_r per tokenizzare la stringa
+	partial = strtok_r(line_copy, ";", &saveptr);
+	while (partial != NULL)
 	{
-		int start_idx = start - s;
-		int end_idx = end - s;
-		replace(s, start_idx, end_idx);
-		return 1;
-	}
-	return 0;
-}
-
-// Controlla se la stringa s è già presente nell'array
-bool contains(char **array, int count, char *s)
-{
-	if (array != NULL && s != NULL)
-	{
+		// Estrae le variabili
+		char **variables = get_variables(partial, &count);
+		// Aggiorna la struct globale verbose
 		for (int i = 0; i < count; i++)
 		{
-			if (array[i] && strcmp(array[i], s) == 0)
-				return true;
+			verbose.variables_found++;
+			if (is_invalid(variables[i]))
+			{
+				verbose.invalid_variables_count++;
+				add_invalid_variable(filename, *current_line_num, variables[i]);
+			}
+			else
+			{
+				verbose.valid_variables = realloc(verbose.valid_variables, (verbose.valid_variables_count + 1) * sizeof(char *));
+				if (!verbose.valid_variables)
+				{
+					fprintf(stderr, "Errore di allocazione memoria\n");
+					free_array(variables, count);
+					free(line_copy);
+					return;
+				}
+				verbose.valid_variables[verbose.valid_variables_count] = strdup(variables[i]);
+				if (!verbose.valid_variables[verbose.valid_variables_count])
+				{
+					fprintf(stderr, "Errore di allocazione memoria\n");
+					free_array(variables, count);
+					free(line_copy);
+					return;
+				}
+				verbose.valid_variables_count++;
+			}
 		}
+		// Libera l'array di variabili
+		free_array(variables, count);
+		partial = strtok_r(NULL, ";", &saveptr);
 	}
-	return false;
-}
-
-// Ritorna gli identificatori non validi trovati
-char **get_invalid_variables()
-{
-	if (verbose.invalid_variables_count == 0 || verbose.invalid_variables == NULL)
-		return NULL;
-
-	char **list = malloc(verbose.invalid_variables_count * sizeof(char *));
-	if (!list)
-		return NULL;
-
-	for (int i = 0; i < verbose.invalid_variables_count; i++)
-		list[i] = strdup(verbose.invalid_variables[i].identifier);
-
-	return list;
-}
-// Ritorna True se variable è già stata trovata
-bool already_found(char *variable)
-{
-	char **invalid_variables = get_invalid_variables();
-	// Controlla se l'intero token è una variabile trovata precedentemente
-	bool found = (contains(verbose.valid_variables, verbose.valid_variables_count, variable) ||
-				  contains(invalid_variables, verbose.invalid_variables_count, variable));
-	free_array(invalid_variables, verbose.invalid_variables_count);
-	return found;
 }
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
@@ -451,107 +590,231 @@ char **get_variables(char *line, int *count)
 	return variables;
 }
 
+// Estrae un identificatore da un token
+char *trim(const char *str)
+{
+	// Crea una copia interna della stringa di input
+	const char *start = str;
+	// Salta spazi e * iniziali
+	while (isspace((unsigned char)*start) || *start == '*')
+		start++;
+
+	// Imposta end alla posizione di = se presente altrimenti alla fine
+	const char *assign = strchr(start, '=');
+	const char *end;
+	if (assign != NULL)
+	{
+		end = assign;
+	}
+	else
+	{
+		end = start + strlen(start);
+	}
+
+	// Imposta end al primo carattere diverso da spazio ; { }
+	while (end > start && strchr(" ;", *(end - 1)))
+		end--;
+
+	// Copia la stringa iniziale in result fino ad end
+	size_t len = end - start;
+	char *result = malloc(len + 1);
+	if (!result)
+		return NULL;
+
+	strncpy(result, start, len);
+	result[len] = '\0';
+
+	// Cerca un pattern finale tipo [numeri] e rimuovilo
+	size_t rlen = strlen(result);
+	char *bracket_open = strrchr(result, '[');
+	char *bracket_close = strrchr(result, ']');
+
+	if (bracket_open && bracket_close && bracket_close > bracket_open)
+	{
+		// Controlla se tra le parentesi ci sono solo numeri
+		bool all_digits = true;
+		for (char *p = bracket_open + 1; p < bracket_close; p++)
+		{
+			if (!isdigit(*p))
+			{
+				all_digits = false;
+				break;
+			}
+		}
+
+		if (all_digits)
+		{
+			// Tronca la stringa prima della [
+			*bracket_open = '\0';
+		}
+	}
+
+	return result;
+}
+
+// elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
+char *discard_word(const char *line)
+{
+	char *line_copy = strdup(line);
+	if (!line_copy)
+		return NULL;
+	char *token = strtok(line_copy, " \t");
+	if (token != NULL)
+	{
+		char *rest = strtok(NULL, "");
+		if (rest != NULL)
+		{
+			while (*rest == ' ' || *rest == '\t')
+				rest++;
+			memmove(line_copy, rest, strlen(rest) + 1);
+		}
+		else
+		{
+			line_copy[0] = '\0';
+		}
+	}
+	return line_copy; // nuova stringa modificata
+}
+
+// elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
+char *discard_types(const char *line, int *base_types)
+{
+	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short",
+					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
+					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
+	size_t num_types = sizeof(types) / sizeof(types[0]);
+	size_t word_len;
+	int count, is_type;
+	char word[64], *first_non_type, *p, *word_start, *line_copy;
+	char *result = NULL;
+
+	line_copy = strdup(line);
+	if (!line_copy)
+		return NULL;
+
+	p = line_copy;
+	// Salta spazi iniziali
+	while (*p && isspace((unsigned char)*p))
+		p++;
+	first_non_type = p;
+
+	// Rimuovi solo i tipi base all'inizio
+	while (*p)
+	{
+		// Trova la fine della prossima parola
+		word_start = p;
+		while (*p && !isspace((unsigned char)*p))
+			p++;
+
+		// Estrai la parola
+		word_len = p - word_start;
+		if (word_len == 0)
+			break;
+		strncpy(word, word_start, word_len);
+		word[word_len] = '\0';
+
+		// Conteggio dei tipi
+		is_type = 0;
+		for (size_t i = 0; i < num_types; i++)
+			if (strcmp(word, types[i]) == 0)
+				is_type = 1;
+		if (is_type)
+		{
+			count++;
+		}
+		else
+		{
+			// Non è un tipo base: fermati qui
+			first_non_type = word_start;
+			break;
+		}
+		// Salta eventuali spazi dopo la parola
+		while (*p && isspace((unsigned char)*p))
+			p++;
+		first_non_type = p;
+	}
+	result = strdup(first_non_type);
+	free(line_copy);
+	*base_types = count;
+	return result;
+}
+
+// Ritorna True se variable è già stata trovata
+bool already_found(char *variable)
+{
+	char **invalid_variables = get_invalid_variables();
+	// Controlla se l'intero token è una variabile trovata precedentemente
+	bool found = (contains(verbose.valid_variables, verbose.valid_variables_count, variable) ||
+				  contains(invalid_variables, verbose.invalid_variables_count, variable));
+	free_array(invalid_variables, verbose.invalid_variables_count);
+	return found;
+}
+
+// Controlla se la stringa s è già presente nell'array
+bool contains(char **array, int count, char *s)
+{
+	if (array != NULL && s != NULL)
+	{
+		for (int i = 0; i < count; i++)
+		{
+			if (array[i] && strcmp(array[i], s) == 0)
+				return true;
+		}
+	}
+	return false;
+}
+// Ritorna gli identificatori non validi trovati
+char **get_invalid_variables()
+{
+	if (verbose.invalid_variables_count == 0 || verbose.invalid_variables == NULL)
+		return NULL;
+
+	char **list = malloc(verbose.invalid_variables_count * sizeof(char *));
+	if (!list)
+		return NULL;
+
+	for (int i = 0; i < verbose.invalid_variables_count; i++)
+		list[i] = strdup(verbose.invalid_variables[i].identifier);
+
+	return list;
+}
+
+// Ritorna 1 se l'identificatore è invalido, 0 altrimenti
+int is_invalid(char variable[])
+{
+	if (isdigit(variable[0]) || is_keyword(variable) || strlen(variable) > 31 || strlen(variable) == 0)
+	{
+		return 1;
+	}
+
+	for (int i = 0; i < strlen(variable); i++)
+		if (!(isalnum(variable[i]) || variable[i] == '_'))
+			return 1;
+
+	return 0;
+}
+
+// Ritorna true se l'identificatore è una keyword riservata
+bool is_keyword(char variable[])
+{
+	// clang-format off
+	char *keywords[] = {"auto", "else", "long", "switch", "break", "enum", "register", "typedef", "case", "extern", "return", "union", "char", "float", "short", "unsigned", "const", "for", "signed", "void", "continue", "goto", "sizeof", "volatile", "default", "if", "static", "while", "do", "int", "struct", "_Packed", "double"};
+	// clang-format on
+
+	int keywords_len = sizeof(keywords) / sizeof(keywords[0]);
+	// confronta variabile con ogni keyword
+	for (int i = 0; i < keywords_len; i++)
+		if (strcmp(keywords[i], variable) == 0)
+			return true;
+	return false;
+}
+
 // Libera lo spazio occupato dall'array
 void free_array(char **tokens, int count)
 {
 	for (int i = 0; i < count; i++)
 		free(tokens[i]);
 	free(tokens);
-}
-
-// Conta le variabili in una riga e aggiorna i contatori in verbose
-void count_variables(char line[], int *current_line_num, char *filename)
-{
-	char *line_copy = strdup(line);
-	char *line_copy_orig = line_copy; // salva l'originale
-	if (!line_copy)
-	{
-		fprintf(stderr, "Memory allocation error\n");
-		return;
-	}
-
-	// Rimuovi gli spazi iniziali e finali dalla riga
-	while (isspace((unsigned char)*line_copy))
-		line_copy++;
-	char *end = line_copy + strlen(line_copy) - 1;
-	while (end > line_copy && isspace((unsigned char)*end) != 0)
-		end--;
-	end[1] = '\0';
-
-	// Se la riga non termina con ;, non è una dichiarazione di variabili
-	if (line_copy[strlen(line_copy) - 1] != ';')
-	{
-		free(line_copy_orig);
-		return;
-	}
-
-	int count = 0; // contatore delle variabili trovate
-	char *partial;
-	char *saveptr; // Puntatore per strtok_r
-
-	// Elimina array e stringhe dalla riga
-	while (discard_segment(line_copy, '{', '}'))
-		;
-	while (discard_segment(line_copy, '"', '"'))
-		;
-
-	// Usa strtok_r per tokenizzare la stringa
-	partial = strtok_r(line_copy, ";", &saveptr);
-	while (partial != NULL)
-	{
-		// Estrae le variabili
-		char **variables = get_variables(partial, &count);
-		// Aggiorna la struct globale verbose
-		for (int i = 0; i < count; i++)
-		{
-			verbose.variables_found++;
-			if (is_invalid(variables[i]))
-			{
-				verbose.invalid_variables_count++;
-				add_invalid_variable(filename, *current_line_num, variables[i]);
-			}
-			else
-			{
-				verbose.valid_variables = realloc(verbose.valid_variables, (verbose.valid_variables_count + 1) * sizeof(char *));
-				if (!verbose.valid_variables)
-				{
-					fprintf(stderr, "Errore di allocazione memoria\n");
-					free_array(variables, count);
-					free(line_copy);
-					return;
-				}
-				verbose.valid_variables[verbose.valid_variables_count] = strdup(variables[i]);
-				if (!verbose.valid_variables[verbose.valid_variables_count])
-				{
-					fprintf(stderr, "Errore di allocazione memoria\n");
-					free_array(variables, count);
-					free(line_copy);
-					return;
-				}
-				verbose.valid_variables_count++;
-			}
-		}
-		// Libera l'array di variabili
-		free_array(variables, count);
-		partial = strtok_r(NULL, ";", &saveptr);
-	}
-}
-
-// Processa il file specificato e gestisce le inclusioni
-void process_file(char *filename, bool first)
-{
-	if (is_in_processed_files(filename))
-		return;
-	add_to_processed_files(filename);
-
-	char *file_text = read_file(filename);
-	if (!file_text)
-	{
-		printf("Error reading file %s", filename);
-		exit(-1);
-	}
-	manage_file(file_text, filename);
-	free(file_text);
 }
 
 // Aggiunge il file specificato alla lista dei file processati
@@ -564,27 +827,6 @@ void add_file_to_verbose(char *filename, int size, int lines)
 	verbose.files_included++;
 }
 
-// Aggiunge la variabile invalida alla struct verbose
-void add_invalid_variable(char *filename, int current_line_num, char *variable)
-{
-	verbose.invalid_variables = realloc(verbose.invalid_variables, (n_errors + 1) * sizeof(struct Error));
-	verbose.invalid_variables[n_errors].filename = strdup(filename); // alloca e copia la stringa
-	verbose.invalid_variables[n_errors].line_num = current_line_num;
-	verbose.invalid_variables[n_errors].identifier = strdup(variable); // alloca e copia la stringa
-	n_errors++;
-}
-
-// Controlla se l'intera riga è un commento
-bool check_comment_line(char *string)
-{
-	int i = 0;
-	while (string[i] == ' ')
-		i++;
-	if (string[i] == '/' && string[i + 1] == '/')
-		return true;
-	return false;
-}
-
 // Incrementa il contatore dei commenti eliminati
 bool incr_comment_counter()
 {
@@ -593,136 +835,14 @@ bool incr_comment_counter()
 	return true;
 }
 
-// Gestisce i commenti e le inclusioni in una riga
-bool manage_line(char *line, bool in_comment, const char *start, const char *p, int *n_orig_line, char *filename)
+// Aggiunge la variabile invalida alla struct verbose
+void add_invalid_variable(char *filename, int current_line_num, char *variable)
 {
-	bool already_added = false;
-	int lenr = p - start;
-	strncpy(line, start, lenr);
-	line[lenr] = '\0'; // aggiungi terminatore
-
-	if (check_comment_line(line))
-	{
-		already_added = incr_comment_counter();
-		return in_comment;
-	}
-
-	char *line_copy = strdup(line);
-	char clean_line[1024] = {0}; // buffer temporaneo per la riga senza commenti
-	int i_cleaned = 0;
-	bool wrote_something = false;
-	while (discard_segment(line_copy, '"', '"'))
-		;
-
-	for (int i = 0; line[i] != '\0'; i++)
-	{
-		if (line_copy[i] == '/')
-		{
-			if (line_copy[i + 1] == '/')
-			{
-				if (!already_added)
-					already_added = incr_comment_counter();
-				break;
-			}
-			if (line_copy[i + 1] == '*')
-			{
-				if (!already_added)
-					already_added = incr_comment_counter();
-				in_comment = true;
-			}
-		}
-
-		if (!in_comment)
-		{
-			clean_line[i_cleaned++] = line[i];
-			wrote_something = true;
-		}
-
-		if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*')
-		{
-			if (!already_added)
-				already_added = incr_comment_counter();
-			in_comment = false;
-		}
-	}
-
-	// Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
-	if (!in_comment)
-	{
-		if (wrote_something || strlen(line) == 0)
-			clean_line[i_cleaned++] = '\n';
-	}
-	else if (!already_added)
-	{
-		already_added = incr_comment_counter();
-	}
-
-	char *include = extract_filename(line);
-	if (include == NULL)
-	{
-		if (strlen(clean_line) != 0)
-		{
-			count_variables(clean_line, n_orig_line, filename);
-			int lOutput = strlen(output);
-			strcat(output, clean_line);
-			if (verb)
-				verbose.output_file_lines += 1;
-		}
-	}
-	else
-	{
-		if (!is_in_processed_files(include))
-			process_file(include, false);
-	}
-	free(include);
-	free(line_copy);
-	return in_comment;
-}
-
-// Gestisce il file specificato, rimuovendo i commenti e risolvendo le inclusioni e ritorna il testo processato
-char *manage_file(char *original, char *filename)
-{
-	int bytes = strlen(original);
-	int lines = 0;
-	size_t lennew = strlen(original); // prendo la lunghezza della stringa originale
-	size_t size_needed_for_realloc = len_old + lennew + 1;
-	if (output == NULL)
-	{
-		output = malloc(size_needed_for_realloc); // alloco spazio per la nuova stringa
-		output[0] = '\0';						  // inizializzo la stringa a vuota
-	}
-	else
-	{
-		output = realloc(output, size_needed_for_realloc); // alloco al massimo spazio dell'originale + 1
-	}
-	len_old = size_needed_for_realloc;
-
-	const char *start = original;
-	const char *p;
-	char line[1024]; // buffer per contenere una riga
-
-	bool in_comment = false; // indica se stiamo all'interno dei commenti
-	int n_orig_line = 1;
-
-	while ((p = strchr(start, '\n')) != NULL)
-	{
-		in_comment = manage_line(line, in_comment, start, p, &n_orig_line, filename);
-		start = p + 1;
-		n_orig_line++;
-		lines++;
-	}
-
-	// Gestione dell'ultima riga (se non termina con '\n')
-	if (*start != '\0')
-	{
-		const char *pend = start + strlen(start);
-		in_comment = manage_line(line, in_comment, start, pend, &n_orig_line, filename);
-		n_orig_line++;
-		lines++;
-	}
-	if (verb)
-		add_file_to_verbose(filename, bytes, lines);
-	return output;
+	verbose.invalid_variables = realloc(verbose.invalid_variables, (n_errors + 1) * sizeof(struct Error));
+	verbose.invalid_variables[n_errors].filename = strdup(filename); // alloca e copia la stringa
+	verbose.invalid_variables[n_errors].line_num = current_line_num;
+	verbose.invalid_variables[n_errors].identifier = strdup(variable); // alloca e copia la stringa
+	n_errors++;
 }
 
 // Stampa le statistiche nel verbose
@@ -786,121 +906,4 @@ void print_verbose()
 	// Stampa tutto in una sola volta
 	fprintf(stderr, "%s", buffer);
 	free(buffer);
-}
-
-// Legge gli argomenti della riga di comando e imposta le variabili globali
-void read_args(int argv, char *args[])
-{
-	switch (argv - 1)
-	{
-	case 0:
-		// Nessun argomento passato: stampa errore e termina
-		fprintf(stderr, "No arguments found\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n");
-		exit(1);
-		break;
-	case 1:
-		// Un solo argomento: se è "--in=<input>" lo assegna, altrimenti prende il valore come nome file input
-		if (strncmp(args[1], "--in=", 5) == 0)
-			f_input = args[1] + 5;
-		else
-			f_input = args[1];
-		break;
-	case 2:
-		// Due argomenti:
-		// Se uno dei due è "-v", abilita verbose e l'altro è il file di input (anche "--in=<input>")
-		if (strcmp(args[1], "-v") == 0 || strcmp(args[2], "-v") == 0)
-		{
-			char *file = (strcmp(args[1], "-v") == 0) ? args[2] : args[1];
-			verb = true;
-			if (strncmp(file, "--in=", 5) == 0)
-				f_input = file + 5;
-			else
-				f_input = file;
-		}
-		// Se il primo è "-i", il secondo è il file di input
-		else if (strcmp(args[1], "-i") == 0)
-		{
-			f_input = args[2];
-		}
-		// Se sono nella forma "--in=<input>" e "--out=<output>", li assegna entrambi
-		else if (strncmp(args[1], "--in=", 5) == 0 && strncmp(args[2], "--out=", 6) == 0)
-		{
-			f_input = args[1] + 5;
-			f_output = args[2] + 6;
-		}
-		else if (strncmp(args[2], "--in=", 5) == 0 && strncmp(args[1], "--out=", 6) == 0)
-		{
-			f_input = args[2] + 5;
-			f_output = args[1] + 6;
-		}
-		// Altrimenti, argomenti non validi
-		else
-		{
-			fprintf(stderr, "Arguments not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n");
-			exit(1);
-		}
-		break;
-	default:
-		// Più di due argomenti: ciclo su tutti e gestisco le varie opzioni
-		for (int i = 1; i < argv; i++)
-		{
-			char *actual = args[i];
-			if (actual[0] == '-')
-			{
-				switch (actual[1])
-				{
-				case 'i':
-					// "-i <input>": assegna il file di input
-					if (actual[2] == '\0' && i + 1 < argv)
-						f_input = args[++i];
-					break;
-				case 'o':
-					// "-o <output>": assegna il file di output
-					if (actual[2] == '\0' && i + 1 < argv)
-						f_output = args[++i];
-					break;
-				case 'v':
-					// "-v": abilita verbose
-					if (actual[2] == '\0')
-						verb = true;
-					break;
-				case '-':
-					// "--in=<input>", "--out=<output>", "--verbose"
-					if (strncmp(actual, "--in=", 5) == 0)
-						f_input = actual + 5;
-					else if (strncmp(actual, "--out=", 6) == 0)
-						f_output = actual + 6;
-					else if (strcmp(actual, "--verbose") == 0)
-						verb = true;
-					break;
-				default:
-					// Argomento non riconosciuto: errore
-					fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
-					exit(1);
-				}
-			}
-			else
-			{
-				// Argomento non valido (non inizia con '-'): errore
-				fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
-				exit(1);
-			}
-		}
-	}
-}
-
-// Controlla se il file specificato è già stato processato
-bool is_in_processed_files(const char *filename)
-{
-	for (int i = 0; i < processed_files_count; i++)
-		if (strcmp(processed_files[i], filename) == 0)
-			return true;
-	return false;
-}
-
-// Aggiunge il file specificato alla lista dei file processati
-void add_to_processed_files(const char *filename)
-{
-	processed_files = realloc(processed_files, (processed_files_count + 1) * sizeof(char *));
-	processed_files[processed_files_count++] = strdup(filename);
 }
