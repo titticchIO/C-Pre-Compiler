@@ -533,7 +533,6 @@ void count_variables(char line[], int *current_line_num, char *filename)
 		}
 		// Libera l'array di variabili
 		free_array(variables, count);
-		// free(line_copy);   //Sembra essere un memory leak, ma causa un errore boh...
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
 }
@@ -556,7 +555,7 @@ void process_file(char *filename, bool first)
 }
 
 // Aggiunge il file specificato alla lista dei file processati
-void add_file(char *filename, int size, int lines)
+void add_file_to_verbose(char *filename, int size, int lines)
 {
 	verbose.file_sizes = realloc(verbose.file_sizes, (verbose.files_included + 1) * sizeof(struct File_sizes));
 	verbose.file_sizes[verbose.files_included].name = strdup(filename);
@@ -587,7 +586,7 @@ bool check_comment_line(char *string)
 }
 
 // Incrementa il contatore dei commenti eliminati
-bool add_comment_counter()
+bool incr_comment_counter()
 {
 	if (verb)
 		verbose.comments_deleted++;
@@ -604,7 +603,7 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 
 	if (check_comment_line(line))
 	{
-		already_added = add_comment_counter();
+		already_added = incr_comment_counter();
 		return in_comment;
 	}
 
@@ -622,13 +621,13 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 			if (line_copy[i + 1] == '/')
 			{
 				if (!already_added)
-					already_added = add_comment_counter();
+					already_added = incr_comment_counter();
 				break;
 			}
 			if (line_copy[i + 1] == '*')
 			{
 				if (!already_added)
-					already_added = add_comment_counter();
+					already_added = incr_comment_counter();
 				in_comment = true;
 			}
 		}
@@ -642,7 +641,7 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*')
 		{
 			if (!already_added)
-				already_added = add_comment_counter();
+				already_added = incr_comment_counter();
 			in_comment = false;
 		}
 	}
@@ -655,7 +654,7 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 	}
 	else if (!already_added)
 	{
-		already_added = add_comment_counter();
+		already_added = incr_comment_counter();
 	}
 
 	char *include = extract_filename(line);
@@ -722,7 +721,7 @@ char *manage_file(char *original, char *filename)
 		lines++;
 	}
 	if (verb)
-		add_file(filename, bytes, lines);
+		add_file_to_verbose(filename, bytes, lines);
 	return output;
 }
 
