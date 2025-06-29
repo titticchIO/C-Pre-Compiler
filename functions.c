@@ -177,9 +177,13 @@ char *read_file(const char *to_read)
 char *manage_file(char *original, char *filename)
 {
 	int bytes = strlen(original);
-	int lines = 0;
+	int lines = 0, n_orig_line = 1;
+	const char *start, *p, *pend;
+	char line[1024];				  // buffer per contenere una riga
+	bool in_comment = false;		  // indica se stiamo all'interno dei commenti
 	size_t lennew = strlen(original); // prendo la lunghezza della stringa originale
 	size_t size_needed_for_realloc = len_old + lennew + 1;
+
 	if (output == NULL)
 	{
 		output = malloc(size_needed_for_realloc); // alloco spazio per la nuova stringa
@@ -191,12 +195,7 @@ char *manage_file(char *original, char *filename)
 	}
 	len_old = size_needed_for_realloc;
 
-	const char *start = original;
-	const char *p;
-	char line[1024]; // buffer per contenere una riga
-
-	bool in_comment = false; // indica se stiamo all'interno dei commenti
-	int n_orig_line = 1;
+	start = original;
 
 	while ((p = strchr(start, '\n')) != NULL)
 	{
@@ -209,7 +208,7 @@ char *manage_file(char *original, char *filename)
 	// Gestione dell'ultima riga (se non termina con '\n')
 	if (*start != '\0')
 	{
-		const char *pend = start + strlen(start);
+		pend = start + strlen(start);
 		in_comment = manage_line(line, in_comment, start, pend, &n_orig_line, filename);
 		n_orig_line++;
 		lines++;
@@ -246,21 +245,21 @@ void write_in_output_file()
 // Gestisce i commenti e le inclusioni in una riga
 bool manage_line(char *line, bool in_comment, const char *start, const char *p, int *n_orig_line, char *filename)
 {
-	bool already_added = false;
 	int lenr = p - start;
+	int i_cleaned = 0, lOutput;
+	char *line_copy, *include;
+	char clean_line[1024] = {0}; // buffer temporaneo per la riga senza commenti
+	bool wrote_something = false, already_added = false;
+
 	strncpy(line, start, lenr);
 	line[lenr] = '\0'; // aggiungi terminatore
-
 	if (check_comment_line(line))
 	{
 		already_added = incr_comment_counter();
 		return in_comment;
 	}
 
-	char *line_copy = strdup(line);
-	char clean_line[1024] = {0}; // buffer temporaneo per la riga senza commenti
-	int i_cleaned = 0;
-	bool wrote_something = false;
+	line_copy = strdup(line);
 	while (discard_segment(line_copy, '"', '"'))
 		;
 
@@ -307,13 +306,13 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		already_added = incr_comment_counter();
 	}
 
-	char *include = extract_filename(line);
+	include = extract_filename(line);
 	if (include == NULL)
 	{
 		if (strlen(clean_line) != 0)
 		{
 			count_variables(clean_line, n_orig_line, filename);
-			int lOutput = strlen(output);
+			lOutput = strlen(output);
 			// Se alla fine di clean_line non c'è \n aggiungilo
 			if (clean_line[strlen(clean_line) - 1] != '\n')
 				clean_line[i_cleaned++] = '\n';
@@ -350,16 +349,19 @@ bool check_comment_line(char *string)
 // Elimina il segmento tra i caratteri starter e ending dalla stringa s
 int discard_segment(char *s, char starter, char ending)
 {
+	int start_idx, end_idx;
+	char *end, *equals;
 	char *start = strchr(s, starter);
+
 	if (start == NULL)
 		return 0;
-	char *end = strrchr(s, ending);
-	char *equals = strchr(s, '=');
+	end = strrchr(s, ending);
+	equals = strchr(s, '=');
 
 	if (equals != NULL && start != NULL && end != NULL && start < end)
 	{
-		int start_idx = start - s;
-		int end_idx = end - s;
+		start_idx = start - s;
+		end_idx = end - s;
 		replace(s, start_idx, end_idx);
 		return 1;
 	}
@@ -417,6 +419,11 @@ void count_variables(char line[], int *current_line_num, char *filename)
 {
 	char *line_copy = strdup(line);
 	char *line_copy_orig = line_copy; // salva l'originale
+	char *end, *partial;
+	char **variables;
+	int count = 0; // contatore delle variabili trovate
+	char *saveptr; // Puntatore per strtok_r
+
 	if (!line_copy)
 	{
 		fprintf(stderr, "Memory allocation error\n");
@@ -426,7 +433,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 	// Rimuovi gli spazi iniziali e finali dalla riga
 	while (isspace((unsigned char)*line_copy))
 		line_copy++;
-	char *end = line_copy + strlen(line_copy) - 1;
+	end = line_copy + strlen(line_copy) - 1;
 	while (end > line_copy && isspace((unsigned char)*end) != 0)
 		end--;
 	end[1] = '\0';
@@ -437,10 +444,6 @@ void count_variables(char line[], int *current_line_num, char *filename)
 		free(line_copy_orig);
 		return;
 	}
-
-	int count = 0; // contatore delle variabili trovate
-	char *partial;
-	char *saveptr; // Puntatore per strtok_r
 
 	// Elimina array e stringhe dalla riga
 	while (discard_segment(line_copy, '{', '}'))
@@ -453,7 +456,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 	while (partial != NULL)
 	{
 		// Estrae le variabili
-		char **variables = get_variables(partial, &count);
+		variables = get_variables(partial, &count);
 		// Aggiorna la struct globale verbose
 		for (int i = 0; i < count; i++)
 		{
@@ -620,6 +623,10 @@ char **get_variables(char *line, int *count)
 // Estrae un identificatore da un token
 char *trim(const char *str)
 {
+	char *result, *bracket_open, *bracket_close, *assign;
+	const char *end;
+	bool all_digits = true;
+	size_t rlen, len;
 	// Crea una copia interna della stringa di input
 	const char *start = str;
 	// Salta spazi e * iniziali
@@ -627,8 +634,7 @@ char *trim(const char *str)
 		start++;
 
 	// Imposta end alla posizione di = se presente altrimenti alla fine
-	const char *assign = strchr(start, '=');
-	const char *end;
+	assign = strchr(start, '=');
 	if (assign != NULL)
 	{
 		end = assign;
@@ -643,8 +649,8 @@ char *trim(const char *str)
 		end--;
 
 	// Copia la stringa iniziale in result fino ad end
-	size_t len = end - start;
-	char *result = malloc(len + 1);
+	len = end - start;
+	result = malloc(len + 1);
 	if (!result)
 		return NULL;
 
@@ -652,14 +658,13 @@ char *trim(const char *str)
 	result[len] = '\0';
 
 	// Cerca un pattern finale tipo [numeri] e rimuovilo
-	size_t rlen = strlen(result);
-	char *bracket_open = strrchr(result, '[');
-	char *bracket_close = strrchr(result, ']');
+	rlen = strlen(result);
+	bracket_open = strrchr(result, '[');
+	bracket_close = strrchr(result, ']');
 
 	if (bracket_open && bracket_close && bracket_close > bracket_open)
 	{
 		// Controlla se tra le parentesi ci sono solo numeri
-		bool all_digits = true;
 		for (char *p = bracket_open + 1; p < bracket_close; p++)
 		{
 			if (!isdigit(*p))
