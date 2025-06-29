@@ -49,18 +49,7 @@ int main(int argc, char *argv[])
     free_array(processed_files, processed_files_count);
     if (verb)
     {
-        for (int i = 0; i < verbose.files_included; i++)
-        {
-            free(verbose.file_sizes[i].name);
-        }
-        free(verbose.file_sizes);
-        for (int i = 0; i < verbose.invalid_variables_count; i++)
-        {
-            free(verbose.invalid_variables[i].filename);
-            free(verbose.invalid_variables[i].identifier);
-        }
-        free(verbose.invalid_variables);
-        free_array(verbose.valid_variables, verbose.valid_variables_count);
+        free_verbose();
     }
     return 0;
 };

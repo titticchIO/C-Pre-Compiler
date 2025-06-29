@@ -934,3 +934,19 @@ void print_verbose()
 	fprintf(stderr, "%s", buffer);
 	free(buffer);
 }
+
+void free_verbose()
+{
+	for (int i = 0; i < verbose.files_included; i++)
+	{
+		free(verbose.file_sizes[i].name);
+	}
+	free(verbose.file_sizes);
+	for (int i = 0; i < verbose.invalid_variables_count; i++)
+	{
+		free(verbose.invalid_variables[i].filename);
+		free(verbose.invalid_variables[i].identifier);
+	}
+	free(verbose.invalid_variables);
+	free_array(verbose.valid_variables, verbose.valid_variables_count);
+}
