@@ -1,62 +1,30 @@
-Inserire qui eventuale pseudocodice:
-
-COSE DA FARE:
-  1. Funzione manage_args() (vedi pseudocodice sotto)
-  3. Funzione discard_types (vedi sotto)
-  4. Aggiungere un array di variabili valide
-
-int manage_args(char* args, char* input_file, char* output_file):
-  Itera su args e ne valuta gli elementi:
-    1. Se trova -i input_file = stringa successiva
-      1.1 Se trova --in=stringa input_file=stringa (split su =)
-    2. Se trova -o output_file = stringa successiva
-      2.1 Se trova --out=stringa onput_file=stringa (split su =)
-    3. Se trova -v o --verbose ritorna 1 (dopo aver scorso tutto l'array ovviamente)
-      3.1 Se alla fine non ha trovato -v o --verbose ritorna 0
-    4. Se trova un formato non valido ritorna -1
-      4.1 Esempi formato non valido: stesso argomento ripetuto più volte, argomento 
-          sbagliato (-z, -out=stringa, --out [un solo - o nessuna stringa specificata], --ciao)
-
-Domande:
-    
-
-Flavio:
-bool gestisci_commento(riga)
-
-Daniele:
-
-
-Mattia:
-char[] gestisci_include(riga)
-
-int[righe, byte] dim_file(file)
-
-
-main(){
-  string input,output
-  verbose=leggi_args(input, output_file): bool (verbose) //Todo
-  process_file()
-  if output_file==null:
-    printf(output)
-  else:
-    write(output_file, output)
-  if verbose:
-    stampa_verbose()
-}
-
-
-
-Funzioni da fare:
-  discard_types(token: string): tipi eliminati: int{
-    //elimina i tipi base e i modificatori dall'inizio della stringa
-    //Restituisce il numero di tipi/modificatori eliminati
-
-    Esempio: discard_types("unsigned long int nome variabile=5;") ritorna 3 e modifica in "nome variabile=5;"
-  }
-
-
-Persona paolo
-
-(square error)
-
-square_error = sqrt(average);
+Line: 4:  
+Line: 5: 
+Line: 8: 
+Line: 2: 
+Line: 11: 
+Line: 12: #define CONST1 37
+Line: 13: #define PI 3.14
+Line: 14: 
+Line: 15: typedef float myFloat-t; 
+Line: 16: 
+Line: 10: 
+Line: 12: 
+Line: 13: int global_counter=0;
+Line: 14: const int 4backup=25;
+Line: 15: 
+Line: 16: int main(int argc, char *args[])
+Line: 17: {
+Line: 18: 	
+Line: 19: 	float average=0; 
+Line: 20: 	double square error; 
+Line: 21: 	char switch; 
+Line: 22: 	int i;
+Line: 23: 	Line: 26: 	for (i=1;i<=10i++){
+Line: 27: 		average=average+i;
+Line: 28: 		global_counter++;
+Line: 29: 	}
+Line: 30: 	average=average/(float) global_counter;
+Line: 31: 	square_error = sqrt(average); 
+Line: 32:   	return 0;
+Line: 33: }

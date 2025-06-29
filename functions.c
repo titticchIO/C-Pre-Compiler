@@ -229,8 +229,16 @@ void write_in_output_file()
 		perror("Error opening the file");
 		return;
 	}
-	fprintf(file, "%s", output);
-	fclose(file);
+	if (fprintf(file, "%s", output) < 0)
+	{
+		perror("Error writing to the file");
+		fclose(file);
+		return;
+	}
+	if (fclose(file) != 0)
+	{
+		perror("Error closing the file");
+	}
 }
 
 // Gestione riga
@@ -306,9 +314,16 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		{
 			count_variables(clean_line, n_orig_line, filename);
 			int lOutput = strlen(output);
+			// Se alla fine di clean_line non c'è \n aggiungilo
+			if (clean_line[strlen(clean_line) - 1] != '\n')
+				clean_line[i_cleaned++] = '\n';
 			strcat(output, clean_line);
+			// printf("Line: %d: %s", *n_orig_line, clean_line);
 			if (verb)
+			{
 				verbose.output_file_lines += 1;
+				// printf("File output lines: %d, line %d\n", verbose.output_file_lines, *n_orig_line);
+			}
 		}
 	}
 	else
@@ -455,7 +470,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 				{
 					fprintf(stderr, "Errore di allocazione memoria\n");
 					free_array(variables, count);
-					free(line_copy);
+					free(line_copy_orig);
 					return;
 				}
 				verbose.valid_variables[verbose.valid_variables_count] = strdup(variables[i]);
@@ -463,7 +478,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 				{
 					fprintf(stderr, "Errore di allocazione memoria\n");
 					free_array(variables, count);
-					free(line_copy);
+					free(line_copy_orig);
 					return;
 				}
 				verbose.valid_variables_count++;
@@ -473,6 +488,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 		free_array(variables, count);
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
+	free(line_copy_orig);
 }
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
@@ -550,7 +566,9 @@ char **get_variables(char *line, int *count)
 			first = false;
 			int base_types = 0;
 			// Conta i tipi di base e li rimuove
-			trimmed = discard_types(trimmed, &base_types);
+			char *after_discard = discard_types(trimmed, &base_types);
+			free(trimmed);
+			trimmed = after_discard;
 			// Se non sono stati trovati tipi di base
 			if (base_types == 0)
 			{
@@ -558,18 +576,25 @@ char **get_variables(char *line, int *count)
 				// Controlla se l'intero token è una variabile trovata precedentemente
 				if (!already_found(trimmed))
 				{
+					free(trimmed);
 					continue; // salta il token se è già stato trovato
 				}
 				// Altrimenti rimuovi la prima parola (il tipo custom)
 				else
 				{
-					trimmed = trim(discard_word(trimmed));
+					char *temp_discard = discard_word(trimmed);
+					char *temp_trim = trim(temp_discard);
+					free(trimmed);
+					free(temp_discard);
+					trimmed = temp_trim;
 				}
 			}
 			else
 			{
 				// Se sono stati trovati tipi di base, trimma nuovamente
-				trimmed = trim(trimmed);
+				char *temp_trim = trim(trimmed);
+				free(trimmed);
+				trimmed = temp_trim;
 			}
 		}
 		// Se non c'è spazio nell'array, alloca più spazio
@@ -583,6 +608,8 @@ char **get_variables(char *line, int *count)
 		// Aggiungi la variabile all'array
 		if (strcmp(trimmed, "") != 0 && !already_found(trimmed))
 			variables[size++] = trimmed;
+		else
+			free(trimmed);
 	} while ((token = strtok_r(NULL, ",", &g_v_saveptr)) != NULL);
 
 	free(str);

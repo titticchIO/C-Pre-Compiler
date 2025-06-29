@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
     // Test 11: Output file con verbose
     // char *input[] = {"prog", "test1.c", "-o", "out11.txt", "-v"};
 
-    char *input[] = {"prog", "--in=test2.c", "-v", "--out=fileoutput.txt"};
+    char *input[] = {"prog", "--in=test1.c", "-v", "--out=fileoutput.txt"};
 
     int linput = sizeof(input) / sizeof(input[0]);
     read_args(linput, input);
@@ -47,5 +47,20 @@ int main(int argc, char *argv[])
         write_in_output_file();
     free(output);
     free_array(processed_files, processed_files_count);
+    if (verb)
+    {
+        for (int i = 0; i < verbose.files_included; i++)
+        {
+            free(verbose.file_sizes[i].name);
+        }
+        free(verbose.file_sizes);
+        for (int i = 0; i < verbose.invalid_variables_count; i++)
+        {
+            free(verbose.invalid_variables[i].filename);
+            free(verbose.invalid_variables[i].identifier);
+        }
+        free(verbose.invalid_variables);
+        free_array(verbose.valid_variables, verbose.valid_variables_count);
+    }
     return 0;
 };
