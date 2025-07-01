@@ -743,9 +743,13 @@ char *discard_types(const char *line, int *base_types)
 				is_type = 1;
 		if (is_type)
 		{
-			// printf("Debug: Found base type: '%s'\n", word);
 			count++;
 			// Se è "struct" salta anche la parola sucessiva
+			if (strcmp(word, "struct") == 0)
+			{
+				count++;
+				return discard_word(first_non_type);
+			}
 		}
 		else
 		{
@@ -886,8 +890,8 @@ void print_verbose()
 			 "\t🖊 Comments deleted: %d\n"
 			 "\t✅ Variables found: %d\n"
 			 "\t❌ Invalid variables: %d\n"
-			 "\t⬅️ Input file size: %d bytes, %d lines\n"
-			 "\t➡️ Output file size: %d bytes, %d lines\n"
+			 "\t⬅️  Input file size: %d bytes, %d lines\n"
+			 "\t➡️  Output file size: %d bytes, %d lines\n"
 			 "\t📋 %d files included:\n",
 			 verbose.comments_deleted,
 			 verbose.variables_found,

@@ -54,7 +54,13 @@ int main(int argc, char **argv)
     printf("\nRolling a die 6 times:\n");
     for (int i = 0; i < 6; i++)
     print_random_num(6); 
+    /*
+    Commento multilinea
     
+    
+    
+    
+    */
     
     
     return 0;

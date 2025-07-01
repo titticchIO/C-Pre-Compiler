@@ -766,9 +766,9 @@ char *discard_word(const char *line)
 
 char *discard_types(const char *line, int *base_types)
 {
-	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short",
-					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
-					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
+	
+	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short", "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool", "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
+	
 	size_t num_types = sizeof(types) / sizeof(types[0]);
 	size_t word_len;
 	int count = 0, is_type;
@@ -807,9 +807,13 @@ char *discard_types(const char *line, int *base_types)
 				is_type = 1;
 		if (is_type)
 		{
-			
 			count++;
 			
+			if (strcmp(word, "struct") == 0)
+			{
+				count++;
+				return discard_word(first_non_type);
+			}
 		}
 		else
 		{
@@ -940,8 +944,8 @@ void print_verbose()
 			 "\t🖊 Comments deleted: %d\n"
 			 "\t✅ Variables found: %d\n"
 			 "\t❌ Invalid variables: %d\n"
-			 "\t⬅️ Input file size: %d bytes, %d lines\n"
-			 "\t➡️ Output file size: %d bytes, %d lines\n"
+			 "\t⬅️  Input file size: %d bytes, %d lines\n"
+			 "\t➡️  Output file size: %d bytes, %d lines\n"
 			 "\t📋 %d files included:\n",
 			 verbose.comments_deleted,
 			 verbose.variables_found,

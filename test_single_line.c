@@ -1,1 +1,1 @@
-processed_files[processed_files_count++] = strdup(filename);
+struct Error *invalid_variables; // Array of invalid variables
