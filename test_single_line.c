@@ -1,1 +1,1 @@
-char switch; // per parsing input
+processed_files[processed_files_count++] = strdup(filename);

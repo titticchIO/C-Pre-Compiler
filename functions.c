@@ -544,6 +544,10 @@ char **get_variables(char *line, int *count)
 		free(variables);
 		return NULL;
 	}
+
+	// Cancella gli argomenti delle funzioni per rimuovere virgole indesiderate
+	while (discard_segment(str, '(', ')'))
+		;
 	// Tokenizza la riga sulle virgole
 	char *g_v_saveptr;
 	char *token = strtok_r(str, ",", &g_v_saveptr);
@@ -570,6 +574,7 @@ char **get_variables(char *line, int *count)
 			int base_types = 0;
 			// Conta i tipi di base e li rimuove
 			char *after_discard = discard_types(trimmed, &base_types);
+			// printf("Debug: Found %d base types\n", base_types);
 			free(trimmed);
 			trimmed = after_discard;
 			// Se non sono stati trovati tipi di base
@@ -657,28 +662,14 @@ char *trim(const char *str)
 	strncpy(result, start, len);
 	result[len] = '\0';
 
-	// Cerca un pattern finale tipo [numeri] e rimuovilo
-	rlen = strlen(result);
-	bracket_open = strrchr(result, '[');
-	bracket_close = strrchr(result, ']');
-
-	if (bracket_open && bracket_close && bracket_close > bracket_open)
+	// Cerca un pattern finale tipo [dimensione] e rimuovilo
+	bracket_open = strchr(result, '[');
+	bracket_close = strchr(result, ']');
+	if (bracket_open != NULL && bracket_close != NULL && bracket_open < bracket_close)
 	{
-		// Controlla se tra le parentesi ci sono solo numeri
-		for (char *p = bracket_open + 1; p < bracket_close; p++)
-		{
-			if (!isdigit(*p))
-			{
-				all_digits = false;
-				break;
-			}
-		}
-
-		if (all_digits)
-		{
-			// Tronca la stringa prima della [
-			*bracket_open = '\0';
-		}
+		rlen = bracket_open - result;
+		// memmove(result, bracket_close + 1, strlen(bracket_close + 1) + 1);
+		result[rlen] = '\0';
 	}
 
 	return result;
@@ -716,7 +707,7 @@ char *discard_types(const char *line, int *base_types)
 					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
 	size_t num_types = sizeof(types) / sizeof(types[0]);
 	size_t word_len;
-	int count, is_type;
+	int count = 0, is_type;
 	char word[64], *first_non_type, *p, *word_start, *line_copy;
 	char *result = NULL;
 
@@ -752,7 +743,9 @@ char *discard_types(const char *line, int *base_types)
 				is_type = 1;
 		if (is_type)
 		{
+			// printf("Debug: Found base type: '%s'\n", word);
 			count++;
+			// Se è "struct" salta anche la parola sucessiva
 		}
 		else
 		{
