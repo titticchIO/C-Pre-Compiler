@@ -54,7 +54,7 @@ struct Verbose
 struct Verbose verbose;
 
 // Gestione file
-void read_args(int argv, char *args[]);            // Legge gli argomenti della riga di comando e imposta le variabili globali
+void read_args(int argc, char *argv[]);            // Legge gli argomenti della riga di comando e imposta le variabili globali
 void process_file(char *filename, bool first);     // Processa il file specificato e gestisce le inclusioni
 bool is_in_processed_files(const char *filename);  // Controlla se il file specificato è già stato processato
 void add_to_processed_files(const char *filename); // Aggiunge il file specificato alla lista dei file processaati
@@ -73,7 +73,7 @@ char *extract_filename(const char *to_read_row);                                
 void count_variables(char line[], int *current_line_num, char *filename); // Conta le variabili in una riga e aggiorna i contatori in verbose
 char **get_variables(char *line, int *count);                             // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char *trim(const char *str);                                              // Estrae un identificatore da un token
-char *discard_word(const char *line);                                     // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
+char *discard_word(const char *line, char **discarded);                   // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
 char *discard_types(const char *line, int *base_types);                   // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
 bool already_found(char *variable);                                       // Ritorna True se variable è già stata trovata
 bool contains(char **array, int count, char *s);                          // Controlla se la stringa s è già presente nell'array

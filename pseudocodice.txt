@@ -1,30 +1,25 @@
-Line: 4:  
-Line: 5: 
-Line: 8: 
-Line: 2: 
-Line: 11: 
-Line: 12: #define CONST1 37
-Line: 13: #define PI 3.14
-Line: 14: 
-Line: 15: typedef float myFloat-t; 
-Line: 16: 
-Line: 10: 
-Line: 12: 
-Line: 13: int global_counter=0;
-Line: 14: const int 4backup=25;
-Line: 15: 
-Line: 16: int main(int argc, char *args[])
-Line: 17: {
-Line: 18: 	
-Line: 19: 	float average=0; 
-Line: 20: 	double square error; 
-Line: 21: 	char switch; 
-Line: 22: 	int i;
-Line: 23: 	Line: 26: 	for (i=1;i<=10i++){
-Line: 27: 		average=average+i;
-Line: 28: 		global_counter++;
-Line: 29: 	}
-Line: 30: 	average=average/(float) global_counter;
-Line: 31: 	square_error = sqrt(average); 
-Line: 32:   	return 0;
-Line: 33: }
+./main --in=main.c -o fileoutput.txt -v
+./main --in=test_final.c -o fileoutput.txt -v
+
+
+// Sovrascrivi argc e argv
+    char *t_argv[] = {"./main", "-i", "test_final.c", "-o", "fileoutput.txt", "-v"};
+    argc = sizeof(t_argv) / sizeof(t_argv[0]);
+    argv = t_argv;
+
+
+riga 460
+// --- DEBUG ---
+		if (variables && count > 0)
+		{
+			FILE *debug_file = fopen("debug_variabili.txt", "a");
+			if (debug_file)
+			{
+				for (int i = 0; i < count; i++)
+				{
+					fprintf(debug_file, "%s\n", variables[i]);
+				}
+				fclose(debug_file);
+			}
+		}
+		// --- DEBUG ---

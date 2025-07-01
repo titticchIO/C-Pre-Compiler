@@ -1,1 +1,1 @@
-struct Error *invalid_variables; // Array of invalid variables
+char lista[3][20] = {"A", "B", "C"};

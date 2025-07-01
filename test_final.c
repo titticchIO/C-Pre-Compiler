@@ -2,25 +2,32 @@
 // Test esecuzione homework1
 
 #include "include1.c"
-int main(int argc, char **argv)
+int main(int argc, char *argv[])
 {
     // Variabili valide
-    int a;
+    uint a;  //manca
     int x=0,y=0;
     char b,c,    d = 'd';
-    int n = 42; bool flag = true; char *str = "Hello, World!";
+    double n = 42.0; bool flag = true; char *str = "Hello, World!";
+    char *virgola = strchr(str, ',');
     int *ptr = &n;
     int arr[] = {1, 2, 3, 4, n};
+    char **arr2={"Hello","World", "!"};
     int ages[5] = {25, 30, 35, 40, 45};
-    long long ll = 1234567890123456789LL;
-    Persona p1 = {"Alice", ages[1], "alice@mail.com"};
-    struct Citta c1 = {"Roma", "Italia"};
-    
+    long long ll = 123456789123456789LL;
+    Persona p1 = {"Alice", ages[1], "alice@mail.com"};  //manca
+    struct Citta c1 = {"Roma", "Italia"};    //manca
+    static const float PI = 3.14; char another_string[] = "Domodossola";
+
     // Variabili non valide
-    /*int 8invalid = 10;
-    char *invalid@name = "Invalid";
-    bool invalid flag= false;*/
-    
+    Persona 8invalid = 10,*invalid@name;
+    bool invalid flag= false;
+    int while;
+    uint a_very_long_variable_name_that_is_definitely_over_31_chars;
+    int for = 0;
+    // Riga mista
+    float invalid-float; Persona i = 0;
+
     // Stampare il numero di argomenti
     printf("Number of arguments: %d\n", argc);
     // Stampare gli argomenti
@@ -28,6 +35,9 @@ int main(int argc, char **argv)
     {
         printf("Argument %d: %s\n", a, argv[a]);
     }
+
+    n=a*0.17;
+
 
     /* Stampa una piramide di asterischi
     *
@@ -39,6 +49,7 @@ int main(int argc, char **argv)
         while(x < y){
             printf("*");
             x++;
+            counter=x;
         }  
         printf("\n");
         y += 1;
@@ -47,8 +58,9 @@ int main(int argc, char **argv)
     // Stampa la sequenza di Fibonacci
     printf("Fibonacci sequence:\n");
     for (int i = 0; i < 20; i++)
-        printf("%d ", get_fibonacci(i));
+        printf("%d ", fibonacci(i));
     printf("\n");
+    
     
     // Lancia un dado 6 volte
     printf("\nRolling a die 6 times:\n");
@@ -57,7 +69,7 @@ int main(int argc, char **argv)
     /*
     Commento multilinea
     
-    
+    int inval1d=3;
     
     
     */

@@ -1,11 +1,11 @@
 // Funzioni di test per il progetto homework1
 #include "include2.h"
 
-int get_fibonacci(int n)
+int fibonacci(int n)
 {
     if (n <= 1)
         return n;
-    return get_fibonacci(n - 1) + get_fibonacci(n - 2);
+    return fibonacci(n - 1) + fibonacci(n - 2);
 }
 
 void print_random_num(int max)

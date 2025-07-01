@@ -8,9 +8,9 @@ int processed_files_count = 0;
 // Gestione file
 
 // Legge gli argomenti della riga di comando e imposta le variabili globali
-void read_args(int argv, char *args[])
+void read_args(int argc, char *argv[])
 {
-	switch (argv - 1)
+	switch (argc - 1)
 	{
 	case 0:
 		// Nessun argomento passato: stampa errore e termina
@@ -19,17 +19,17 @@ void read_args(int argv, char *args[])
 		break;
 	case 1:
 		// Un solo argomento: se è "--in=<input>" lo assegna, altrimenti prende il valore come nome file input
-		if (strncmp(args[1], "--in=", 5) == 0)
-			f_input = args[1] + 5;
+		if (strncmp(argv[1], "--in=", 5) == 0)
+			f_input = argv[1] + 5;
 		else
-			f_input = args[1];
+			f_input = argv[1];
 		break;
 	case 2:
 		// Due argomenti:
 		// Se uno dei due è "-v", abilita verbose e l'altro è il file di input (anche "--in=<input>")
-		if (strcmp(args[1], "-v") == 0 || strcmp(args[2], "-v") == 0)
+		if (strcmp(argv[1], "-v") == 0 || strcmp(argv[2], "-v") == 0)
 		{
-			char *file = (strcmp(args[1], "-v") == 0) ? args[2] : args[1];
+			char *file = (strcmp(argv[1], "-v") == 0) ? argv[2] : argv[1];
 			verb = true;
 			if (strncmp(file, "--in=", 5) == 0)
 				f_input = file + 5;
@@ -37,20 +37,20 @@ void read_args(int argv, char *args[])
 				f_input = file;
 		}
 		// Se il primo è "-i", il secondo è il file di input
-		else if (strcmp(args[1], "-i") == 0)
+		else if (strcmp(argv[1], "-i") == 0)
 		{
-			f_input = args[2];
+			f_input = argv[2];
 		}
 		// Se sono nella forma "--in=<input>" e "--out=<output>", li assegna entrambi
-		else if (strncmp(args[1], "--in=", 5) == 0 && strncmp(args[2], "--out=", 6) == 0)
+		else if (strncmp(argv[1], "--in=", 5) == 0 && strncmp(argv[2], "--out=", 6) == 0)
 		{
-			f_input = args[1] + 5;
-			f_output = args[2] + 6;
+			f_input = argv[1] + 5;
+			f_output = argv[2] + 6;
 		}
-		else if (strncmp(args[2], "--in=", 5) == 0 && strncmp(args[1], "--out=", 6) == 0)
+		else if (strncmp(argv[2], "--in=", 5) == 0 && strncmp(argv[1], "--out=", 6) == 0)
 		{
-			f_input = args[2] + 5;
-			f_output = args[1] + 6;
+			f_input = argv[2] + 5;
+			f_output = argv[1] + 6;
 		}
 		// Altrimenti, argomenti non validi
 		else
@@ -61,22 +61,22 @@ void read_args(int argv, char *args[])
 		break;
 	default:
 		// Più di due argomenti: ciclo su tutti e gestisco le varie opzioni
-		for (int i = 1; i < argv; i++)
+		for (int i = 1; i < argc; i++)
 		{
-			char *actual = args[i];
+			char *actual = argv[i];
 			if (actual[0] == '-')
 			{
 				switch (actual[1])
 				{
 				case 'i':
 					// "-i <input>": assegna il file di input
-					if (actual[2] == '\0' && i + 1 < argv)
-						f_input = args[++i];
+					if (actual[2] == '\0' && i + 1 < argc)
+						f_input = argv[++i];
 					break;
 				case 'o':
 					// "-o <output>": assegna il file di output
-					if (actual[2] == '\0' && i + 1 < argv)
-						f_output = args[++i];
+					if (actual[2] == '\0' && i + 1 < argc)
+						f_output = argv[++i];
 					break;
 				case 'v':
 					// "-v": abilita verbose
@@ -582,7 +582,7 @@ char **get_variables(char *line, int *count)
 			{
 
 				// Controlla se l'intero token è una variabile trovata precedentemente
-				if (!already_found(trimmed))
+				if (already_found(trimmed))
 				{
 					free(trimmed);
 					continue; // salta il token se è già stato trovato
@@ -590,7 +590,15 @@ char **get_variables(char *line, int *count)
 				// Altrimenti rimuovi la prima parola (il tipo custom)
 				else
 				{
-					char *temp_discard = discard_word(trimmed);
+					char *discarded = NULL;
+					char *temp_discard = discard_word(trimmed, &discarded);
+					if (strcmp(discarded, "}") == 0)
+					{
+						free(trimmed);
+						free(temp_discard);
+						free(discarded);
+						continue;
+					}
 					char *temp_trim = trim(temp_discard);
 					free(trimmed);
 					free(temp_discard);
@@ -668,7 +676,6 @@ char *trim(const char *str)
 	if (bracket_open != NULL && bracket_close != NULL && bracket_open < bracket_close)
 	{
 		rlen = bracket_open - result;
-		// memmove(result, bracket_close + 1, strlen(bracket_close + 1) + 1);
 		result[rlen] = '\0';
 	}
 
@@ -676,7 +683,7 @@ char *trim(const char *str)
 }
 
 // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
-char *discard_word(const char *line)
+char *discard_word(const char *line, char **discarded)
 {
 	char *line_copy = strdup(line);
 	if (!line_copy)
@@ -684,6 +691,9 @@ char *discard_word(const char *line)
 	char *token = strtok(line_copy, " \t");
 	if (token != NULL)
 	{
+		// Salva la parola rimossa
+		if (discarded)
+			*discarded = strdup(token);
 		char *rest = strtok(NULL, "");
 		if (rest != NULL)
 		{
@@ -696,7 +706,12 @@ char *discard_word(const char *line)
 			line_copy[0] = '\0';
 		}
 	}
-	return line_copy; // nuova stringa modificata
+	else
+	{
+		if (discarded)
+			*discarded = NULL;
+	}
+	return line_copy;
 }
 
 // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
@@ -748,7 +763,7 @@ char *discard_types(const char *line, int *base_types)
 			if (strcmp(word, "struct") == 0)
 			{
 				count++;
-				return discard_word(first_non_type);
+				return discard_word(first_non_type, NULL);
 			}
 		}
 		else
