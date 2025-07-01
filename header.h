@@ -54,38 +54,38 @@ struct Verbose
 struct Verbose verbose;
 
 // Gestione file
-void read_args(int argv, char *args[]);             // Legge gli argomenti della riga di comando e imposta le variabili globali
-void process_file(char *filename, bool first);      // Processa il file specificato e gestisce le inclusioni
-bool is_in_processed_files(const char *filename);   // Controlla se il file specificato è già stato processato
-void add_to_processed_files(const char *filename);  // Aggiunge il file specificato alla lista dei file processaati
-char *read_file(const char *to_read);               // Estrae il testo del file specificato
-char *manage_file(char *originale, char *nomeFile); // Gestisce il file specificato, rimuovendo i commenti e risolvendo le inclusioni e ritorna il testo processato
-void write_in_output_file();                        // Scrive il codice processato nel file di output
+void read_args(int argv, char *args[]);            // Legge gli argomenti della riga di comando e imposta le variabili globali
+void process_file(char *filename, bool first);     // Processa il file specificato e gestisce le inclusioni
+bool is_in_processed_files(const char *filename);  // Controlla se il file specificato è già stato processato
+void add_to_processed_files(const char *filename); // Aggiunge il file specificato alla lista dei file processaati
+char *read_file(const char *to_read);              // Estrae il testo del file specificato
+char *manage_file(char *original, char *filename); // Gestisce il file specificato, rimuovendo i commenti e risolvendo le inclusioni e ritorna il testo processato
+void write_in_output_file();                       // Scrive il codice processato nel file di output
 
 // Gestione riga
-bool manage_line(char *riga, bool inComment, const char *start, const char *p, int *nRigaOrig, char *nomeFile); // Gestisce i commenti e le inclusioni in una riga
-bool check_comment_line(char *stringa);                                                                         // Controlla se l'intera riga è un commento
-int discard_segment(char *s, char starter, char ending);                                                        // Elimina il segmento tra i caratteri starter e ending dalla stringa s
-void replace(char *s, int start, int end);                                                                      // Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
-char *extract_filename(const char *to_read_row);                                                                // Estrae il nome del file da includere da una riga di inclusione
+bool manage_line(char *line, bool in_comment, const char *start, const char *p, int *n_orig_line, char *filename); // Gestisce i commenti e le inclusioni in una riga
+bool check_comment_line(char *string);                                                                             // Controlla se l'intera riga è un commento
+int discard_segment(char *s, char starter, char ending);                                                           // Elimina il segmento tra i caratteri starter e ending dalla stringa s
+void replace(char *s, int start, int end);                                                                         // Sostituisce l'intervallo [start, end] della stringa s con spazi vuoti
+char *extract_filename(const char *to_read_row);                                                                   // Estrae il nome del file da includere da una riga di inclusione
 
 // Gestione variabili
-void count_variables(char line[], int *nRigaOrig, char *nomeFile); // Conta le variabili in una riga e aggiorna i contatori in verbose
-char **get_variables(char *riga, int *count);                      // Estrae gli identificatori di variabili da una riga e li restituisce in un array
-char *trim(const char *str);                                       // Estrae un identificatore da un token
-char *discard_word(const char *line);                              // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
-char *discard_types(const char *line, int *base_types);            // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
-bool already_found(char *variable);                                // Ritorna True se variable è già stata trovata
-bool contains(char **array, int count, char *s);                   // Controlla se la stringa s è già presente nell'array
-char **get_invalid_variables();                                    // Ritorna gli identificatori non validi trovati
-int is_invalid(char variabile[]);                                  // Ritorna 1 se l'identificatore è invalido, 0 altrimenti
-bool is_keyword(char variabile[]);                                 // Ritorna true se l'identificatore è una keyword riservata
-void free_array(char **tokens, int count);                         // Libera lo spazio occupato dall'array
+void count_variables(char line[], int *current_line_num, char *filename); // Conta le variabili in una riga e aggiorna i contatori in verbose
+char **get_variables(char *line, int *count);                             // Estrae gli identificatori di variabili da una riga e li restituisce in un array
+char *trim(const char *str);                                              // Estrae un identificatore da un token
+char *discard_word(const char *line);                                     // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
+char *discard_types(const char *line, int *base_types);                   // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
+bool already_found(char *variable);                                       // Ritorna True se variable è già stata trovata
+bool contains(char **array, int count, char *s);                          // Controlla se la stringa s è già presente nell'array
+char **get_invalid_variables();                                           // Ritorna gli identificatori non validi trovati
+int is_invalid(char variable[]);                                          // Ritorna 1 se l'identificatore è invalido, 0 altrimenti
+bool is_keyword(char variable[]);                                         // Ritorna true se l'identificatore è una keyword riservata
+void free_array(char **tokens, int count);                                // Libera lo spazio occupato dall'array
 
 // Gestione verbose
-void add_file_to_verbose(char *fileName, int size, int lines);            // Aggiunge il file specificato alla lista dei file processati
-bool incr_comment_counter();                                              // Incrementa il contatore dei commenti eliminati
-void add_invalid_variable(char *nomeFile, int nRigaOrig, char *variable); // Aggiunge la variabile invalida alla struct verbose
-void print_verbose();                                                     // Stampa le statistiche nel verbose
+void add_file_to_verbose(char *filename, int size, int lines);                   // Aggiunge il file specificato alla lista dei file processati
+bool incr_comment_counter();                                                     // Incrementa il contatore dei commenti eliminati
+void add_invalid_variable(char *filename, int current_line_num, char *variable); // Aggiunge la variabile invalida alla struct verbose
+void print_verbose();                                                            // Stampa le statistiche nel verbose
 
 #endif

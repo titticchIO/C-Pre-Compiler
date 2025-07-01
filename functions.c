@@ -1,7 +1,7 @@
 #include "header.h"
 
 char *output = NULL;
-int len_old = 0;
+int l_old = 0;
 char **processed_files = NULL;
 int processed_files_count = 0;
 
@@ -182,7 +182,7 @@ char *manage_file(char *original, char *filename)
 	char line[1024];				  // buffer per contenere una riga
 	bool in_comment = false;		  // indica se stiamo all'interno dei commenti
 	size_t lennew = strlen(original); // prendo la lunghezza della stringa originale
-	size_t size_needed_for_realloc = len_old + lennew + 1;
+	size_t size_needed_for_realloc = l_old + lennew + 1;
 
 	if (output == NULL)
 	{
@@ -193,7 +193,7 @@ char *manage_file(char *original, char *filename)
 	{
 		output = realloc(output, size_needed_for_realloc); // alloco al massimo spazio dell'originale + 1
 	}
-	len_old = size_needed_for_realloc;
+	l_old = size_needed_for_realloc;
 
 	start = original;
 
