@@ -702,9 +702,9 @@ char *discard_word(const char *line)
 // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
 char *discard_types(const char *line, int *base_types)
 {
-	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short",
-					 "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool",
-					 "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
+	// clang-format off
+	char *types[] = {"auto", "enum", "register", "typedef", "extern", "union", "char", "float", "short", "unsigned", "const", "signed", "void", "static", "int", "long", "struct", "_Packed", "double", "bool", "_Bool", "FILE", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t", "uintmax_t", "intmax_t"};
+	// clang-format on
 	size_t num_types = sizeof(types) / sizeof(types[0]);
 	size_t word_len;
 	int count = 0, is_type;
