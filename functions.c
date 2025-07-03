@@ -838,7 +838,9 @@ char *discard_types(const char *line, int *base_types)
 			if (strcmp(word, "struct") == 0)
 			{
 				count++;
-				return discard_word(first_non_type, NULL);
+				char *result = discard_word(first_non_type, NULL);
+				free(line_copy);
+				return result;
 			}
 		}
 		else
