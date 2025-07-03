@@ -438,9 +438,19 @@ void count_variables(char line[], int *current_line_num, char *filename)
 		end--;
 	end[1] = '\0';
 
-	// Se la riga non termina con ;, non è una dichiarazione di variabili
+	// Se la riga non termina con ;
 	if (line_copy[strlen(line_copy) - 1] != ';')
 	{
+		char *discarded = NULL;
+		char *temp_discard = discard_word(line_copy, &discarded);
+		// Se è la definizione di una costante controllane l'identificatore
+		if (discarded && strcmp(discarded, "#define") == 0)
+		{
+			handle_define(temp_discard, current_line_num, filename);
+		}
+		// Altrimenti ignora la riga
+		free(discarded);
+		free(temp_discard);
 		free(line_copy_orig);
 		return;
 	}
@@ -461,13 +471,17 @@ void count_variables(char line[], int *current_line_num, char *filename)
 		for (int i = 0; i < count; i++)
 		{
 			verbose.variables_found++;
+			// Se è invalida
 			if (is_invalid(variables[i]))
 			{
+				// Aggiungila alle variabili invalide
 				verbose.invalid_variables_count++;
 				add_invalid_variable(filename, *current_line_num, variables[i]);
 			}
+			// Altrimenti
 			else
 			{
+				// Alloca lo spazio per la nuova variabile valida
 				verbose.valid_variables = realloc(verbose.valid_variables, (verbose.valid_variables_count + 1) * sizeof(char *));
 				if (!verbose.valid_variables)
 				{
@@ -476,6 +490,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 					free(line_copy_orig);
 					return;
 				}
+				// Aggiungi la variabile alla lista
 				verbose.valid_variables[verbose.valid_variables_count] = strdup(variables[i]);
 				if (!verbose.valid_variables[verbose.valid_variables_count])
 				{
@@ -484,6 +499,7 @@ void count_variables(char line[], int *current_line_num, char *filename)
 					free(line_copy_orig);
 					return;
 				}
+				// Incrementa il contatore delle variabili valide
 				verbose.valid_variables_count++;
 			}
 		}
@@ -492,6 +508,52 @@ void count_variables(char line[], int *current_line_num, char *filename)
 		partial = strtok_r(NULL, ";", &saveptr);
 	}
 	free(line_copy_orig);
+}
+
+void handle_define(char *line, int *current_line_num, char *filename)
+{
+	char *line_copy = strdup(line);
+	if (!line_copy)
+		return;
+
+	char *saveptr;
+	// Estrae l'identificatore della costante, che è il primo token.
+	char *constant = strtok_r(line_copy, " \t", &saveptr);
+
+	if (constant != NULL)
+	{
+		verbose.variables_found++;
+		// Se è invalida
+		if (is_invalid(constant))
+		{
+			// Aggiungila alle variabili invalide
+			verbose.invalid_variables_count++;
+			add_invalid_variable(filename, *current_line_num, constant);
+		}
+		// Altrimenti
+		else
+		{
+			// Alloca lo spazio per la nuova variabile valida
+			verbose.valid_variables = realloc(verbose.valid_variables, (verbose.valid_variables_count + 1) * sizeof(char *));
+			if (!verbose.valid_variables)
+			{
+				fprintf(stderr, "Errore di allocazione memoria\n");
+				free(line_copy);
+				return;
+			}
+			// Aggiungi la variabile alla lista
+			verbose.valid_variables[verbose.valid_variables_count] = strdup(constant);
+			if (!verbose.valid_variables[verbose.valid_variables_count])
+			{
+				fprintf(stderr, "Errore di allocazione memoria\n");
+				free(line_copy);
+				return;
+			}
+			// Incrementa il contatore delle variabili valide
+			verbose.valid_variables_count++;
+		}
+	}
+	free(line_copy);
 }
 
 // Estrae gli identificatori di variabili da una riga e li restituisce in un array
@@ -592,7 +654,7 @@ char **get_variables(char *line, int *count)
 				{
 					char *discarded = NULL;
 					char *temp_discard = discard_word(trimmed, &discarded);
-					if (strcmp(discarded, "}") == 0)
+					if (discarded && strcmp(discarded, "}") == 0)
 					{
 						free(trimmed);
 						free(temp_discard);
@@ -602,6 +664,7 @@ char **get_variables(char *line, int *count)
 					char *temp_trim = trim(temp_discard);
 					free(trimmed);
 					free(temp_discard);
+					free(discarded); // <-- FIX: Libera la memoria di 'discarded'
 					trimmed = temp_trim;
 				}
 			}
@@ -685,33 +748,45 @@ char *trim(const char *str)
 // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
 char *discard_word(const char *line, char **discarded)
 {
-	char *line_copy = strdup(line);
-	if (!line_copy)
+	if (!line)
 		return NULL;
-	char *token = strtok(line_copy, " \t");
-	if (token != NULL)
+
+	const char *start = line;
+	// Salta gli spazi iniziali
+	while (*start && isspace((unsigned char)*start))
+		start++;
+
+	const char *end = start;
+	// Trova la fine della prima parola
+	while (*end && !isspace((unsigned char)*end))
+		end++;
+
+	// Alloca e copia la parola scartata solo se 'discarded' non è NULL
+	if (discarded)
 	{
-		// Salva la parola rimossa
-		if (discarded)
-			*discarded = strdup(token);
-		char *rest = strtok(NULL, "");
-		if (rest != NULL)
+		size_t discarded_len = end - start;
+		if (discarded_len > 0)
 		{
-			while (*rest == ' ' || *rest == '\t')
-				rest++;
-			memmove(line_copy, rest, strlen(rest) + 1);
+			*discarded = malloc(discarded_len + 1);
+			if (*discarded)
+			{
+				strncpy(*discarded, start, discarded_len);
+				(*discarded)[discarded_len] = '\0';
+			}
 		}
 		else
 		{
-			line_copy[0] = '\0';
+			*discarded = NULL; // Nessuna parola da scartare
 		}
 	}
-	else
-	{
-		if (discarded)
-			*discarded = NULL;
-	}
-	return line_copy;
+
+	// Salta gli spazi dopo la parola
+	while (*end && isspace((unsigned char)*end))
+		end++;
+
+	// Alloca e copia il resto della stringa
+	char *rest = strdup(end);
+	return rest;
 }
 
 // elimina le parole prima dell'identificatore dalla riga e conta i tipi eliminati, restituendone il conteggio
@@ -906,7 +981,7 @@ void print_verbose()
 			 "\t✅ Variables found: %d\n"
 			 "\t❌ Invalid variables: %d\n"
 			 "\t⬅️  Input file size: %d bytes, %d lines\n"
-			 "\t➡️  Output file size: %d bytes, %d lines\n"
+			 "\t➡️  Output size: %d bytes, %d lines\n"
 			 "\t📋 %d files included:\n",
 			 verbose.comments_deleted,
 			 verbose.variables_found,

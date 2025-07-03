@@ -1,1 +1,1 @@
-char lista[3][20] = {"A", "B", "C"};
+#define 1PI 3.14159265358979323846 // banananananananananananananana

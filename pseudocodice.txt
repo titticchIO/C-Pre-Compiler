@@ -1,4 +1,5 @@
 ./main --in=main.c -o fileoutput.txt -v
+./main --in=test_single_line.c -o fileoutput.txt -v
 ./main --in=test_final.c -o fileoutput.txt -v
 
 

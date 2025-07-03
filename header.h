@@ -71,6 +71,7 @@ char *extract_filename(const char *to_read_row);                                
 
 // Gestione variabili
 void count_variables(char line[], int *current_line_num, char *filename); // Conta le variabili in una riga e aggiorna i contatori in verbose
+void handle_define(char *line, int *current_line_num, char *filename);    // Gestisce le direttive #define e aggiorna i contatori in verbose
 char **get_variables(char *line, int *count);                             // Estrae gli identificatori di variabili da una riga e li restituisce in un array
 char *trim(const char *str);                                              // Estrae un identificatore da un token
 char *discard_word(const char *line, char **discarded);                   // elimina dalla riga la prima parola (compresi spazi iniziali e successivi alla parola)
