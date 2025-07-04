@@ -138,7 +138,14 @@ bool is_in_processed_files(const char *filename)
 // Aggiunge il file specificato alla lista dei file processati
 void add_to_processed_files(const char *filename)
 {
-	processed_files = realloc(processed_files, (processed_files_count + 1) * sizeof(char *));
+	char **temp = realloc(processed_files, (processed_files_count + 1) * sizeof(char *));
+	if (temp == NULL)
+	{
+		perror("Failed to reallocate memory for processed files");
+		// Consider exiting or more robust error handling
+		return;
+	}
+	processed_files = temp;
 	processed_files[processed_files_count++] = strdup(filename);
 }
 
@@ -156,21 +163,45 @@ char *read_file(const char *to_read)
 		return NULL;
 	}
 
-	fseek(file, 0, SEEK_END);
+	if (fseek(file, 0, SEEK_END) != 0)
+	{
+		perror("Error seeking in file");
+		fclose(file);
+		return NULL;
+	}
 	size = ftell(file);
+	if (size == -1L)
+	{
+		perror("Error getting file size");
+		fclose(file);
+		return NULL;
+	}
 	rewind(file);
 
 	content = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
 	if (!content)
 	{
-		fclose(file);
+		if (fclose(file) != 0)
+		{
+			perror("Error closing the file");
+		}
 		return NULL;
 	}
 
 	// leggo tutto il contenuto del file
 	fread(content, 1, size, file);
+	if (ferror(file))
+	{
+		perror("Error reading the file");
+		free(content); // Libera la memoria allocata
+		fclose(file);  // Chiude il file
+		return NULL;   // Ritorna NULL per indicare l'errore
+	}
 	content[size] = '\0';
-	fclose(file);
+	if (fclose(file) != 0)
+	{
+		perror("Error closing the file");
+	}
 	return content;
 }
 
@@ -232,7 +263,10 @@ void write_in_output_file()
 	if (fprintf(file, "%s", output) < 0)
 	{
 		perror("Error writing to the file");
-		fclose(file);
+		if (fclose(file) != 0)
+		{
+			perror("Error closing the file");
+		}
 		return;
 	}
 	if (fclose(file) != 0)
@@ -939,7 +973,13 @@ void free_array(char **tokens, int count)
 // Aggiunge il file specificato alla lista dei file processati
 void add_file_to_verbose(char *filename, int size, int lines)
 {
-	verbose.file_sizes = realloc(verbose.file_sizes, (verbose.files_included + 1) * sizeof(struct File_sizes));
+	struct File_sizes *temp = realloc(verbose.file_sizes, (verbose.files_included + 1) * sizeof(struct File_sizes));
+	if (temp == NULL)
+	{
+		perror("Failed to reallocate memory for verbose file sizes");
+		return;
+	}
+	verbose.file_sizes = temp;
 	verbose.file_sizes[verbose.files_included].name = strdup(filename);
 	verbose.file_sizes[verbose.files_included].bytes = size;
 	verbose.file_sizes[verbose.files_included].lines = lines;
@@ -957,7 +997,13 @@ bool incr_comment_counter()
 // Aggiunge la variabile invalida alla struct verbose
 void add_invalid_variable(char *filename, int current_line_num, char *variable)
 {
-	verbose.invalid_variables = realloc(verbose.invalid_variables, (n_errors + 1) * sizeof(struct Error));
+	struct Error *temp = realloc(verbose.invalid_variables, (n_errors + 1) * sizeof(struct Error));
+	if (temp == NULL)
+	{
+		perror("Failed to reallocate memory for invalid variables");
+		return;
+	}
+	verbose.invalid_variables = temp;
 	verbose.invalid_variables[n_errors].filename = strdup(filename); // alloca e copia la stringa
 	verbose.invalid_variables[n_errors].line_num = current_line_num;
 	verbose.invalid_variables[n_errors].identifier = strdup(variable); // alloca e copia la stringa
@@ -975,50 +1021,70 @@ void print_verbose()
 	buffer[0] = '\0';
 
 	// Scrivi le statistiche principali
-	snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
-			 "Verbose:\n"
-			 "\t🖊 Comment lines deleted: %d\n"
-			 "\t✅ Variables found: %d\n"
-			 "\t❌ Invalid variables: %d\n"
-			 "\t⬅️  Input file size: %d bytes, %d lines\n"
-			 "\t➡️  Output size: %d bytes, %d lines\n"
-			 "\t📋 %d files included:\n",
-			 verbose.comments_deleted,
-			 verbose.variables_found,
-			 verbose.invalid_variables_count,
-			 verbose.file_sizes[verbose.files_included - 1].bytes,
-			 verbose.file_sizes[verbose.files_included - 1].lines,
-			 verbose.output_file_bytes,
-			 verbose.output_file_lines,
-			 (verbose.files_included - 1));
+	if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
+				 "Verbose:\n"
+				 "\t🖊 Comment lines deleted: %d\n"
+				 "\t✅ Variables found: %d\n"
+				 "\t❌ Invalid variables: %d\n"
+				 "\t⬅️  Input file size: %d bytes, %d lines\n"
+				 "\t➡️  Output size: %d bytes, %d lines\n"
+				 "\t📋 %d files included:\n",
+				 verbose.comments_deleted,
+				 verbose.variables_found,
+				 verbose.invalid_variables_count,
+				 verbose.file_sizes[verbose.files_included - 1].bytes,
+				 verbose.file_sizes[verbose.files_included - 1].lines,
+				 verbose.output_file_bytes,
+				 verbose.output_file_lines,
+				 (verbose.files_included - 1)) < 0)
+	{
+		fprintf(stderr, "Error writing to buffer\n");
+		free(buffer);
+		return;
+	}
 	//  File inclusi (se ce ne sono)
 	if (verbose.files_included > 0)
 	{
 		for (int i = 0; i < verbose.files_included - 1; i++)
 		{
-			snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
-					 "\t\t%s: %d bytes, %d lines\n",
-					 verbose.file_sizes[i].name,
-					 verbose.file_sizes[i].bytes,
-					 verbose.file_sizes[i].lines);
+			if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
+						 "\t\t%s: %d bytes, %d lines\n",
+						 verbose.file_sizes[i].name,
+						 verbose.file_sizes[i].bytes,
+						 verbose.file_sizes[i].lines) < 0)
+			{
+				fprintf(stderr, "Error writing to buffer\n");
+				free(buffer);
+				return;
+			}
 		}
 	}
 
 	// Variabili invalide (se presenti)
 	if (verbose.invalid_variables && verbose.invalid_variables_count > 0)
 	{
-		snprintf(buffer + strlen(buffer), bufsize - strlen(buffer), "\t🚫 Invalid Variables:\n");
+		if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer), "\t🚫 Invalid Variables:\n") < 0)
+		{
+			fprintf(stderr, "Error writing to buffer\n");
+			free(buffer); // Libera la memoria allocata
+			return;		  // Termina la funzione
+		}
 		for (int i = 0; i < verbose.invalid_variables_count; i++)
 		{
-			snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
-					 "\t\tError %d:\n"
-					 "\t\t\tIdentifier: %s\n"
-					 "\t\t\tFile: %s\n"
-					 "\t\t\tLine: %d\n",
-					 i + 1,
-					 verbose.invalid_variables[i].identifier,
-					 verbose.invalid_variables[i].filename,
-					 verbose.invalid_variables[i].line_num);
+			if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
+						 "\t\tError %d:\n"
+						 "\t\t\tIdentifier: %s\n"
+						 "\t\t\tFile: %s\n"
+						 "\t\t\tLine: %d\n",
+						 i + 1,
+						 verbose.invalid_variables[i].identifier,
+						 verbose.invalid_variables[i].filename,
+						 verbose.invalid_variables[i].line_num) < 0)
+			{
+				fprintf(stderr, "Error writing to buffer\n");
+				free(buffer);
+				return;
+			}
 		}
 	}
 

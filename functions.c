@@ -1041,49 +1041,49 @@ void print_verbose()
 		fprintf(stderr, "Error writing to buffer\n");
 		free(buffer);
 		return;
-		//  File inclusi (se ce ne sono)
-		if (verbose.files_included > 0)
+	}
+	//  File inclusi (se ce ne sono)
+	if (verbose.files_included > 0)
+	{
+		for (int i = 0; i < verbose.files_included - 1; i++)
 		{
-			for (int i = 0; i < verbose.files_included - 1; i++)
-			{
-				if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
-							 "\t\t%s: %d bytes, %d lines\n",
-							 verbose.file_sizes[i].name,
-							 verbose.file_sizes[i].bytes,
-							 verbose.file_sizes[i].lines) < 0)
-				{
-					fprintf(stderr, "Error writing to buffer\n");
-					free(buffer);
-					return;
-				}
-			}
-		}
-
-		// Variabili invalide (se presenti)
-		if (verbose.invalid_variables && verbose.invalid_variables_count > 0)
-		{
-			if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer), "\t🚫 Invalid Variables:\n") < 0)
+			if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
+						 "\t\t%s: %d bytes, %d lines\n",
+						 verbose.file_sizes[i].name,
+						 verbose.file_sizes[i].bytes,
+						 verbose.file_sizes[i].lines) < 0)
 			{
 				fprintf(stderr, "Error writing to buffer\n");
-				free(buffer); // Libera la memoria allocata
-				return;		  // Termina la funzione
+				free(buffer);
+				return;
 			}
-			for (int i = 0; i < verbose.invalid_variables_count; i++)
+		}
+	}
+
+	// Variabili invalide (se presenti)
+	if (verbose.invalid_variables && verbose.invalid_variables_count > 0)
+	{
+		if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer), "\t🚫 Invalid Variables:\n") < 0)
+		{
+			fprintf(stderr, "Error writing to buffer\n");
+			free(buffer); // Libera la memoria allocata
+			return;		  // Termina la funzione
+		}
+		for (int i = 0; i < verbose.invalid_variables_count; i++)
+		{
+			if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
+						 "\t\tError %d:\n"
+						 "\t\t\tIdentifier: %s\n"
+						 "\t\t\tFile: %s\n"
+						 "\t\t\tLine: %d\n",
+						 i + 1,
+						 verbose.invalid_variables[i].identifier,
+						 verbose.invalid_variables[i].filename,
+						 verbose.invalid_variables[i].line_num) < 0)
 			{
-				if (snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
-							 "\t\tError %d:\n"
-							 "\t\t\tIdentifier: %s\n"
-							 "\t\t\tFile: %s\n"
-							 "\t\t\tLine: %d\n",
-							 i + 1,
-							 verbose.invalid_variables[i].identifier,
-							 verbose.invalid_variables[i].filename,
-							 verbose.invalid_variables[i].line_num) < 0)
-				{
-					fprintf(stderr, "Error writing to buffer\n");
-					free(buffer);
-					return;
-				}
+				fprintf(stderr, "Error writing to buffer\n");
+				free(buffer);
+				return;
 			}
 		}
 	}
