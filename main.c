@@ -1,5 +1,4 @@
 #include "header.h"
-#include "functions.c"
 
 int n_errors = 0;
 char *f_input = NULL;

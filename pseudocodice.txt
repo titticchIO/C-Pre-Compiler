@@ -1,6 +1,13 @@
-./main --in=main.c -o fileoutput.txt -v
+./main --in=functions.c -o fileoutput.txt -v
 ./main --in=test_single_line.c -o fileoutput.txt -v
 ./main --in=test_final.c -o fileoutput.txt -v
+./main --in=test1.c -o fileoutput.txt -v
+./main --in=test2.c -o fileoutput.txt -v
+
+
+./main --in=test_final.c -v &> test_final.txt
+./main --in=test1.c -v &> test1.txt
+./main --in=test2.c -v &> test2.txt
 
 
 // Sovrascrivi argc e argv

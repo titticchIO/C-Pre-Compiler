@@ -1,0 +1,56 @@
+Verbose:
+	🖊 Comments deleted: 25
+	✅ Variables found: 7
+	❌ Invalid variables: 4
+	⬅️  Input file size: 554 bytes, 36 lines
+	➡️  Output size: 322 bytes, 28 lines
+	📋 2 files included:
+		test2.1.h: 55 bytes, 5 lines
+		test2.h: 329 bytes, 10 lines
+	🚫 Invalid Variables:
+		Error 1:
+			Identifier: 4introducingavulberability
+			File: test2.h
+			Line: 10
+		Error 2:
+			Identifier: nptr^1
+			File: test2.c
+			Line: 6
+		Error 3:
+			Identifier: nptr^2
+			File: test2.c
+			Line: 6
+		Error 4:
+			Identifier: &addrcopy
+			File: test2.c
+			Line: 7
+
+📜 The output text is:
+
+
+float global=0.0; 
+int *4introducingavulberability; 
+int main() {
+
+	int n=5;
+	int *nptr, *nptr^1, *nptr^2;
+	int &addrcopy=&n;
+	nptr = &n;
+
+	nptr^1 = nptr+1;
+
+	nptr^2 = nptr+3; 
+
+	printf(" nptr = %p\n nptr1 = %p\n nptr2 = %p \n", nptr, nptr1, nptr2);
+
+	
+	nptr2 -= 3;
+
+	printf(" nptr2 = %p\n", nptr2);
+		
+
+
+	return 0;
+}
+
+

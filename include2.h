@@ -20,5 +20,9 @@ struct Citta
     char *nazione; // Country of the city
 };
 
+#define 1NUM 42
+#define e 2.71828182845904523536
+#define GRAVITY 9.81
+
 extern int counter;  // Global counter variable
 extern char *string; // Global string variable

@@ -8,50 +8,53 @@
 #include <ctype.h>
 #include <malloc.h>
 
-// Global variables
+// Variabili globali
 
-extern char **processed_files;
+extern char **processed_files; // Lista dei file processati per gestire l'inclusione reciproca
 extern int processed_files_count;
 
-extern bool verb;
-extern char *output;
+extern bool verb;    // True se il verbose è da stampare su stdout
+extern char *output; // Testo in output
 extern int l_old;
 
 extern char *f_input;
 extern char *f_output;
 
-// Data structures
+// Struttura dati per memorizzare gli errori sugli identificatori
 struct Error
 {
-    char *filename;   // Name of the file
-    int line_num;     // Line number
-    char *identifier; // Identifier
+    char *filename;
+    int line_num;
+    char *identifier;
 };
-extern int n_errors; // Number of errors
 
+extern int n_errors;
+
+// Struttura dati per memorizzare le dimensioni (bytes e righe) di un file
 struct File_sizes
 {
-    char *name; // File name
-    int bytes;  // File size in bytes
-    int lines;  // Number of lines in the file
+    char *name;
+    int bytes;
+    int lines;
 };
 
+// Struct per memorizzare le statistiche di esecuzione
 struct Verbose
 {
-    int comments_deleted;            // Number of comments deleted
-    int variables_found;             // Number of variables found
-    char **valid_variables;          // Array of valid variables
-    int valid_variables_count;       // Number of valid variables
-    int invalid_variables_count;     // Number of invalid variables
-    struct Error *invalid_variables; // Array of invalid variables
-    int input_file_bytes;            // Input file size in bytes
-    int input_file_lines;            // Number of lines in the input file
-    int output_file_bytes;           // Output file size in bytes
-    int output_file_lines;           // Number of lines in the output file
-    int files_included;              // Number of included files
-    struct File_sizes *file_sizes;   // Array of file sizes
+    int comments_deleted;            // Numero di commenti eliminati
+    int variables_found;             // Numero di variabili trovate
+    char **valid_variables;          // Array di variabili valide
+    int valid_variables_count;       // Numero di variabili valide
+    int invalid_variables_count;     // Numero di variabili invalide
+    struct Error *invalid_variables; // Array di variabili invalide
+    int input_file_bytes;            // Dimensione del file di input in bytes
+    int input_file_lines;            // Numero di righe nel file di input
+    int output_file_bytes;           // Dimensione del file di output in bytes
+    int output_file_lines;           // Numero di righe nel file di output
+    int files_included;              // Numero di file inclusi
+    struct File_sizes *file_sizes;   // Array di file processati
 };
-struct Verbose verbose;
+extern struct Verbose verbose;
 
 // Gestione file
 void read_args(int argc, char *argv[]);            // Legge gli argomenti della riga di comando e imposta le variabili globali
@@ -88,5 +91,6 @@ void add_file_to_verbose(char *filename, int size, int lines);                  
 bool incr_comment_counter();                                                     // Incrementa il contatore dei commenti eliminati
 void add_invalid_variable(char *filename, int current_line_num, char *variable); // Aggiunge la variabile invalida alla struct verbose
 void print_verbose();                                                            // Stampa le statistiche nel verbose
+void free_verbose();                                                             // Libera le risorse del verbose
 
 #endif

@@ -1,5 +1,6 @@
 #include "header.h"
 
+struct Verbose verbose;
 char *output = NULL;
 int l_old = 0;
 char **processed_files = NULL;
@@ -317,11 +318,9 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 			if (clean_line[strlen(clean_line) - 1] != '\n')
 				clean_line[i_cleaned++] = '\n';
 			strcat(output, clean_line);
-			// printf("Line: %d: %s", *n_orig_line, clean_line);
 			if (verb)
 			{
 				verbose.output_file_lines += 1;
-				// printf("File output lines: %d, line %d\n", verbose.output_file_lines, *n_orig_line);
 			}
 		}
 	}
@@ -636,7 +635,6 @@ char **get_variables(char *line, int *count)
 			int base_types = 0;
 			// Conta i tipi di base e li rimuove
 			char *after_discard = discard_types(trimmed, &base_types);
-			// printf("Debug: Found %d base types\n", base_types);
 			free(trimmed);
 			trimmed = after_discard;
 			// Se non sono stati trovati tipi di base
@@ -664,7 +662,7 @@ char **get_variables(char *line, int *count)
 					char *temp_trim = trim(temp_discard);
 					free(trimmed);
 					free(temp_discard);
-					free(discarded); // <-- FIX: Libera la memoria di 'discarded'
+					free(discarded);
 					trimmed = temp_trim;
 				}
 			}
@@ -979,7 +977,7 @@ void print_verbose()
 	// Scrivi le statistiche principali
 	snprintf(buffer + strlen(buffer), bufsize - strlen(buffer),
 			 "Verbose:\n"
-			 "\t🖊 Comments deleted: %d\n"
+			 "\t🖊 Comment lines deleted: %d\n"
 			 "\t✅ Variables found: %d\n"
 			 "\t❌ Invalid variables: %d\n"
 			 "\t⬅️  Input file size: %d bytes, %d lines\n"
@@ -992,7 +990,7 @@ void print_verbose()
 			 verbose.file_sizes[verbose.files_included - 1].lines,
 			 verbose.output_file_bytes,
 			 verbose.output_file_lines,
-			 verbose.files_included - 1);
+			 (verbose.files_included - 1));
 	//  File inclusi (se ce ne sono)
 	if (verbose.files_included > 0)
 	{
@@ -1029,6 +1027,7 @@ void print_verbose()
 	free(buffer);
 }
 
+// Libera le risorse del verbose
 void free_verbose()
 {
 	for (int i = 0; i < verbose.files_included; i++)

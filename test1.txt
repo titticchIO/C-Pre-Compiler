@@ -1,0 +1,54 @@
+Verbose:
+	🖊 Comments deleted: 24
+	✅ Variables found: 8
+	❌ Invalid variables: 3
+	⬅️  Input file size: 654 bytes, 33 lines
+	➡️  Output size: 372 bytes, 31 lines
+	📋 1 files included:
+		test1.h: 488 bytes, 16 lines
+	🚫 Invalid Variables:
+		Error 1:
+			Identifier: 4backup
+			File: test1.c
+			Line: 14
+		Error 2:
+			Identifier: square error
+			File: test1.c
+			Line: 20
+		Error 3:
+			Identifier: switch
+			File: test1.c
+			Line: 21
+
+📜 The output text is:
+ 
+
+
+
+
+#define CONST1 37
+#define PI 3.14
+
+typedef float myFloat-t; 
+
+
+
+int global_counter=0;
+const int 4backup=25;
+
+int main(int argc, char *args[])
+{
+	
+	float average=0; 
+	double square error; 
+	char switch; 
+	int i;
+	
+	for (i=1;i<=10i++){
+		average=average+i;
+		global_counter++;
+	}
+	average=average/(float) global_counter;
+	square_error = sqrt(average); 
+  	return 0;
+}
