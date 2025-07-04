@@ -47,8 +47,6 @@ struct Verbose
     int valid_variables_count;       // Numero di variabili valide
     int invalid_variables_count;     // Numero di variabili invalide
     struct Error *invalid_variables; // Array di variabili invalide
-    int input_file_bytes;            // Dimensione del file di input in bytes
-    int input_file_lines;            // Numero di righe nel file di input
     int output_file_bytes;           // Dimensione del file di output in bytes
     int output_file_lines;           // Numero di righe nel file di output
     int files_included;              // Numero di file inclusi
