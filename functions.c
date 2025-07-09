@@ -275,31 +275,31 @@ void write_in_output_file()
 // Gestione riga
 bool manage_line(char *line, bool in_comment, const char *start, const char *p, int *n_orig_line, char *filename)
 {
-	int lenr = p - start;
+	int lenr = p - start; // calcola lunghezza linea attuale
 	int i_cleaned = 0, lOutput;
-	char *line_copy, *include;
-	char clean_line[1024] = {0};
+	char *line_copy, *include;	 // line_copy serve per la riga senza stringhe per evitare commenti dentro
+	char clean_line[1024] = {0}; // clean_line e' la linea
 	bool wrote_something = false, already_added = false;
 
-	strncpy(line, start, lenr);
+	strncpy(line, start, lenr); // copia in line la riga originale
 	line[lenr] = '\0';
-	if (check_comment_line(line))
+	if (check_comment_line(line)) // se e' una riga intera di commento
 	{
 		already_added = incr_comment_counter();
 		return in_comment;
 	}
 
 	line_copy = strdup(line);
-	while (discard_segment(line_copy, '"', '"'))
+	while (discard_segment(line_copy, '"', '"')) // elimina da line_copy le stringhe
 		;
 
-	for (int i = 0; line[i] != '\0'; i++)
+	for (int i = 0; line[i] != '\0'; i++) // scorre ogni carattere della riga originale
 	{
-		if (line_copy[i] == '/')
+		if (line_copy[i] == '/') // nel caso in cui entra in un commento
 		{
 			if (line_copy[i + 1] == '/')
 			{
-				if (!already_added)
+				if (!already_added) // per evitare che la riga di commento viene eliminata piu' volte
 					already_added = incr_comment_counter();
 				break;
 			}
@@ -311,13 +311,13 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 			}
 		}
 
-		if (!in_comment)
+		if (!in_comment) // mette in clean_line i caratteri che non fanno parte di un commento
 		{
 			clean_line[i_cleaned++] = line[i];
 			wrote_something = true;
 		}
 
-		if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*')
+		if (line_copy[i] == '/' && i > 0 && line_copy[i - 1] == '*') // quando finisce un commento interlinea
 		{
 			if (!already_added)
 				already_added = incr_comment_counter();
@@ -325,9 +325,9 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		}
 	}
 
-	if (!in_comment)
+	if (!in_comment) // fine della riga
 	{
-		if (wrote_something || strlen(line) == 0)
+		if (wrote_something || strlen(line) == 0) // se abbiamo scritto qualcosa o la linea e' vuota scriviamo un a capo
 			clean_line[i_cleaned++] = '\n';
 	}
 	else if (!already_added)
@@ -335,17 +335,17 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		already_added = incr_comment_counter();
 	}
 
-	include = extract_filename(line);
-	if (include == NULL)
+	include = extract_filename(line); // vede se la riga e' un include
+	if (include == NULL)			  // se non e' un include
 	{
-		if (strlen(clean_line) != 0)
+		if (strlen(clean_line) != 0) // se non e' una riga vuota
 		{
-			count_variables(clean_line, n_orig_line, filename);
+			count_variables(clean_line, n_orig_line, filename); // fa il count delle variabili sulla linea
 			lOutput = strlen(output);
 			// Se alla fine di clean_line non c'è \n aggiungilo
 			if (clean_line[strlen(clean_line) - 1] != '\n')
 				clean_line[i_cleaned++] = '\n';
-			strcat(output, clean_line);
+			strcat(output, clean_line); // concatena la riga all'output finale
 			if (verb)
 			{
 				verbose.output_file_lines += 1;
@@ -354,7 +354,7 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 	}
 	else
 	{
-		if (!is_in_processed_files(include))
+		if (!is_in_processed_files(include)) // nel caso in cui sia un include non gia' visto
 			process_file(include, false);
 	}
 	free(include);
@@ -421,15 +421,15 @@ char *extract_filename(const char *to_read_row)
 		return NULL;
 	}
 
-	// Ottiene il secondo token: deve essere del tipo "file.h"
+	// Ottiene il secondo token: deve essere del tipo "file.h"  //prende la seconda parola
 	token = strtok(NULL, " \t\n");
 	if (!token || token[0] != '\"')
 	{
 		return NULL;
 	}
 
-	start = strchr(token, '\"');
-	end = strchr(start + 1, '\"');
+	start = strchr(token, '\"');   // cerca inizio del nome del file
+	end = strchr(start + 1, '\"'); // cerca fine del nome del file
 
 	// Estrae il nome del file e lo ritorna
 	length = end - start - 1;
