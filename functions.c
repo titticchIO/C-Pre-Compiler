@@ -342,7 +342,6 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		{
 			count_variables(clean_line, n_orig_line, filename);
 			lOutput = strlen(output);
-			// Se alla fine di clean_line non c'è \n aggiungilo
 			if (clean_line[strlen(clean_line) - 1] != '\n')
 				clean_line[i_cleaned++] = '\n';
 			strcat(output, clean_line);
