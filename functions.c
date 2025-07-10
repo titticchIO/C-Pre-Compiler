@@ -142,7 +142,6 @@ void add_to_processed_files(const char *filename)
 	if (temp == NULL)
 	{
 		perror("Failed to reallocate memory for processed files");
-		// Consider exiting or more robust error handling
 		return;
 	}
 	processed_files = temp;
@@ -178,7 +177,7 @@ char *read_file(const char *to_read)
 	}
 	rewind(file);
 
-	content = calloc(size + 1, 1); // allocazione dinamica della memoria (+1 per il terminatore di riga)
+	content = calloc(size + 1, 1);
 	if (!content)
 	{
 		if (fclose(file) != 0)
@@ -188,14 +187,13 @@ char *read_file(const char *to_read)
 		return NULL;
 	}
 
-	// leggo tutto il contenuto del file
 	fread(content, 1, size, file);
 	if (ferror(file))
 	{
 		perror("Error reading the file");
-		free(content); // Libera la memoria allocata
-		fclose(file);  // Chiude il file
-		return NULL;   // Ritorna NULL per indicare l'errore
+		free(content);
+		fclose(file);
+		return NULL;
 	}
 	content[size] = '\0';
 	if (fclose(file) != 0)
@@ -211,19 +209,19 @@ char *manage_file(char *original, char *filename)
 	int bytes = strlen(original);
 	int lines = 0, n_orig_line = 1;
 	const char *start, *p, *pend;
-	char line[1024];				  // buffer per contenere una riga
-	bool in_comment = false;		  // indica se stiamo all'interno dei commenti
-	size_t lennew = strlen(original); // prendo la lunghezza della stringa originale
+	char line[1024];
+	bool in_comment = false;
+	size_t lennew = strlen(original);
 	size_t size_needed_for_realloc = l_old + lennew + 1;
 
 	if (output == NULL)
 	{
-		output = malloc(size_needed_for_realloc); // alloco spazio per la nuova stringa
-		output[0] = '\0';						  // inizializzo la stringa a vuota
+		output = malloc(size_needed_for_realloc);
+		output[0] = '\0';
 	}
 	else
 	{
-		output = realloc(output, size_needed_for_realloc); // alloco al massimo spazio dell'originale + 1
+		output = realloc(output, size_needed_for_realloc);
 	}
 	l_old = size_needed_for_realloc;
 
@@ -237,7 +235,6 @@ char *manage_file(char *original, char *filename)
 		lines++;
 	}
 
-	// Gestione dell'ultima riga (se non termina con '\n')
 	if (*start != '\0')
 	{
 		pend = start + strlen(start);
@@ -276,18 +273,16 @@ void write_in_output_file()
 }
 
 // Gestione riga
-
-// Gestisce i commenti e le inclusioni in una riga
 bool manage_line(char *line, bool in_comment, const char *start, const char *p, int *n_orig_line, char *filename)
 {
 	int lenr = p - start;
 	int i_cleaned = 0, lOutput;
 	char *line_copy, *include;
-	char clean_line[1024] = {0}; // buffer temporaneo per la riga senza commenti
+	char clean_line[1024] = {0};
 	bool wrote_something = false, already_added = false;
 
 	strncpy(line, start, lenr);
-	line[lenr] = '\0'; // aggiungi terminatore
+	line[lenr] = '\0';
 	if (check_comment_line(line))
 	{
 		already_added = incr_comment_counter();
@@ -330,7 +325,6 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		}
 	}
 
-	// Se non siamo in commento e abbiamo scritto qualcosa, aggiungi newline
 	if (!in_comment)
 	{
 		if (wrote_something || strlen(line) == 0)
@@ -348,7 +342,6 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		{
 			count_variables(clean_line, n_orig_line, filename);
 			lOutput = strlen(output);
-			// Se alla fine di clean_line non c'è \n aggiungilo
 			if (clean_line[strlen(clean_line) - 1] != '\n')
 				clean_line[i_cleaned++] = '\n';
 			strcat(output, clean_line);
