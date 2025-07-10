@@ -1,3 +1,65 @@
+Verbose:
+	🖊 Comment lines deleted: 57
+	✅ Variables found: 29
+	❌ Invalid variables: 12
+	⬅️  Input file size: 434 bytes, 14 lines
+	➡️  Output size: 2245 bytes, 85 lines
+	📋 4 files included:
+		testCommenti.c: 465 bytes, 12 lines
+		testTipi.c: 2056 bytes, 41 lines
+		variabiliNonValide.c: 475 bytes, 13 lines
+		variabiliValide.c: 1432 bytes, 23 lines
+	🚫 Invalid Variables:
+		Error 1:
+			Identifier: Qui Inizia il test3
+			File: test3.c
+			Line: 6
+		Error 2:
+			Identifier: Qui Inizia variabiliNonValide
+			File: variabiliNonValide.c
+			Line: 4
+		Error 3:
+			Identifier: 1abc
+			File: variabiliNonValide.c
+			Line: 6
+		Error 4:
+			Identifier: nome - utente
+			File: variabiliNonValide.c
+			Line: 7
+		Error 5:
+			Identifier: @val
+			File: variabiliNonValide.c
+			Line: 8
+		Error 6:
+			Identifier: two &four
+			File: variabiliNonValide.c
+			Line: 9
+		Error 7:
+			Identifier: Qui Inizia testTipi
+			File: testTipi.c
+			Line: 3
+		Error 8:
+			Identifier: int
+			File: testTipi.c
+			Line: 7
+		Error 9:
+			Identifier: 8z
+			File: testTipi.c
+			Line: 32
+		Error 10:
+			Identifier: int questaPotrebbeSparirePerColpaDellaGraffa
+			File: testTipi.c
+			Line: 35
+		Error 11:
+			Identifier: nome con spazi
+			File: testTipi.c
+			Line: 39
+		Error 12:
+			Identifier: Qui Inizia variabiliValide
+			File: variabiliValide.c
+			Line: 4
+
+📜 The output text is:
 
 #include <stdio.h>              
 #include <stdlib.h>             
@@ -12,14 +74,14 @@ int main() {
 
 
 
-char Qui Inizia variabiliNonValide;   
+char Qui Inizia variabiliNonValide; 
 
-int 1abc;                             
-char nome-utente;                     
-float @val;                           
-char *two&four;                       
+int 1abc;           
+char nome - utente; 
+float @val;         
+char *two &four;    
 
-unsigned int bool;                    
+unsigned int bool; 
 
 
 char *Qui Inizia testTipi;

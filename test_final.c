@@ -5,19 +5,19 @@
 int main(int argc, char *argv[])
 {
     // Variabili valide
-    uint a;  //manca
+    uint a;
     int x=0,y=0;
     char b,c,    d = 'd';
     double n = 42.0; bool flag = true; char *str = "Hello, World!";
     char *virgola = strchr(str, ',');
     int *ptr = &n;
     int arr[] = {1, 2, 3, 4, n};
-    char **arr2={"Hello","World", "!"};
+    char **arr2={"Hello","World", "!"};  // Hello World!
     int ages[5] = {25, 30, 35, 40, 45};
     long long ll = 123456789123456789LL;
-    Persona p1 = {"Alice", ages[1], "alice@mail.com"};  //manca
-    struct Citta c1 = {"Roma", "Italia"};    //manca
-    static const float PI = 3.14; char another_string[] = "Domodossola";
+    Persona p1 = {"Alice", ages[1], "alice@mail.com"};
+    struct Citta c1 = {"Roma", "Italia"};
+    static const float PI = 3.14; char another_string[] = "//Domodossola";
 
     // Variabili non valide
     Persona 8invalid = 10,*invalid@name;
