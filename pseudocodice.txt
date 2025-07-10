@@ -3,8 +3,11 @@
 ./main --in=test_final.c -o fileoutput.txt -v
 ./main --in=test1.c -o fileoutput.txt -v
 ./main --in=test2.c -o fileoutput.txt -v
+./main --in=test3.c -o fileoutput.txt -v
 
 
+
+./main --in=test3.c -v &> test_GOAT.txt
 ./main --in=test_final.c -v &> test_final.txt
 ./main --in=test1.c -v &> test1.txt
 ./main --in=test2.c -v &> test2.txt

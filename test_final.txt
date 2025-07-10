@@ -1,9 +1,9 @@
-Verbose: 
-	🖊 Comments deleted: 36
+Verbose:
+	🖊 Comment lines deleted: 36
 	✅ Variables found: 38
 	❌ Invalid variables: 8
-	⬅️  Input file size: 1824 bytes, 80 lines
-	➡️  Output size: 1949 bytes, 98 lines
+	⬅️  Input file size: 1827 bytes, 81 lines
+	➡️  Output size: 1952 bytes, 99 lines
 	📋 2 files included:
 		include2.h: 544 bytes, 28 lines
 		include1.c: 322 bytes, 15 lines
@@ -136,7 +136,8 @@ int main(int argc, char *argv[])
     for (int i = 0; i < 6; i++)
     print_random_num(6); 
     
+   
     
-    
+   
     return 0;
 }
