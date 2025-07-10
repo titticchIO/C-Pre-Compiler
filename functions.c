@@ -112,16 +112,32 @@ void read_args(int argc, char *argv[])
 // Processa il file specificato e gestisce le inclusioni
 void process_file(char *filename, bool first)
 {
-	if (is_in_processed_files(filename))
+	// Estrai il nome del file dal path e controlla che l'estensione sia .c o .h
+	char *basename = strrchr(filename, '/');
+	if (basename == NULL)
+	{
+		basename = filename;
+	}
+	else
+	{
+		basename++;
+	}
+	const char *dot = strrchr(basename, '.');
+	if (!dot || (strcmp(dot, ".c") != 0 && strcmp(dot, ".h") != 0))
+	{
+		fprintf(stderr, "File extension not supported: %s\n", basename);
+		exit(-1);
+	}
+	if (is_in_processed_files(basename))
 		return;
-	add_to_processed_files(filename);
+	add_to_processed_files(basename);
 
 	char *file_text = read_file(filename);
 	if (!file_text)
 	{
 		exit(-1);
 	}
-	manage_file(file_text, filename);
+	manage_file(file_text, basename);
 	free(file_text);
 }
 
@@ -153,7 +169,8 @@ char *read_file(const char *to_read)
 	char *content;
 	FILE *file;
 	long size;
-
+	// Estrai il nome del file dal path e controlla che l'estensione sia .c o .h
+	// Aggiorna qui
 	file = fopen(to_read, "r");
 	if (!file)
 	{

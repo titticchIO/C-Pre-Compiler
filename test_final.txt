@@ -1,0 +1,142 @@
+Verbose:
+	🖊 Comment lines deleted: 35
+	✅ Variables found: 38
+	❌ Invalid variables: 8
+	⬅️  Input file size: 1817 bytes, 81 lines
+	➡️  Output size: 1947 bytes, 98 lines
+	📋 2 files included:
+		include2.h: 544 bytes, 28 lines
+		include1.c: 369 bytes, 15 lines
+	🚫 Invalid Variables:
+		Error 1:
+			Identifier: 1NUM
+			File: include2.h
+			Line: 23
+		Error 2:
+			Identifier: 8invalid
+			File: test_final.c
+			Line: 23
+		Error 3:
+			Identifier: invalid@name
+			File: test_final.c
+			Line: 23
+		Error 4:
+			Identifier: invalid flag
+			File: test_final.c
+			Line: 24
+		Error 5:
+			Identifier: while
+			File: test_final.c
+			Line: 25
+		Error 6:
+			Identifier: a_very_long_variable_name_that_is_definitely_over_31_chars
+			File: test_final.c
+			Line: 26
+		Error 7:
+			Identifier: for
+			File: test_final.c
+			Line: 27
+		Error 8:
+			Identifier: invalid-float
+			File: test_final.c
+			Line: 29
+
+📜 The output text is:
+
+
+#include <stdio.h>
+#include <stdbool.h>
+#include <string.h>
+#include <stdlib.h>
+
+typedef unsigned int uint;
+
+typedef struct
+{
+    char *name;  
+    int age;     
+    char *email; 
+} Persona;
+
+struct Citta
+{
+    char *nome;    
+    char *nazione; 
+};
+
+#define 1NUM 42
+#define e 2.71828182845904523536
+#define GRAVITY 9.81
+
+extern int counter;  
+extern char *string; 
+int fibonacci(int n)
+{
+    if (n <= 1)
+        return n;
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+void print_random_num(int max)
+{
+    int random_num = rand() % max + 1; 
+    printf("%d\n", random_num);
+}
+int main(int argc, char *argv[])
+{
+    uint a;
+    int x=0,y=0;
+    char b,c,    d = 'd';
+    double n = 42.0; bool flag = true; char *str = "Hello, World!";
+    char *virgola = strchr(str, ',');
+    int *ptr = &n;
+    int arr[] = {1, 2, 3, 4, n};
+    char **arr2={"Hello","World", "!"};  
+    int ages[5] = {25, 30, 35, 40, 45};
+    long long ll = 123456789123456789LL;
+    Persona p1 = {"Alice", ages[1], "alice@mail.com"};
+    struct Citta c1 = {"Roma", "Italia"};
+    static const float PI = 3.14; char another_string[] = "//Domodossola";
+
+    Persona 8invalid = 10,*invalid@name;
+    bool invalid flag= false;
+    int while;
+    uint a_very_long_variable_name_that_is_definitely_over_31_chars;
+    int for = 0;
+    float invalid-float; Persona i = 0;
+
+    printf("Number of arguments: %d\n", argc);
+    for (a = 0; a < argc; a++)
+    {
+        printf("Argument %d: %s\n", a, argv[a]);
+    }
+
+    n=a*0.17;
+
+
+    
+    while (y < 5){
+        while(x < y){
+            printf("*");
+            x++;
+            counter=x;
+        }  
+        printf("\n");
+        y += 1;
+        x = 0;
+    }
+    printf("Fibonacci sequence:\n");
+    for (int i = 0; i < 20; i++)
+        printf("%d ", fibonacci(i));
+    printf("\n");
+    
+    
+    printf("\nRolling a die 6 times:\n");
+    for (int i = 0; i < 6; i++)
+    print_random_num(6); 
+    
+   
+    
+   
+    return 0;
+}

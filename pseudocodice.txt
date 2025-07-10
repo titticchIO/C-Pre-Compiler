@@ -2,6 +2,7 @@
 ./main --in=test_single_line.c -o output_files/fileoutput.txt -v
 ./main --in=test_final.c -o output_files/fileoutput.txt -v
 ./main --in=test1.c -o output_files/fileoutput.txt -v
+./main --in=test_cases/test1/test1.c -o output_files/fileoutput.c -v
 ./main --in=test2.c -o output_files/fileoutput.txt -v
 ./main --in=test3.c -o output_files/fileoutput.txt -v
 
