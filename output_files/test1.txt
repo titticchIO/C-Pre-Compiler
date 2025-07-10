@@ -1,5 +1,5 @@
 Verbose:
-	🖊 Comments deleted: 24
+	🖊 Comment lines deleted: 24
 	✅ Variables found: 8
 	❌ Invalid variables: 3
 	⬅️  Input file size: 654 bytes, 33 lines

@@ -20,9 +20,6 @@ int main(int argc, char *argv[])
         write_in_output_file();
     free(output);
     free_array(processed_files, processed_files_count);
-    if (verb)
-    {
-        free_verbose();
-    }
+    free_verbose();
     return 0;
 };
