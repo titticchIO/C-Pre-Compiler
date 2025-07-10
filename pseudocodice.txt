@@ -1,17 +1,20 @@
-./main --in=functions.c -o fileoutput.txt -v
-./main --in=test_single_line.c -o fileoutput.txt -v
-./main --in=test_final.c -o fileoutput.txt -v
-./main --in=test1.c -o fileoutput.txt -v
-./main --in=test2.c -o fileoutput.txt -v
+./main --in=functions.c -o output_files/fileoutput.txt -v
+./main --in=test_single_line.c -o output_files/fileoutput.txt -v
+./main --in=test_final.c -o output_files/fileoutput.txt -v
+./main --in=test1.c -o output_files/fileoutput.txt -v
+./main --in=test2.c -o output_files/fileoutput.txt -v
+./main --in=test3.c -o output_files/fileoutput.txt -v
 
 
+
+./main --in=test3.c -v &> output_files/test_GOAT.txt
 ./main --in=test_final.c -v &> test_final.txt
-./main --in=test1.c -v &> test1.txt
-./main --in=test2.c -v &> test2.txt
+./main --in=test1.c -v &> output_files/test1.txt
+./main --in=test2.c -v &> output_files/test2.txt
 
 
 // Sovrascrivi argc e argv
-    char *t_argv[] = {"./main", "-i", "test_final.c", "-o", "fileoutput.txt", "-v"};
+    char *t_argv[] = {"./main", "-i", "test_final.c", "-o", "output_files/fileoutput.txt", "-v"};
     argc = sizeof(t_argv) / sizeof(t_argv[0]);
     argv = t_argv;
 

@@ -1,6 +1,6 @@
 // Funzioni di test per il progetto homework1
 #include "include2.h"
-
+#include "test_final.c" // Inclusione reciproca
 int fibonacci(int n)
 {
     if (n <= 1)
