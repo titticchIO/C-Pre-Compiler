@@ -119,7 +119,6 @@ void process_file(char *filename, bool first)
 	char *file_text = read_file(filename);
 	if (!file_text)
 	{
-		printf("Error reading file %s", filename);
 		exit(-1);
 	}
 	manage_file(file_text, filename);
@@ -158,7 +157,7 @@ char *read_file(const char *to_read)
 	file = fopen(to_read, "r");
 	if (!file)
 	{
-		printf("Unable to open file %s.\n", to_read);
+		fprintf(stderr, "Error opening file: %s\n ", to_read);
 		return NULL;
 	}
 
