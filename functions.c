@@ -761,7 +761,7 @@ char *trim(const char *str)
 		end = start + strlen(start);
 	}
 
-	// Imposta end al primo carattere diverso da spazio ; { }
+	// Imposta end al primo carattere diverso da spazio o ;
 	while (end > start && strchr(" ;", *(end - 1)))
 		end--;
 
