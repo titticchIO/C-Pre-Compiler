@@ -16,9 +16,9 @@ typedef struct
 
 struct Citta
 {
-    char *nome;    // Name of the city
-    char *nazione; // Country of the city
-};
+    char *nome;      // Name of the city
+    char * 1nazione; // Country of the city
+} 1c, 2c, c3;
 
 #define 1NUM 42
 #define e 2.71828182845904523536

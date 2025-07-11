@@ -16,9 +16,9 @@ typedef struct
 
 struct Citta
 {
-    char *nome;    
-    char *nazione; 
-};
+    char *nome;      
+    char * 1nazione; 
+} 1c, 2c, c3;
 
 #define 1NUM 42
 #define e 2.71828182845904523536

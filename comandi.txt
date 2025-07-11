@@ -4,6 +4,6 @@
 
 ./main --in=test1.c -v &> output_files/test1.txt
 ./main --in=test2.c -v &> output_files/test2.txt
-./main --in=test_final.c -v &> test_final.txt
+./main --in=test_final.c -v &> output_files/test_final.txt
 
-valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./main --in=test_final.c -o output_files/fileoutput.txt
+valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./main --in=test_final.c -o output_files/fileoutput.txt -v

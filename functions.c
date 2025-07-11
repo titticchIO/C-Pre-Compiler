@@ -71,25 +71,68 @@ void read_args(int argc, char *argv[])
 				{
 				case 'i':
 					// "-i <input>": assegna il file di input
-					if (actual[2] == '\0' && i + 1 < argc)
+					if (strlen(actual) == 2 && i + 1 < argc)
+					{
+						if (f_input != NULL)
+						{
+							fprintf(stderr, "Input file can only be set once.\n");
+							exit(1);
+						}
 						f_input = argv[++i];
+					}
+					else
+					{ // Argomento non riconosciuto: errore
+						fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
+						exit(1);
+					}
 					break;
 				case 'o':
 					// "-o <output>": assegna il file di output
-					if (actual[2] == '\0' && i + 1 < argc)
+					if (strlen(actual) == 2 && i + 1 < argc)
+					{
+						if (f_output != NULL)
+						{
+							fprintf(stderr, "Output file can only be set once.\n");
+							exit(1);
+						}
 						f_output = argv[++i];
+					}
+					else
+					{ // Argomento non riconosciuto: errore
+						fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
+						exit(1);
+					}
 					break;
 				case 'v':
 					// "-v": abilita verbose
-					if (actual[2] == '\0')
+					if (strlen(actual) == 2)
 						verb = true;
+					else
+					{ // Argomento non riconosciuto: errore
+						fprintf(stderr, "Argument %s not valid.\nValid arguments: -i <input>, -o <output>, -v, --in=<input>, --out=<output>, --verbose\n", actual);
+						exit(1);
+					}
 					break;
 				case '-':
 					// "--in=<input>", "--out=<output>", "--verbose"
 					if (strncmp(actual, "--in=", 5) == 0)
+					{
+						if (f_input != NULL)
+						{
+							fprintf(stderr, "Input file can only be set once.\n");
+							exit(1);
+						}
 						f_input = actual + 5;
+					}
 					else if (strncmp(actual, "--out=", 6) == 0)
+					{
+						if (f_output != NULL)
+						{
+							fprintf(stderr, "Output file can only be set once.\n");
+							exit(1);
+						}
 						f_output = actual + 6;
+					}
 					else if (strcmp(actual, "--verbose") == 0)
 						verb = true;
 					break;
@@ -292,7 +335,7 @@ void write_in_output_file()
 bool manage_line(char *line, bool in_comment, const char *start, const char *p, int *n_orig_line, char *filename)
 {
 	int lenr = p - start;
-	int i_cleaned = 0, lOutput;
+	int i_cleaned = 0;
 	char *line_copy, *include;
 	char clean_line[1024] = {0};
 	bool wrote_something = false, already_added = false;
@@ -357,7 +400,6 @@ bool manage_line(char *line, bool in_comment, const char *start, const char *p, 
 		if (strlen(clean_line) != 0)
 		{
 			count_variables(clean_line, n_orig_line, filename);
-			lOutput = strlen(output);
 			if (clean_line[strlen(clean_line) - 1] != '\n')
 				clean_line[i_cleaned++] = '\n';
 			strcat(output, clean_line);
@@ -637,7 +679,6 @@ char **get_variables(char *line, int *count)
 	first_word[first_word_len] = '\0';
 	// Se è tra "return", "enum", "union" o "typedef" ignora la riga
 	if (
-		!first_word ||
 		strcmp(first_word, "return") == 0 ||
 		strcmp(first_word, "enum") == 0 ||
 		strcmp(first_word, "union") == 0 ||
@@ -742,7 +783,6 @@ char *trim(const char *str)
 {
 	char *result, *bracket_open, *bracket_close, *assign;
 	const char *end;
-	bool all_digits = true;
 	size_t rlen, len;
 	// Crea una copia interna della stringa di input
 	const char *start = str;

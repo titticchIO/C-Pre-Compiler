@@ -1,4 +1,5 @@
 #include "header.h"
+// #include "functions.c"
 
 int n_errors = 0;
 char *f_input = NULL;
@@ -7,6 +8,11 @@ bool verb = false;
 
 int main(int argc, char *argv[])
 {
+
+    // char *test_argv[] = {"./main", "-i", "test_final.c", "--verbose"};
+    // argv = test_argv;
+    // argc = sizeof(test_argv) / sizeof(test_argv[0]);
+
     read_args(argc, argv);
     process_file(f_input, true);
     if (verb)
