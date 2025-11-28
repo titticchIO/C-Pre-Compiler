@@ -1,95 +1,197 @@
-# C Pre-Compiler
+# myPreCompiler
 
-Breve pre-compilatore per file C che:
-- risolve direttive `#include` includendo i file indicati;
-- rimuove tutti i commenti;
-- controlla nomi di variabili con identificatori non validi (es. `x-ray`, `two&four`, `5brothers`);
-- produce file di output con codice modificato e statistiche di elaborazione.
+Brief pre-compiler for C files that:
+- resolves `#include` directives by including the indicated files;
+- removes all comments;
+- checks variable names with invalid identifiers (e.g., `x-ray`, `two&four`, `5brothers`);
+- produces an output file with modified code and processing statistics.
 
-## Caratteristiche
-- Include ricorsivo dei file specificati con `#include` (cerca nella CWD).
-- Rimozione di commenti `//` e `/* ... */`.
-- Verifica degli identificatori nelle dichiarazioni di variabili (globali e locali).
-- Produzione di statistiche (numero variabili controllate, errori, righe/commenti rimossi, dimensioni e righe dei file input/inclusi/output, ecc.).
-- Interfaccia a riga di comando semplice e documentata.
+## Features
+- Recursive inclusion of files specified with `#include` (searches in the CWD).
+- Removal of `//` and `/* ... */` comments.
+- Verification of identifiers in variable declarations (global and local).
+- Production of statistics (number of variables checked, errors, lines/comments removed, sizes and lines of input/included/output files, etc.).
+- Simple and documented command-line interface.
 
-## Assunzioni
-- I file inclusi tramite `#include` si trovano nella current working directory.
-- Il file di input contiene solo il blocco di codice della `main` (nessun'altra funzione).
-- Le variabili locali sono dichiarate all'inizio di `main` in righe contigue; le variabili globali prima di `main` in righe contigue.
-- I tipi di dato nelle dichiarazioni sono corretti.
+## Assumptions
+- Files included via `#include` are located in the current working directory.
+- The input file contains only the `main` code block (no other functions).
+- Local variables are declared at the beginning of `main` in contiguous lines; global variables before `main` in contiguous lines.
+- Data types in declarations are correct.
 
-## Requisiti
-- GCC (per compilare).
-- Sistema POSIX-like o Windows con tooling compatibile.
-- Compilazione da riga di comando richiesta (es. `gcc`).
+## Requirements
+- GCC (to compile).
+- POSIX-like system or Windows with compatible tooling.
+- Command-line compilation required (e.g., `gcc`).
 
-## Struttura del progetto
-Il programma deve essere organizzato in almeno 3 file:
-- `main.c` — entry point e parsing CLI.
-- `precompiler.c/h` — funzioni principali (parsing, include, rimozione commenti, controllo identificatori).
-- (eventuali) altri moduli per utilità, I/O e statistiche.
+## Project Structure
+The program must be organized into at least 3 files:
+- `main.c` — entry point and CLI parsing.
+- `precompiler.c/h` — main functions (parsing, include, comment removal, identifier check).
+- (optional) other modules for utilities, I/O, and statistics.
 
-Si prediliga allocazione dinamica della memoria.
+Dynamic memory allocation is preferred.
 
-## Opzioni CLI
-Il programma accetta tre parametri principali:
+## CLI Options
+The program accepts three main parameters:
 
-- `-i`, `--in <file>`    (obbligatorio) file di input contenente il codice C da processare  
-- `-o`, `--out <file>`   (opzionale)  file di output; se omesso, l'output viene scritto su stdout  
-- `-v`, `--verbose`      (opzionale)  abilita la stampa delle statistiche di elaborazione su stdout
+- `-i`, `--in <file>`    (mandatory) input file containing the C code to process
+- `-o`, `--out <file>`   (optional)  output file; if omitted, output is written to stdout
+- `-v`, `--verbose`      (optional)  enables printing of processing statistics to stdout
 
-Esempi:
-- Processa e scrive su stdout:
-    myPreCompiler nome_file_input.c
-    oppure
-    myPreCompiler -i nome_file_input.c
+Examples:
+- Process and write to stdout:
+    myPreCompiler input_filename.c
+    or
+    myPreCompiler -i input_filename.c
 
-- Processa e scrive in file:
-    myPreCompiler -i nome_file_input.c -o nome_file_output.c
+- Process and write to file:
+    myPreCompiler -i input_filename.c -o output_filename.c
 
-- Con statistiche:
-    myPreCompiler -v -i nome_file_input.c -o nome_file_output.c
+- With statistics:
+    myPreCompiler -v -i input_filename.c -o output_filename.c
 
-Nota opzionale: le statistiche possono essere inviate su stderr per permettere la ridirezione separata del codice processato.
+Optional note: statistics can be sent to stderr to allow separate redirection of the processed code.
 
-## Output e statistiche
-Se `-o` è specificato, il codice processato viene scritto nel file indicato; altrimenti su stdout. Le statistiche (abilitate con `-v`) includono:
-- numero di variabili controllate;
-- numero di errori rilevati;
-- per ogni errore: nome file e numero di riga;
-- numero di righe di commento eliminate;
-- numero di file inclusi;
-- per il file di input: dimensione in byte e numero di righe (pre-processamento);
-- per ogni file incluso: dimensione in byte e numero di righe (pre-processamento);
-- numero di righe e dimensione dell'output.
+## Output and Statistics
+If `-o` is specified, the processed code is written to the indicated file; otherwise to stdout. Statistics (enabled with `-v`) include:
+- number of variables checked;
+- number of errors detected;
+- for each error: filename and line number;
+- number of comment lines removed;
+- number of included files;
+- for the input file: size in bytes and number of lines (pre-processing);
+- for each included file: size in bytes and number of lines (pre-processing);
+- number of lines and size of the output.
 
-## Errori gestiti
-Il programma deve gestire e segnalare:
-- errori nei parametri/argomenti CLI;
-- errore di apertura file (input o file inclusi);
-- errore di lettura (file vuoto o corrotto);
-- errore di scrittura o chiusura file.
+## Handled Errors
+The program must handle and report:
+- errors in CLI parameters/arguments;
+- file opening error (input or included files);
+- reading error (empty or corrupt file);
+- file writing or closing error.
 
-## Compilazione
-Esempio minimo:
+## Compilation
+Minimal example:
 gcc -std=c11 -Wall -Wextra -o myPreCompiler main.c precompiler.c
 
-(Adattare ai file effettivi del progetto.)
+(Adapt to actual project files.)
 
-## Test e verifica
-- Fornire un pool di file di test (inclusi dal docente).
-- Preparare casi di test del gruppo che coprano:
-    - include multipli e ricorsivi;
-    - commenti multilinea e inline;
-    - dichiarazioni globali e locali contigue;
-    - nomi di variabili validi e non validi;
-    - file mancanti o corrotti.
-- Verificare output e statistiche; provare ridirezione stdout/stderr per separare codice e statistiche.
+## Testing and Verification
+- Provide a pool of test files (included by the instructor).
+- Prepare group test cases covering:
+    - multiple and recursive includes;
+    - multiline and inline comments;
+    - contiguous global and local declarations;
+    - valid and invalid variable names;
+    - missing or corrupt files.
+- Verify output and statistics; try stdout/stderr redirection to separate code and statistics.
 
-## Esempi d'uso rapidi
-- Output su file e statistiche su stdout:
+## Quick Usage Examples
+- Output to file and statistics to stdout:
     myPreCompiler -v -i input.c -o output.c
 
-- Output su stdout, statistiche su stderr (se implementato):
+- Output to stdout, statistics to stderr (if implemented):
+    myPreCompiler -v -i input.c 1>output.c 2>stats.txt
+
+## Final Notes
+- The code must be modular (main + functions), with appropriate headers.
+- During the exam, compile and verify with gcc from the command line.
+
+License: specify as desired in the repository (e.g., MIT).
+``<!-- filepath: c:\Users\Universitá\Desktop\git.md -->
+# myPreCompiler
+
+Brief pre-compiler for C files that:
+- resolves `#include` directives by including the indicated files;
+- removes all comments;
+- checks variable names with invalid identifiers (e.g., `x-ray`, `two&four`, `5brothers`);
+- produces an output file with modified code and processing statistics.
+
+## Features
+- Recursive inclusion of files specified with `#include` (searches in the CWD).
+- Removal of `//` and `/* ... */` comments.
+- Verification of identifiers in variable declarations (global and local).
+- Production of statistics (number of variables checked, errors, lines/comments removed, sizes and lines of input/included/output files, etc.).
+- Simple and documented command-line interface.
+
+## Assumptions
+- Files included via `#include` are located in the current working directory.
+- The input file contains only the `main` code block (no other functions).
+- Local variables are declared at the beginning of `main` in contiguous lines; global variables before `main` in contiguous lines.
+- Data types in declarations are correct.
+
+## Requirements
+- GCC (to compile).
+- POSIX-like system or Windows with compatible tooling.
+- Command-line compilation required (e.g., `gcc`).
+
+## Project Structure
+The program must be organized into at least 3 files:
+- `main.c` — entry point and CLI parsing.
+- `precompiler.c/h` — main functions (parsing, include, comment removal, identifier check).
+- (optional) other modules for utilities, I/O, and statistics.
+
+Dynamic memory allocation is preferred.
+
+## CLI Options
+The program accepts three main parameters:
+
+- `-i`, `--in <file>`    (mandatory) input file containing the C code to process
+- `-o`, `--out <file>`   (optional)  output file; if omitted, output is written to stdout
+- `-v`, `--verbose`      (optional)  enables printing of processing statistics to stdout
+
+Examples:
+- Process and write to stdout:
+    myPreCompiler input_filename.c
+    or
+    myPreCompiler -i input_filename.c
+
+- Process and write to file:
+    myPreCompiler -i input_filename.c -o output_filename.c
+
+- With statistics:
+    myPreCompiler -v -i input_filename.c -o output_filename.c
+
+Optional note: statistics can be sent to stderr to allow separate redirection of the processed code.
+
+## Output and Statistics
+If `-o` is specified, the processed code is written to the indicated file; otherwise to stdout. Statistics (enabled with `-v`) include:
+- number of variables checked;
+- number of errors detected;
+- for each error: filename and line number;
+- number of comment lines removed;
+- number of included files;
+- for the input file: size in bytes and number of lines (pre-processing);
+- for each included file: size in bytes and number of lines (pre-processing);
+- number of lines and size of the output.
+
+## Handled Errors
+The program must handle and report:
+- errors in CLI parameters/arguments;
+- file opening error (input or included files);
+- reading error (empty or corrupt file);
+- file writing or closing error.
+
+## Compilation
+Minimal example:
+gcc -std=c11 -Wall -Wextra -o myPreCompiler main.c precompiler.c
+
+(Adapt to actual project files.)
+
+## Testing and Verification
+- Provide a pool of test files (included by the instructor).
+- Prepare group test cases covering:
+    - multiple and recursive includes;
+    - multiline and inline comments;
+    - contiguous global and local declarations;
+    - valid and invalid variable names;
+    - missing or corrupt files.
+- Verify output and statistics; try stdout/stderr redirection to separate code and statistics.
+
+## Quick Usage Examples
+- Output to file and statistics to stdout:
+    myPreCompiler -v -i input.c -o output.c
+
+- Output to stdout, statistics to stderr (if implemented):
     myPreCompiler -v -i input.c 1>output.c 2>stats.txt
